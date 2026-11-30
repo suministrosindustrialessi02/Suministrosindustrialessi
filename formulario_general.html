@@ -1181,6 +1181,18 @@ async function confirmarDatosGenerales(){
     const existente = (data.records || [])[0];
 
     if(existente){
+      // Candado MOT-127 (2026-11-30): el folio automático se repitió y 3 motores distintos
+      // (y una prueba) se guardaron ENCIMA de MOT-127, sobrescribiendo serie y cliente.
+      // Si el folio ya es de un equipo con OTRA serie, no se toca esa orden.
+      const serieExistente = String(existente.fields[OF.serie] || "").trim().toUpperCase();
+      const serieNueva = String(datosEquipo[OF.serie] || "").trim().toUpperCase();
+      if(serieExistente && serieNueva && serieExistente !== serieNueva){
+        statusEl.classList.add("error");
+        statusEl.textContent = `⚠️ El folio ${folio} ya pertenece a otro equipo (serie ${serieExistente}). Se generó un folio nuevo: revísalo y vuelve a tocar "Siguiente".`;
+        const pref = (folio.match(/^([A-Z]+)-\d+$/) || [])[1];
+        if(pref) document.getElementById("folio").value = await generarFolioAutomatico(pref);
+        return false;
+      }
       cambiarOrdenActiva(existente.id);
       // Si el equipo estaba "Por llegar" (pre-registrado), ahora llegó → pasa a "Recibido".
       const estadoRaw = existente.fields[OF.estado];
@@ -1376,16 +1388,25 @@ async function generarFolioAutomatico(prefijo){
     const formulaReportes = encodeURIComponent(`FIND("${prefijo}-", {${RG.folio}}) = 1`);
     const urlReportes = `/.netlify/functions/airtable?table=${TABLA_REPORTES_GENERAL}&filterByFormula=${formulaReportes}&returnFieldsByFieldId=true&fields[]=${RG.folio}`;
 
-    const [respOrdenes, respReportes] = await Promise.all([
-      fetch(urlOrdenes, { headers:{} }),
-      fetch(urlReportes, { headers:{} })
-    ]);
-    const dataOrdenes = await respOrdenes.json();
-    const dataReportes = await respReportes.json();
+    // Airtable regresa máximo 100 registros por página: sin recorrer TODAS las páginas,
+    // con más de 100 motores el "máximo" salía de una página incompleta y el folio se
+    // repetía (MOT-127 asignado a 3 motores distintos, 2026-11-30).
+    const traerTodos = async (urlBase) => {
+      let todos = [], offset = "";
+      do{
+        const r = await fetch(urlBase + (offset ? `&offset=${encodeURIComponent(offset)}` : ""), { headers:{} });
+        if(!r.ok) throw new Error("folio");
+        const d = await r.json();
+        todos = todos.concat(d.records || []);
+        offset = d.offset || "";
+      } while(offset);
+      return todos;
+    };
+    const [recOrdenes, recReportes] = await Promise.all([traerTodos(urlOrdenes), traerTodos(urlReportes)]);
 
     const maxNum = Math.max(
-      extraerMax(dataOrdenes.records, OF.folio),
-      extraerMax(dataReportes.records, RG.folio)
+      extraerMax(recOrdenes, OF.folio),
+      extraerMax(recReportes, RG.folio)
     );
     const siguiente = String(maxNum + 1).padStart(3, "0");
     return `${prefijo}-${siguiente}`;
