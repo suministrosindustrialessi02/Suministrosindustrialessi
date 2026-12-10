@@ -5594,16 +5594,25 @@ async function preRegGenerarFolio(){
     const m = (o.folio || "").match(new RegExp(`^${prefijo}-(\\d+)$`));
     if(m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
   });
+  // allOrdenes NO incluye respaldados ni archivados, y Airtable entrega 100 registros por
+  // página: se consultan ORDENES y REPORTES_GENERAL completos (todas las páginas) para que
+  // nunca se repita un folio (incidente MOT-127, 2026-11-30).
+  const maxDe = async (tabla, campo) => {
+    const formula = encodeURIComponent(`FIND("${prefijo}-", {${campo}}) = 1`);
+    let offset = "";
+    do{
+      const resp = await fetch(`/.netlify/functions/airtable?table=${tabla}&filterByFormula=${formula}&returnFieldsByFieldId=true&fields[]=${campo}` + (offset ? `&offset=${encodeURIComponent(offset)}` : ""), { headers:{} });
+      if(!resp.ok) return;
+      const data = await resp.json();
+      (data.records || []).forEach(r => {
+        const m = String(r.fields[campo] || "").match(new RegExp(`^${prefijo}-(\\d+)$`));
+        if(m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+      });
+      offset = data.offset || "";
+    } while(offset);
+  };
   try{
-    const FLD_RG_FOLIO = "fldKBCvEigK6R8hOQ";
-    const formula = encodeURIComponent(`FIND("${prefijo}-", {${FLD_RG_FOLIO}}) = 1`);
-    const resp = await fetch(`/.netlify/functions/airtable?table=${TABLA_REPORTES_GENERAL}&filterByFormula=${formula}&returnFieldsByFieldId=true&fields[]=${FLD_RG_FOLIO}`, { headers:{} });
-    const data = await resp.json();
-    (data.records || []).forEach(r => {
-      const folio = r.fields[FLD_RG_FOLIO] || "";
-      const m = folio.match(new RegExp(`^${prefijo}-(\\d+)$`));
-      if(m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
-    });
+    await Promise.all([maxDe(TABLA_REPORTES_GENERAL, "fldKBCvEigK6R8hOQ"), maxDe(TABLE_ID, "fldpMUMLpNCGGQcIo")]);
   }catch(e){}
   folioEl.value = `${prefijo}-${String(maxNum + 1).padStart(3, "0")}`;
 }

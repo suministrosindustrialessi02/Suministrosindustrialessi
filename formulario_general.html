@@ -982,6 +982,14 @@ async function generarDiagnostico(){
     // Red de seguridad contra "motor capturado encima de la orden de otro" (MOT-108, 2026-11-25:
     // el diagnóstico del motor gris se guardó en la orden del dorado). Si la serie escrita en el
     // formulario no coincide con la de la orden a la que está ligado, se pide confirmar.
+    // Candado duro (2026-12-01): la orden ligada debe tener EL MISMO folio que el formulario.
+    // Si no, el formulario quedó apuntando a otra orden y se guardaría encima de ella.
+    const folioOrden = String((d.fields && d.fields[OF.folio]) || "").trim().toUpperCase();
+    const folioForm = String(document.getElementById("folio").value || "").trim().toUpperCase();
+    if(folioOrden && folioForm && folioOrden !== folioForm){
+      alert(`⚠️ Este formulario está ligado a la orden ${folioOrden}, pero el folio capturado es ${folioForm}.\n\nNo se guardó nada. Recarga la página y vuelve a abrir el equipo con "Buscar equipo" o "Continuar formulario".`);
+      return;
+    }
     const serieOrden = String((d.fields && d.fields[OF.serie]) || "").trim().toUpperCase();
     const serieForm = String(document.getElementById("numSerie").value || "").trim().toUpperCase();
     if(serieOrden && serieForm && serieOrden !== serieForm &&
@@ -1189,6 +1197,19 @@ async function confirmarDatosGenerales(){
       if(serieExistente && serieNueva && serieExistente !== serieNueva){
         statusEl.classList.add("error");
         statusEl.textContent = `⚠️ El folio ${folio} ya pertenece a otro equipo (serie ${serieExistente}). Se generó un folio nuevo: revísalo y vuelve a tocar "Siguiente".`;
+        const pref = (folio.match(/^([A-Z]+)-\d+$/) || [])[1];
+        if(pref) document.getElementById("folio").value = await generarFolioAutomatico(pref);
+        return false;
+      }
+      // Separar "equipo nuevo" de "continuar equipo" (2026-12-01, tras MOT-108/118/127): solo se
+      // continúa una orden existente si el formulario YA estaba ligado a ella (se abrió con
+      // Buscar equipo / Continuar) o si es un pre-registro "Por llegar". Si el técnico está
+      // capturando un equipo nuevo y el folio coincide con otra orden, NO se escribe en ella.
+      const eRawEx = existente.fields[OF.estado];
+      const estadoEx = (eRawEx && eRawEx.name) || eRawEx || "";
+      if(ordenRecordId !== existente.id && estadoEx !== "Por llegar"){
+        statusEl.classList.add("error");
+        statusEl.textContent = `⚠️ El folio ${folio} ya existe (${estadoEx || "orden registrada"}). Si es un equipo NUEVO, se generó otro folio: revísalo y vuelve a tocar "Siguiente". Si querías continuar ${folio}, búscalo con "Buscar equipo" o "Continuar formulario".`;
         const pref = (folio.match(/^([A-Z]+)-\d+$/) || [])[1];
         if(pref) document.getElementById("folio").value = await generarFolioAutomatico(pref);
         return false;
