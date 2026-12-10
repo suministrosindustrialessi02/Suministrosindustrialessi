@@ -1197,8 +1197,7 @@ const tarKey = t => t || "__sin", tarNom = t => t ? "Tarima " + t : "Sin tarima"
 
 function pintarEntrega(arr){
   const box = $("pnlEntrega"), L = S.lote;
-  if(!S.admin){ box.classList.add("hidden"); return; }
-  box.classList.remove("hidden");
+  box.classList.remove("hidden");   // el técnico también entrega y genera remisiones
   const enCS = arr.filter(e => !e.entregado).length, ts = tarimasInfo(arr), rems = L.remisiones || [];
   const dias = L.fecha ? Math.max(0, Math.floor((Date.now() - new Date(L.fecha + "T00:00:00").getTime()) / 864e5)) : 0;
   box.innerHTML = `<h2 style="margin:0 0 6px">Control en C.S. y entrega</h2>
