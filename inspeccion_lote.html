@@ -86,6 +86,10 @@ textarea{min-height:70px;resize:vertical}
 .modal>div{background:#fff;border-radius:12px;padding:18px;max-width:460px;width:100%}
 .checkrow{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:.95rem}
 .checkrow input{width:20px;height:20px;margin-top:2px}
+.fotorow{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.fotorow input[type=text]{flex:1;min-width:0}
+.fotorow label{display:flex;gap:5px;align-items:center;font-size:.85rem;white-space:nowrap}
+.fg.muchas figure img,.fg.muchas .nof{height:42mm}
 .sub{font-size:.8rem;color:var(--txt2)}
 .offline{background:#c62828;color:#fff;text-align:center;font-size:.85rem;padding:6px}
 .row{flex-wrap:wrap}
@@ -165,10 +169,16 @@ textarea{min-height:70px;resize:vertical}
     <div class="grid2" id="nlPlaca"></div>
   </div>
   <div class="card">
-    <h2>Fotos que debe tomar el técnico</h2>
-    <div class="checkrow"><input type="checkbox" id="nlReqPlaca" checked disabled><label for="nlReqPlaca"><b>Placa</b> siempre obligatoria (evidencia, aunque sea verde)</label></div>
-    <div class="checkrow"><input type="checkbox" id="nlReqCaja" checked disabled><label for="nlReqCaja"><b>Caja de conexiones</b> siempre obligatoria</label></div>
-    <div class="checkrow"><input type="checkbox" id="nlReqPatas" checked disabled><label for="nlReqPatas"><b>Patas / base</b> obligatoria</label></div>
+    <h2>Fotos y defectos de este lote</h2>
+    <label class="l" for="nlPlantilla">Plantilla</label>
+    <select id="nlPlantilla"></select>
+    <label class="l">Fotos que debe tomar el técnico</label>
+    <div id="nlFotos"></div>
+    <button class="btn sm" id="btnAddFoto" type="button">+ Agregar foto</button>
+    <div class="sub" id="nlFotosNota"></div>
+    <label class="l" for="nlDefectos" style="margin-top:14px">Defectos que puede marcar (uno por renglón)</label>
+    <textarea id="nlDefectos" rows="6"></textarea>
+    <div class="sub">"Otro" siempre aparece al final, para describir algo que no esté en la lista.</div>
     <div class="checkrow"><input type="checkbox" id="nlReqAmarillo"><label for="nlReqAmarillo">Foto del defecto obligatoria también en <b>amarillo</b> (en rojo siempre es obligatoria)</label></div>
     <p class="sub">Menos fotos obligatorias = captura más rápida. Siempre se pueden tomar más.</p>
   </div>
@@ -281,10 +291,32 @@ const FE = { serie:"fldRgnJ0Xfe4Kqg0X", lote:"fldjXbOQ2cDmmCzUU", semaforo:"fldt
   fCaja:"fldi78FspftLm1W9E", fPatas:"fldngoNQYWXmbmBlH", fDefecto:"fldQM0MSxVrXkZ6Gs", por:"fld1sE4gACd97mOm6",
   fecha:"fld16pT2lX8xc7r7O", clientId:"fld6vfa4MGsD54Yft",
   corregido:"fldo9HEeEPDTDMO1H", fDespues:"fldJgrOehBTxjr7WS", fechaCorr:"fldKMzcQzHWbJb0cM", corrPor:"fld3sWJSvzyLbnYj2",
+  x1:"fldUSTJlYpjp0FNp8", x2:"fldC8H6UiGl3ZVfLF", x3:"fldChLkyLj60Xgk3Y", x4:"fldwI8er9QdRE4wcE", x5:"fldo1Bu2NbuPK3h6H",
   tarima:"fldvChe4YbtkDaJub", entregado:"fldTg011aGHqhvjCI", fechaEntrega:"fld8KdxccB15LTIWy", remFolio:"fldek6DsfuF7BEmdX" };
 const T_ORDENES = "tblcyGwDeOORxELJg", FO_REMISION = "fldefjJlNZIHGaqZg";   // las remisiones de órdenes y de lotes comparten la numeración REM####
-const SLOT_FIELD = { placa:FE.fPlaca, caja:FE.fCaja, patas:FE.fPatas, defecto:FE.fDefecto, despues:FE.fDespues };
-const DEFECTOS = ["Aletas sin pintura","Escurrimiento","Pintura desprendida","Golpe","Flecha","Otro"];
+const SLOT_FIELD = { placa:FE.fPlaca, caja:FE.fCaja, patas:FE.fPatas, x1:FE.x1, x2:FE.x2, x3:FE.x3, x4:FE.x4, x5:FE.x5, defecto:FE.fDefecto, despues:FE.fDespues };
+/* Cada lote define sus fotos (cfg.fotos) y sus defectos (cfg.defectos). La clave de cada foto apunta a un campo fijo de Airtable;
+   "caja" y "patas" son solo los campos 2 y 3: el nombre que ve el técnico es el que se le puso al lote. */
+const SLOT_KEYS = ["placa","caja","patas","x1","x2","x3","x4","x5"];
+const MAX_DEFECTOS = 10;
+const DEFECTOS_STD = ["Aletas sin pintura","Escurrimiento","Pintura desprendida","Golpe","Flecha"];
+const FOTOS_STD = [{ k:"placa", n:"Placa", req:true }, { k:"caja", n:"Caja de conexiones", req:true }, { k:"patas", n:"Patas / base", req:true }];
+const PLANTILLAS = {
+  estandar:{ nombre:"Pintura estándar", fotos:FOTOS_STD, defectos:DEFECTOS_STD },
+  detallada:{ nombre:"Pintura detallada", fotos:[{ k:"placa", n:"Placa", req:true }, { k:"caja", n:"Aletas", req:true }, { k:"patas", n:"Escudos", req:true }, { k:"x1", n:"Guarda de ventilador", req:true }, { k:"x2", n:"Flecha", req:true }], defectos:DEFECTOS_STD }
+};
+function fotosDe(cfg){ const f = cfg && cfg.fotos; return Array.isArray(f) && f.length ? f.filter(x => SLOT_KEYS.includes(x.k)) : FOTOS_STD; }
+function defectosDe(cfg){ const d = cfg && cfg.defectos; return [...(Array.isArray(d) && d.length ? d : DEFECTOS_STD), "Otro"]; }
+const slots = () => fotosDe(S.cfg).map(x => [x.k, x.n]);
+function prepCfg(cfg){
+  cfg.req = { amarillo:!!(cfg.req && cfg.req.amarillo) };
+  fotosDe(cfg).forEach(x => { cfg.req[x.k] = x.k === "placa" || !!x.req; });
+  return cfg;
+}
+const fotosVacias = () => { const o = { defecto:[] }; SLOT_KEYS.forEach(k => { o[k] = []; }); return o; };
+const fotosDeRec = f => { const o = { defecto:f[FE.fDefecto] || [] }; SLOT_KEYS.forEach(k => { o[k] = f[SLOT_FIELD[k]] || []; }); return o; };
+const listaNombres = a => a.length > 1 ? a.slice(0, -1).join(", ") + " y " + a[a.length - 1] : (a[0] || "");
+const nombresFotos = cfg => fotosDe(cfg).map(x => x.n.toLowerCase());
 const EQ_LIGERO = [FE.serie,FE.lote,FE.semaforo,FE.defectos,FE.otro,FE.notas,FE.decision,FE.por,FE.fecha,FE.clientId,FE.corregido,FE.fechaCorr,FE.corrPor,FE.tarima,FE.entregado,FE.fechaEntrega,FE.remFolio];
 const PLACA_CAMPOS = [["marca","Marca"],["noCat","No. cat."],["spec","SPEC"],["hp","HP / kW"],["volts","Volts"],["amps","Amps"],["rpm","R.P.M."],
   ["hz","Hz / Fases"],["armazon","Armazón / Frame"],["encl","Enclaustrado"],["fServ","F. servicio"],["ipClase","I.P. / Clase"],
@@ -400,7 +432,7 @@ function parseEq(rec){
   return { recordId:rec.id, clientId:f[FE.clientId] || "", serie:f[FE.serie] || "", lote:f[FE.lote] || "", semaforo:f[FE.semaforo] || "",
     defectos:f[FE.defectos] || [], otro:f[FE.otro] || "", notas:f[FE.notas] || "", decision:f[FE.decision] || "", por:f[FE.por] || "",
     fecha:f[FE.fecha] || "", tarima:f[FE.tarima] || "", entregado:!!f[FE.entregado], fechaEntrega:f[FE.fechaEntrega] || "", remFolio:f[FE.remFolio] || "", corregido:!!f[FE.corregido], fechaCorr:f[FE.fechaCorr] || "", corrPor:f[FE.corrPor] || "",
-    fotos:{ placa:f[FE.fPlaca] || [], caja:f[FE.fCaja] || [], patas:f[FE.fPatas] || [], defecto:f[FE.fDefecto] || [], despues:f[FE.fDespues] || [] }, sync:"listo" };
+    fotos:Object.assign(fotosDeRec(f), { despues:f[FE.fDespues] || [] }), sync:"listo" };
 }
 async function cargarLotes(){
   $("listaLotes").innerHTML = '<p class="muted">Cargando lotes…</p>';
@@ -435,6 +467,49 @@ $("btnRecargarLotes").onclick = cargarLotes;
 
 /* ====== Nuevo lote ====== */
 const SERVICIO_DEF = "Se realiza servicio de inspección visual de pintura y condición general a un lote de motores eléctricos. En cada equipo se revisa placa de datos (número de serie), caja de conexiones, patas / base de montaje, acabado de pintura (aletas, escudos y guarda de ventilador) y flecha.";
+/* Editor de fotos y defectos del formulario de lote. "fijas" = claves que ya tiene un lote con equipos: no se pueden quitar */
+let NL = { fotos:[], fijas:new Set() };
+function pintarFotosEditor(){
+  $("nlFotos").innerHTML = NL.fotos.map((x, i) => { const placa = x.k === "placa", fija = placa || NL.fijas.has(x.k);
+    return `<div class="fotorow"><input type="text" data-fn="${i}" value="${esc(x.n)}" placeholder="Nombre de la foto, ej. Aletas" maxlength="40">
+      <label><input type="checkbox" data-fr="${i}" ${x.req ? "checked" : ""} ${placa ? "disabled" : ""}>Obligatoria</label>
+      <button class="btn sm del" type="button" data-fx="${i}" ${fija ? "disabled" : ""} title="Quitar foto">×</button></div>`; }).join("");
+  $("btnAddFoto").classList.toggle("hidden", NL.fotos.length >= SLOT_KEYS.length);
+  $("nlFotosNota").textContent = NL.fijas.size ? "Este lote ya tiene equipos: puedes renombrar o agregar fotos, pero no quitar las que ya existen." : "Hasta " + SLOT_KEYS.length + " fotos. La placa siempre es obligatoria porque identifica el equipo.";
+  document.querySelectorAll("#nlFotos [data-fn]").forEach(el => el.oninput = () => { NL.fotos[el.dataset.fn].n = el.value; $("nlPlantilla").value = "custom"; });
+  document.querySelectorAll("#nlFotos [data-fr]").forEach(el => el.onchange = () => { NL.fotos[el.dataset.fr].req = el.checked; $("nlPlantilla").value = "custom"; });
+  document.querySelectorAll("#nlFotos [data-fx]").forEach(el => el.onclick = () => { NL.fotos.splice(Number(el.dataset.fx), 1); $("nlPlantilla").value = "custom"; pintarFotosEditor(); });
+}
+function cargarEditorFotos(fotos, defectos){
+  NL.fotos = fotos.map(x => Object.assign({}, x));
+  $("nlDefectos").value = defectos.filter(d => d !== "Otro").join("\n");
+  const firma = (f, d) => JSON.stringify([f.map(x => [x.k, x.n, !!x.req]), d]);
+  const actual = firma(NL.fotos, defectos.filter(d => d !== "Otro"));
+  $("nlPlantilla").innerHTML = Object.entries(PLANTILLAS).map(([k, p]) => `<option value="${k}">${p.nombre}</option>`).join("") + '<option value="custom">Personalizada</option>';
+  $("nlPlantilla").value = Object.keys(PLANTILLAS).find(k => firma(PLANTILLAS[k].fotos, PLANTILLAS[k].defectos) === actual) || "custom";
+  $("nlPlantilla").disabled = NL.fijas.size > 0;
+  pintarFotosEditor();
+}
+$("nlPlantilla").onchange = () => { const k = $("nlPlantilla").value, p = PLANTILLAS[k]; if(p) cargarEditorFotos(p.fotos, p.defectos); };
+$("nlDefectos").oninput = () => { $("nlPlantilla").value = "custom"; };
+$("btnAddFoto").onclick = () => {
+  const libre = SLOT_KEYS.find(k => !NL.fotos.some(x => x.k === k)); if(!libre) return;
+  NL.fotos.push({ k:libre, n:"", req:true }); $("nlPlantilla").value = "custom"; pintarFotosEditor();
+  const ins = document.querySelectorAll("#nlFotos [data-fn]"); ins[ins.length - 1].focus();
+};
+/* Lee el editor; devuelve { fotos, defectos } o { error } */
+function leerEditorFotos(){
+  const fotos = NL.fotos.map(x => ({ k:x.k, n:x.n.trim(), req:x.k === "placa" || !!x.req }));
+  if(fotos.some(x => !x.n)) return { error:"Ponle nombre a todas las fotos (o quita la que sobre)." };
+  if(new Set(fotos.map(x => x.n.toLowerCase())).size !== fotos.length) return { error:"Hay dos fotos con el mismo nombre." };
+  const vistos = new Set(["otro"]);
+  const defectos = $("nlDefectos").value.split("\n").map(x => x.trim()).filter(x => x && !vistos.has(x.toLowerCase()) && vistos.add(x.toLowerCase()));
+  if(!defectos.length) return { error:"Escribe al menos un defecto." };
+  if(defectos.length > MAX_DEFECTOS) return { error:"Son máximo " + MAX_DEFECTOS + " defectos, para que quepan en la tabla del reporte." };
+  return { fotos, defectos };
+}
+const servicioDe = cfg => "Se realiza servicio de inspección visual de pintura y condición general a un lote de motores eléctricos. En cada equipo se revisa: " + listaNombres(nombresFotos(cfg)) + ", además del acabado de pintura.";
+
 /* El mismo formulario sirve para crear un lote nuevo (l vacío) o editar uno ya creado (l = lote) */
 function pintarFormNuevo(l){
   S.editLote = l || null;
@@ -448,7 +523,9 @@ function pintarFormNuevo(l){
   $("nlPrefijo").value = cfg.prefijo || ""; $("nlEquipo").value = cfg.equipo || "MOTOR"; $("nlSerieMin").value = l ? l.serieMin : ""; $("nlSerieMax").value = l ? l.serieMax : "";
   $("nlServicio").value = l ? (l.servicio || "") : SERVICIO_DEF;
   PLACA_CAMPOS.forEach(([k]) => { $("pl_" + k).value = p[k] || ""; });
-  $("nlReqPlaca").checked = true; $("nlReqCaja").checked = true; $("nlReqPatas").checked = true; $("nlReqAmarillo").checked = !!r.amarillo;
+  $("nlReqAmarillo").checked = !!r.amarillo;
+  NL.fijas = new Set(l && contar(todos()).n ? fotosDe(cfg).map(x => x.k) : []);
+  cargarEditorFotos(fotosDe(cfg), defectosDe(cfg));
   const av = $("nlEditAviso"); av.classList.toggle("hidden", !l);
   if(l){ const n = contar(todos()).n; av.innerHTML = "<b>Editando el lote " + esc(l.folio) + ".</b> Los cambios se aplican a todo el lote y al reporte." + (n ? " Si cambias el folio, también se actualizan sus " + n + " equipo(s)." : ""); return; }
   $("nlClonar").innerHTML = '<option value="">— Empezar en blanco —</option>' + S.lotes.map(x => `<option value="${x.id}">${esc(x.folio)} · ${esc(x.cliente)}</option>`).join("");
@@ -467,7 +544,8 @@ $("nlClonar").onchange = () => {
   $("nlCliente").value = l.cliente; $("nlUsuario").value = l.usuario; $("nlServicio").value = l.servicio || $("nlServicio").value;
   $("nlEquipo").value = (l.cfg.equipo || "MOTOR"); const p = l.cfg.placa || {};
   PLACA_CAMPOS.forEach(([k]) => { $("pl_" + k).value = p[k] || ""; });
-  const r = l.cfg.req || {}; $("nlReqPlaca").checked = true; $("nlReqCaja").checked = true; $("nlReqPatas").checked = true; $("nlReqAmarillo").checked = !!r.amarillo;
+  const r = l.cfg.req || {}; $("nlReqAmarillo").checked = !!r.amarillo;
+  cargarEditorFotos(fotosDe(l.cfg), defectosDe(l.cfg));
 };
 $("btnCrearLote").onclick = async () => {
   let folio = $("nlFolio").value.trim().toUpperCase(); const cliente = $("nlCliente").value.trim(), total = Number($("nlTotal").value) || 0;
@@ -476,10 +554,14 @@ $("btnCrearLote").onclick = async () => {
   if(!folio){ err.textContent = "Escribe el folio del lote."; return; }
   if(S.lotes.some(l => l.folio.toUpperCase() === folio && (!L || l.id !== L.id))){ err.textContent = "Ya existe un lote con ese folio."; return; }
   if(!cliente){ err.textContent = "Escribe el cliente."; return; }
+  const ed = leerEditorFotos(); if(ed.error){ err.textContent = ed.error; return; }
   const viejo = L ? L.folio : "", cambiaFolio = !!L && folio !== viejo;
   if(cambiaFolio && pendientes().some(e => e.lote === viejo)){ err.textContent = "Hay equipos de este lote que todavía se están subiendo. Espera a que diga \"Todo guardado\" para cambiar el folio."; return; }
   const placa = {}; PLACA_CAMPOS.forEach(([k]) => { const v = $("pl_" + k).value.trim(); if(v) placa[k] = v; });
-  const cfg = Object.assign({}, L ? L.cfg : {}, { equipo:$("nlEquipo").value.trim() || "MOTOR", prefijo:$("nlPrefijo").value.trim().toUpperCase().replace(/\s+/g, ""), placa, req:{ placa:true, caja:true, patas:true, amarillo:$("nlReqAmarillo").checked } });
+  const cfg = Object.assign({}, L ? L.cfg : {}, { equipo:$("nlEquipo").value.trim() || "MOTOR", prefijo:$("nlPrefijo").value.trim().toUpperCase().replace(/\s+/g, ""), placa, fotos:ed.fotos, defectos:ed.defectos, req:{ amarillo:$("nlReqAmarillo").checked } });
+  prepCfg(cfg);
+  /* si el texto del servicio es el automático, se ajusta a las fotos elegidas */
+  if($("nlServicio").value.trim() === SERVICIO_DEF || $("nlServicio").value.trim() === servicioDe(L ? L.cfg : {})) $("nlServicio").value = JSON.stringify(ed.fotos) === JSON.stringify(FOTOS_STD) ? SERVICIO_DEF : servicioDe(cfg);
   const btn = $("btnCrearLote"), txtBtn = btn.textContent; btn.disabled = true; btn.textContent = L ? "Guardando…" : "Creando…";
   try{
     const fields = { [FL.folio]:folio, [FL.cliente]:cliente, [FL.usuario]:$("nlUsuario").value.trim(), [FL.fecha]:$("nlFecha").value || hoyISO(),
@@ -503,7 +585,7 @@ $("btnCrearLote").onclick = async () => {
     }
     const j = await at(T_LOTES, { method:"PATCH", recordId:L.id, body:{ fields, returnFieldsByFieldId:true } });
     const nuevo = parseLote(j); Object.assign(L, nuevo);
-    S.lote = L; S.cfg = L.cfg || {}; S.cfg.req = Object.assign({ amarillo:false }, S.cfg.req || {}, { placa:true, caja:true, patas:true });
+    S.lote = L; S.cfg = prepCfg(L.cfg || {});
     S.editLote = null; toast("Lote actualizado");
     try{ await cargarServer(); }catch(e){}
     abrirPanel();
@@ -524,7 +606,7 @@ async function cargarServer(){
 }
 async function abrirLote(id){
   const l = S.lotes.find(x => x.id === id); if(!l) return;
-  S.lote = l; S.cfg = l.cfg || {}; S.cfg.req = Object.assign({ amarillo:false }, S.cfg.req || {}, { placa:true, caja:true, patas:true });
+  S.lote = l; S.cfg = prepCfg(l.cfg || {});
   vista("captura"); $("capSub").textContent = "Cargando equipos del lote…";
   try{ await cargarServer(); }catch(e){ toast("No se pudo leer el lote: " + e.message, true); }
   nuevoEquipoForm(); pintarCaptura(); syncCola();
@@ -589,10 +671,12 @@ function baseSerie(){
   if(arr[0]) return arr[0].serie;
   return S.lote.serieMin || S.lote.serieMax || "";   // primer equipo: se completa con el rango del lote si se capturó
 }
+/* Con inicio fijo: un número que ya viene completo (de otra serie) se respeta tal cual. "Completo" = empieza con letra, trae números y mide 5 o más, o mide lo mismo que las series del lote */
+function esSerieCompleta(t){ const r = largoRef(); return (t.length >= 5 && /^[A-Z].*[0-9]/.test(t)) || (r > 0 && t.length >= r); }
 function calcSerie(typed){
   typed = String(typed || "").trim().toUpperCase().replace(/\s+/g, ""); if(!typed) return "";
   const pre = (S.lote && S.lote.cfg && S.lote.cfg.prefijo) || "";   // inicio fijo del lote: el técnico solo teclea el final
-  if(pre) return typed.startsWith(pre) ? typed : pre + typed;
+  if(pre) return typed.startsWith(pre) || esSerieCompleta(typed) ? typed : pre + typed;
   const base = baseSerie();
   if(!base || /[^0-9]/.test(typed) || typed.length >= base.length) return typed;
   return base.slice(0, base.length - typed.length) + typed;
@@ -611,6 +695,7 @@ function pintarSerie(){
   const m = /^(.*?)(\d+)$/.exec(s), a = /^(.*?)(\d+)$/.exec(S.lote.serieMin), b = /^(.*?)(\d+)$/.exec(S.lote.serieMax);
   if(m && a && b && m[1] === a[1] && (Number(m[2]) < Number(a[2]) || Number(m[2]) > Number(b[2]))){ h.style.color = "#b26a00"; h.textContent = "Ojo: está fuera del rango del lote (" + S.lote.serieMin + " a " + S.lote.serieMax + ")."; return; }
   const deRango = base && (base === S.lote.serieMin || base === S.lote.serieMax) && !todos().some(e => e.serie === base);
+  if(pre && !s.startsWith(pre)){ h.style.color = "#b26a00"; h.textContent = "Es de otra serie (no empieza con " + pre + "): se guarda tal como la escribiste."; return; }
   h.textContent = typed.length < s.length ? (pre ? "Se completa con el inicio fijo del lote (" + pre + ")" : "Se completa con " + (deRango ? "el rango del lote" : "el anterior") + " (" + base + ")") : "";
 }
 $("inSerie").oninput = () => { pintarSerie(); guardarBorrador(); };
@@ -618,7 +703,7 @@ $("btnAbc").onclick = () => { const i = $("inSerie"); i.inputMode = i.inputMode 
 
 /* ====== Formulario de captura ====== */
 function nuevoEquipoForm(sinBorrador){
-  S.f = { clientId:uid(), semaforo:"", defectos:new Set(), otro:"", notas:"", fotos:{ placa:[], caja:[], patas:[], defecto:[] }, existentes:{ placa:[], caja:[], patas:[], defecto:[] }, quitar:new Set(), recordId:null, fecha:"", edit:false };
+  S.f = { clientId:uid(), semaforo:"", defectos:new Set(), otro:"", notas:"", fotos:fotosVacias(), existentes:fotosVacias(), quitar:new Set(), recordId:null, fecha:"", edit:false };
   $("inSerie").value = ""; $("inOtro").value = ""; $("inNotas").value = ""; $("capErr").textContent = "";
   $("inTarima").value = tarimaActual();
   $("capEditBanner").classList.add("hidden"); $("btnCancelEdit").classList.add("hidden");
@@ -631,7 +716,7 @@ function pintarCaptura(){
   $("capSub").textContent = S.lote.estado === "Cerrado" ? "Este lote está CERRADO. Para seguir capturando, reábrelo desde el panel." : (!S.lote.total ? "Sin cantidad esperada: captura hasta terminar y cierra el lote" : S.lote.total - c.n > 0 ? "Faltan " + (S.lote.total - c.n) + " por capturar" : "Lote completo");
   pintarSerie(); pintarSlots(); pintarSemaforo(); pintarSync(); pintarTarimaHint();
 }
-const SLOTS_STD = [["placa", "Placa"], ["caja", "Caja de conexiones"], ["patas", "Patas / base"]];
+
 function thumbHtml(id){ const u = S.th.get(id); return u ? `<img src="${u}" alt="">` : ""; }
 /* fotos ya subidas a Airtable (al editar) que se conservan; las marcadas en f.quitar se borran al guardar */
 function exVivas(k){ return ((S.f && S.f.existentes[k]) || []).filter(a => !S.f.quitar.has(a.id)); }
@@ -639,8 +724,8 @@ function nEx(k){ return exVivas(k).length; }
 function urlMini(a){ return (a.thumbnails && (a.thumbnails.large || a.thumbnails.small) || {}).url || a.url; }
 function pintarSlots(){
   const f = S.f; let siguiente = null;
-  SLOTS_STD.forEach(([k]) => { if(!siguiente && S.cfg.req[k] && !f.fotos[k].length && !nEx(k)) siguiente = k; });
-  $("slotsStd").innerHTML = SLOTS_STD.map(([k, n]) => {
+  slots().forEach(([k]) => { if(!siguiente && S.cfg.req[k] && !f.fotos[k].length && !nEx(k)) siguiente = k; });
+  $("slotsStd").innerHTML = slots().map(([k, n]) => {
     const ex = exVivas(k), tiene = f.fotos[k].length > 0 || ex.length > 0, req = S.cfg.req[k];
     let cont;
     if(f.fotos[k].length) cont = thumbHtml(f.fotos[k][0]) + `<span class="lbl">${n} · toca para repetir</span>`;
@@ -651,7 +736,7 @@ function pintarSlots(){
   document.querySelectorAll("#slotsStd .slot").forEach(el => el.onclick = ev => { if(ev.target.dataset.g || ev.target.dataset.q) return; tomarFoto(el.dataset.k, false); });
   document.querySelectorAll("#slotsStd .gal").forEach(el => el.onclick = () => tomarFoto(el.dataset.g, true));
   document.querySelectorAll("#slotsStd .quitar").forEach(el => el.onclick = () => {
-    const k = el.dataset.q; if(!confirm("¿Quitar la foto guardada de " + SLOTS_STD.find(x => x[0] === k)[1] + "? Se borra al tocar Guardar.")) return;
+    const k = el.dataset.q; if(!confirm("¿Quitar la foto guardada de " + slots().find(x => x[0] === k)[1] + "? Se borra al tocar Guardar.")) return;
     exVivas(k).forEach(a => f.quitar.add(a.id)); pintarSlots();
   });
   pintarThumbsDef();
@@ -670,7 +755,7 @@ function pintarSemaforo(){
   const f = S.f;
   document.querySelectorAll(".sem").forEach(b => b.classList.toggle("on", b.dataset.s === f.semaforo));
   $("boxDefectos").classList.toggle("hidden", !f.semaforo || f.semaforo === "Verde");
-  $("chipsDef").innerHTML = DEFECTOS.map(d => `<button class="chipd ${f.defectos.has(d) ? "on" : ""}" data-d="${d}">${d === "Otro" ? "Otro…" : d}</button>`).join("");
+  $("chipsDef").innerHTML = [...new Set([...defectosDe(S.cfg), ...f.defectos])].map(d => `<button class="chipd ${f.defectos.has(d) ? "on" : ""}" data-d="${esc(d)}">${d === "Otro" ? "Otro…" : esc(d)}</button>`).join("");
   document.querySelectorAll(".chipd").forEach(el => el.onclick = () => { const d = el.dataset.d; f.defectos.has(d) ? f.defectos.delete(d) : f.defectos.add(d); pintarSemaforo(); guardarBorrador(); });
   $("boxOtro").classList.toggle("hidden", !f.defectos.has("Otro"));
   pintarThumbsDef();
@@ -716,7 +801,7 @@ function initCamToggle(){
   if(!camSoportada()){ ch.checked = false; ch.disabled = true; h.textContent = "Este navegador no permite la cámara rápida aquí; se usa la cámara normal."; return; }
   let v = null; try{ v = localStorage.getItem("si_insp_cam"); }catch(e){}
   ch.checked = v !== "0";
-  const pinta = () => { h.textContent = ch.checked ? "Cámara rápida: toca una foto y se toman Placa → Caja → Patas seguidas, sin salir de la página." : ""; };
+  const pinta = () => { h.textContent = ch.checked ? "Cámara rápida: toca una foto y se toman las demás seguidas, en orden, sin salir de la página." : ""; };
   ch.onchange = () => { try{ localStorage.setItem("si_insp_cam", ch.checked ? "1" : "0"); }catch(e){} pinta(); };
   pinta();
 }
@@ -776,7 +861,7 @@ function cerrarCamara(){
 }
 async function abrirCamaraCaptura(slot){
   const f = S.f;
-  const ok = await abrirCamara({ pasos:[...SLOTS_STD, ["defecto", "Defecto"]], inicio:slot, multiples:new Set(["defecto"]), autoCerrar:slot !== "defecto",
+  const ok = await abrirCamara({ pasos:[...slots(), ["defecto", "Defecto"]], inicio:slot, multiples:new Set(["defecto"]), autoCerrar:slot !== "defecto",
     hecho:k => k === "defecto" ? f.fotos.defecto.length > 0 : (f.fotos[k].length > 0 || nEx(k) > 0),
     onFoto:(k, b) => agregarFoto(k, b) });
   if(!ok) pedirArchivo(false, file => agregarFoto(slot, file));
@@ -790,7 +875,7 @@ async function agregarFoto(slot, file){
     const id = f.clientId + "_" + slot + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
     await idbPut("fotos", { id, clientId:f.clientId, slot, blob });
     S.th.set(id, URL.createObjectURL(blob));
-    if(slot !== "defecto") exVivas(slot).forEach(a => f.quitar.add(a.id));   // foto nueva en placa/caja/patas = reemplaza la guardada
+    if(slot !== "defecto") exVivas(slot).forEach(a => f.quitar.add(a.id));   // foto nueva = reemplaza la guardada (las de defecto se acumulan)
     if(slot !== "defecto"){ for(const old of f.fotos[slot]) await idbDel("fotos", old); f.fotos[slot] = [id]; } else f.fotos.defecto.push(id);
     $("capErr").textContent = ""; pintarSlots(); guardarBorrador();
   }catch(e){ toast("Foto no guardada: " + e.message, true); }
@@ -805,7 +890,7 @@ $("btnGalDef").onclick = () => tomarFoto("defecto", true);
 const kBorr = () => "si_insp_draft_" + (S.lote ? S.lote.folio : "");
 function guardarBorrador(){
   if(!S.f || !S.lote || S.f.edit) return;
-  const f = S.f, hay = $("inSerie").value || f.semaforo || f.fotos.placa.length || f.fotos.caja.length || f.fotos.patas.length || f.fotos.defecto.length || f.notas;
+  const f = S.f, hay = $("inSerie").value || f.semaforo || Object.values(f.fotos).some(a => a.length) || f.notas;
   if(!hay){ localStorage.removeItem(kBorr()); return; }
   try{ localStorage.setItem(kBorr(), JSON.stringify({ clientId:f.clientId, serie:$("inSerie").value, semaforo:f.semaforo, defectos:[...f.defectos], otro:f.otro, notas:f.notas, fotos:f.fotos })); }catch(e){}
 }
@@ -829,7 +914,7 @@ function validar(){
   if(!s) return "Escribe los últimos dígitos del número de serie.";
   if(serieIncompleta(s)) return "El número de serie " + s + " está incompleto. Escríbelo completo como viene en la placa.";
   if(duplicada(s)) return "Ese número de serie ya está capturado en este lote.";
-  for(const [k, n] of SLOTS_STD) if(S.cfg.req[k] && !f.fotos[k].length && !nEx(k)) return "Falta la foto de: " + n + ".";
+  for(const [k, n] of slots()) if(S.cfg.req[k] && !f.fotos[k].length && !nEx(k)) return "Falta la foto de: " + n + ".";
   if(!f.semaforo) return "Elige el estado: verde, amarillo o rojo.";
   if(f.semaforo !== "Verde"){
     if(!f.defectos.size) return "Marca al menos un defecto.";
@@ -878,11 +963,11 @@ async function subirEquipo(e){
     }
     if(!e.recordId){
       e.intentoCrear = true; await idbPut("equipos", e);
-      const j = await at(T_EQ, { method:"POST", sinReintento:true, body:{ fields, returnFieldsByFieldId:true } }); e.recordId = j.id;
-    }else{ await at(T_EQ, { method:"PATCH", recordId:e.recordId, body:{ fields, returnFieldsByFieldId:true } }); }
+      const j = await at(T_EQ, { method:"POST", sinReintento:true, body:{ fields, returnFieldsByFieldId:true, typecast:true } }); e.recordId = j.id;
+    }else{ await at(T_EQ, { method:"PATCH", recordId:e.recordId, body:{ fields, returnFieldsByFieldId:true, typecast:true } }); }
     e.patch = false; await idbPut("equipos", e);
   }else if(e.patch){
-    await at(T_EQ, { method:"PATCH", recordId:e.recordId, body:{ fields, returnFieldsByFieldId:true } }); e.patch = false; await idbPut("equipos", e);
+    await at(T_EQ, { method:"PATCH", recordId:e.recordId, body:{ fields, returnFieldsByFieldId:true, typecast:true } }); e.patch = false; await idbPut("equipos", e);
   }
   for(const slot of Object.keys(e.fotos)){
     let n = 0;
@@ -897,7 +982,7 @@ async function subirEquipo(e){
     }
   }
   for(const slot of Object.keys(e.fotos)) for(const id of e.fotos[slot]){ await idbDel("fotos", id); const u = S.th.get(id); if(u){ URL.revokeObjectURL(u); S.th.delete(id); } }
-  e.fotos = { placa:[], caja:[], patas:[], defecto:[] }; e.subidas = {}; e.sync = "listo"; e.err = ""; e.intentos = 0; e.proxIntento = 0; e.keep = null; e.listoEn = Date.now();
+  e.fotos = fotosVacias(); e.subidas = {}; e.sync = "listo"; e.err = ""; e.intentos = 0; e.proxIntento = 0; e.keep = null; e.listoEn = Date.now();
   if(e.tipo === "corr"){ await idbDel("equipos", e.clientId); S.local.delete(e.clientId); if(S.lote && S.lote.folio === e.lote){ try{ await cargarServer(); }catch(er){} } return; }
   await idbPut("equipos", e);
 }
@@ -1004,7 +1089,7 @@ async function editarEquipo(key){
   $("inSerie").value = e.serie; $("inOtro").value = f.otro; $("inNotas").value = f.notas; $("inSerie").inputMode = "text"; $("inTarima").value = e.tarima || "";
   if(e.recordId){
     try{ const j = await at(T_EQ, { recordId:e.recordId, params:"returnFieldsByFieldId=true" });
-      const g = j.fields || {}; f.existentes = { placa:g[FE.fPlaca] || [], caja:g[FE.fCaja] || [], patas:g[FE.fPatas] || [], defecto:g[FE.fDefecto] || [] };
+      const g = j.fields || {}; f.existentes = fotosDeRec(g);
     }catch(er){ toast("No se leyeron las fotos guardadas: " + er.message, true); }
   }
   $("capEditBanner").classList.remove("hidden");
@@ -1286,7 +1371,7 @@ async function abrirEntrega(pre){
     if(p.spec) partes.push(p.spec); if(p.hp) partes.push(p.hp + (/hp|kw/i.test(p.hp) ? "" : " HP")); if(p.volts) partes.push(p.volts + " VOLTS");
     if(tars.some(Boolean)) partes.push(tars.filter(Boolean).length === 1 ? "TARIMA " + tars.filter(Boolean)[0] : "TARIMAS " + tars.filter(Boolean).join(", "));
     $("enDesc").value = partes.join(", ") + " (relación de números de serie adjunta)";
-    const sv = ["Inspección visual de pintura y condición general (placa, caja de conexiones, patas, pintura y flecha)."];
+    const sv = ["Inspección visual de pintura y condición general (" + listaNombres(nombresFotos(cfg)) + ")."];
     if(a.filter(e => e.corregido).length) sv.push("Corrección de detalles de pintura en " + a.filter(e => e.corregido).length + " equipo(s).");
     $("enServ").value = sv.join("\n");
   }
@@ -1476,15 +1561,18 @@ function cssRep(){ return `@page{size:letter;margin:12mm 12mm 14mm;@bottom-cente
   .fg{display:grid;grid-template-columns:repeat(3,1fr);border-left:.6pt solid #777;border-top:.6pt solid #777;margin-top:0}
   .fg figure{margin:0;border-right:.6pt solid #777;border-bottom:.6pt solid #777;text-align:center}.fg figure img,.fg .nof{width:100%;height:58mm;object-fit:contain;display:flex;align-items:center;justify-content:center;background:#fafafa}.fg .nof{color:#999;font-size:8pt;border-bottom:.4pt dashed #bbb}
   .fg figcaption{background:#e2f0d9;font-weight:700;font-size:7.8pt;padding:1.2mm}.fg .f-defecto figcaption{background:#fde0de}.fg .f-despues figcaption{background:#d9e1f2}
+  .fg.muchas figure img,.fg.muchas .nof{height:42mm}
   .pb{break-before:page}`; }
 function htmlReporte(eqs, o){
   const L = S.lote, cfg = L.cfg || {}, p = cfg.placa || {}, c = contar(eqs);
+  const defs = [...new Set([...defectosDe(cfg), ...eqs.flatMap(e => e.defectos || [])])].sort((x, y) => (x === "Otro") - (y === "Otro"));   // incluye defectos ya marcados que luego se quitaron de la lista
+  const fotosLote = fotosDe(cfg);
   const hd = encabezadoRep(c.n, "REPORTE DE INSPECCIÓN - LOTE DE " + c.n + " EQUIPOS");
   const placaFilas = PLACA_CAMPOS.filter(([k]) => p[k]);
   let placaHtml = ""; for(let i = 0; i < placaFilas.length; i += 2){ const a = placaFilas[i], b = placaFilas[i + 1]; placaHtml += `<tr><th>${a[1]}</th><td>${esc(p[a[0]])}</td>${b ? `<th>${b[1]}</th><td>${esc(p[b[0]])}</td>` : "<th></th><td></td>"}</tr>`; }
   const fCortaG = s => s ? new Date(s).toLocaleDateString("es-MX", { day:"2-digit", month:"2-digit", year:"numeric" }) : "";
   const estadoTxt = e => esc(e.semaforo || "—") + (e.semaforo === "Amarillo" ? (e.corregido ? "<small>Corregido" + (e.fechaCorr ? " " + esc(fCortaG(e.fechaCorr)) : "") + "</small>" : "<small>Por corregir</small>") : "");
-  const filas = eqs.map((e, i) => `<tr class="fv-${e.semaforo}"><td class="c sv sv-${e.semaforo}">${i + 1}</td><td><b>${esc(e.serie)}</b></td><td class="sv sv-${e.semaforo}">${estadoTxt(e)}</td>${DEFECTOS.map(d => `<td class="x">${(e.defectos || []).includes(d) ? "X" : ""}</td>`).join("")}<td class="ob">${[e.otro, e.notas].filter(Boolean).map(esc).join(" · ")}</td></tr>`).join("");
+  const filas = eqs.map((e, i) => `<tr class="fv-${e.semaforo}"><td class="c sv sv-${e.semaforo}">${i + 1}</td><td><b>${esc(e.serie)}</b></td><td class="sv sv-${e.semaforo}">${estadoTxt(e)}</td>${defs.map(d => `<td class="x">${(e.defectos || []).includes(d) ? "X" : ""}</td>`).join("")}<td class="ob">${[e.otro, e.notas].filter(Boolean).map(esc).join(" · ")}</td></tr>`).join("");
   const rojos = eqs.filter(e => e.semaforo === "Rojo"), amar = eqs.filter(e => e.semaforo === "Amarillo"), verdes = eqs.filter(e => e.semaforo === "Verde");
   const ROMANOS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"]; let rn = 0; const R = () => ROMANOS[rn++];   // la numeración se acomoda sola según las secciones que aparezcan
   const fotosHtml = (arr, max) => arr.slice(0, max).map(a => `<img src="${esc(urlFoto(a))}" alt="">`).join("");
@@ -1494,14 +1582,14 @@ function htmlReporte(eqs, o){
   /* Una hoja por equipo (como el reporte de referencia): encabezado con serie, barra de defectos del color del semáforo y las fotos con su etiqueta */
   const figs = e => {
     const L = [];
-    [["placa", "Placa de datos"], ["caja", "Caja de conexiones"], ["patas", "Patas / base de montaje"]].forEach(([k, n]) => L.push([k, n, (e.fotos[k] && e.fotos[k][0]) || null]));
+    fotosLote.forEach(x => L.push([x.k, esc(x.n), (e.fotos[x.k] && e.fotos[x.k][0]) || null]));
     (e.fotos.defecto || []).slice(0, 3).forEach((a, x) => L.push(["defecto", "Defecto" + (e.fotos.defecto.length > 1 ? " " + (x + 1) : ""), a]));
     if(e.corregido) (e.fotos.despues || []).slice(0, 2).forEach((a, x) => L.push(["despues", "Corrección" + (e.fotos.despues.length > 1 ? " " + (x + 1) : ""), a]));
     return L.map(([k, n, a], x) => `<figure class="f-${k}">${a ? `<img src="${esc(urlFoto(a))}" alt="">` : `<div class="nof">Sin foto</div>`}<figcaption>Foto ${eqs.indexOf(e) + 1}.${x + 1}: ${n}</figcaption></figure>`).join("");
   };
   const evHtml = eqs.map(e => `<div class="eqp"><div class="eqh">EQUIPO ${eqs.indexOf(e) + 1} DE ${eqs.length} &nbsp;|&nbsp; N/S: ${esc(e.serie)}</div>
       <div class="defb fv-${e.semaforo}"><b>DEFECTOS</b><span>${e.semaforo === "Verde" ? "Sin defectos que ameriten rechazo" : esc(detalle(e)) + (e.notas ? " (" + esc(e.notas) + ")" : "")}${e.semaforo === "Amarillo" ? (e.corregido ? " · Corregido" + (e.fechaCorr ? " " + esc(fCortaG(e.fechaCorr)) : "") : " · Por corregir") : ""}</span></div>
-      <div class="fg">${figs(e)}</div></div>`).join("");
+      <div class="fg${fotosLote.length > 3 ? " muchas" : ""}">${figs(e)}</div></div>`).join("");
   const amarHtml = o.amarillos ? amar.map(e => `<div class="rj"><div class="rjh"><b>Equipo ${eqs.indexOf(e) + 1} · N/S ${esc(e.serie)}</b><span>${esc(detalle(e))}</span></div><div class="ph">${fotosHtml(e.fotos.defecto, 4)}</div></div>`).join("") : "";
   const corregidos = amar.filter(e => e.corregido);
   const fotosC = (arr, max) => arr.slice(0, max).map(a => `<img src="${esc(urlFoto(a))}" alt="">`).join("") || `<p style="font-size:8pt;color:#777;padding:2mm">Sin foto</p>`;
@@ -1515,16 +1603,16 @@ function htmlReporte(eqs, o){
   ${placaHtml ? `<div class="bar">${R()}. DATOS DE PLACA (COMUNES A LOS ${c.n} EQUIPOS)</div><table class="pl">${placaHtml}</table>` : ""}
   <div class="bar">${R()}. CRITERIOS DE EVALUACIÓN</div>
   <table class="cr"><tr><td><span class="d Verde"></span></td><td><b>Verde:</b> el equipo pasa; no requiere trabajo.</td></tr>
-  <tr><td><span class="d Amarillo"></span></td><td><b>Amarillo:</b> detalles de pintura (escurrimiento, falta de pintura, desprendimiento, etc.). Se corrigen en el Centro de Servicio sin necesidad de autorización.</td></tr>
+  <tr><td><span class="d Amarillo"></span></td><td><b>Amarillo:</b> detalles de pintura (${cfg.defectos ? esc(cfg.defectos.join(", ").toLowerCase()) : "escurrimiento, falta de pintura, desprendimiento"}, etc.). Se corrigen en el Centro de Servicio sin necesidad de autorización.</td></tr>
   <tr><td><span class="d Rojo"></span></td><td><b>Rojo:</b> defectos que no se corrigen solo con pintura (flecha, golpes fuertes, etc.). No se interviene el equipo hasta recibir su autorización para reparar o regresar.</td></tr></table>
   <div class="bar">${R()}. RESULTADOS GENERALES</div>
   <div class="res"><div class="v">Verde · pasa<b>${c.Verde}</b></div><div class="a">Amarillo · se corrige<b>${c.Amarillo}</b>${c.Amarillo ? "<span style=\"font-size:8.5pt\">Corregidos: " + amar.filter(e => e.corregido).length + " de " + c.Amarillo + "</span>" : ""}</div><div class="r">Rojo · requiere autorización<b>${c.Rojo}</b></div></div>
   <div class="bar pb">${R()}. RESUMEN POR EQUIPO</div>
-  <table class="eq"><thead><tr><th>No.</th><th>Número de serie</th><th style="width:21mm">Estado</th>${DEFECTOS.map(d => `<th class="xh">${d === "Aletas sin pintura" ? "Aletas sin pintura" : d === "Pintura desprendida" ? "Pintura desprendida" : esc(d)}</th>`).join("")}<th>Observaciones</th></tr></thead><tbody>${filas}</tbody></table>
+  <table class="eq"><thead><tr><th>No.</th><th>Número de serie</th><th style="width:21mm">Estado</th>${defs.map(d => `<th class="xh">${esc(d)}</th>`).join("")}<th>Observaciones</th></tr></thead><tbody>${filas}</tbody></table>
   ${rojos.length ? `<div class="bar pb">${R()}. EQUIPOS QUE REQUIEREN SU AUTORIZACIÓN (${rojos.length})</div><div class="txt" style="font-size:9pt">Estos equipos no se intervendrán hasta recibir su decisión: <b>Reparar</b> o <b>Regresar</b>.</div>${rojosHtml}` : ""}
   ${o.amarillos && amar.length ? `<div class="bar pb">${R()}. ANEXO: DETALLE DE EQUIPOS EN AMARILLO (${amar.length})</div>${amarHtml}` : ""}
   ${corregidos.length ? `<div class="bar pb">${R()}. CORRECCIONES REALIZADAS (${corregidos.length})</div><div class="txt" style="font-size:9pt">Los equipos clasificados en amarillo fueron corregidos en el Centro de Servicio SI. Se muestra la condición inicial detectada en la inspección y la condición final posterior a la corrección.</div>${corrHtml}` : ""}
-  ${eqs.length ? `<div class="bar pb">${R()}. EVIDENCIA FOTOGRÁFICA POR EQUIPO (${eqs.length})</div><div class="txt" style="font-size:9pt">Fotografías de placa de datos, caja de conexiones y patas / base de cada equipo inspeccionado, sin importar su resultado, junto con las del defecto y su corrección cuando aplica.</div>${evHtml}` : ""}
+  ${eqs.length ? `<div class="bar pb">${R()}. EVIDENCIA FOTOGRÁFICA POR EQUIPO (${eqs.length})</div><div class="txt" style="font-size:9pt">Fotografías de ${esc(listaNombres(nombresFotos(cfg)))} de cada equipo inspeccionado, sin importar su resultado, junto con las del defecto y su corrección cuando aplica.</div>${evHtml}` : ""}
   </body></html>`;
 }
 
