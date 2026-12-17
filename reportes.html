@@ -294,6 +294,15 @@ body{ font-family:'Inter',"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-s
       <span class="rep-btn-desc" style="color:#c9d4e3">Combina en un solo PDF los que ya tengan datos — omite automáticamente los que aún no aplican</span>
     </button>
   </div>
+  <!-- Respaldo mensual a Drive: solo Admin/Dirección, y solo cuando la orden ya está Entregada.
+       actualizarEstadoBotonRespaldo() decide display:"" / "none" según el estado real de la orden. -->
+  <div class="rep-card-wrap admin-only hidden" id="respaldarDriveWrap" style="max-width:460px;margin:0 auto 18px;display:none">
+    <button type="button" id="btn-respaldar-drive" class="rep-btn" style="width:100%;background:#0f6d3c;border-color:#0f6d3c;align-items:center;text-align:center" onclick="respaldarADrive()">
+      <span class="rep-btn-icon"><i class="ti ti-cloud-upload"></i></span>
+      <span class="rep-btn-name" style="color:#fff">Respaldar a Drive</span>
+      <span class="rep-btn-desc" style="color:#d7ecdf">Sube el Reporte Consolidado a Google Drive y marca esta orden como respaldada</span>
+    </button>
+  </div>
   <div class="rep-grid" id="repGridGeneral" style="display:none">
     <div class="rep-card-wrap">
       <button class="rep-btn" id="btn-diagnostico-gen" onclick="generarDiagnosticoGeneral()">
@@ -563,6 +572,10 @@ const FO = {
   agenteReferencia:        "fldnOqhkJIIgQrVWs",
   estadoCotizacion:        "fldjUqpqdCRQ8rdCU",
   aplicaIVA:               "fldmW4salFKyMne6d",
+  // Respaldo mensual a Google Drive (agregado 2026-08-24)
+  respaldado:              "fldDvyOQxdyBxDmwG",
+  fechaRespaldo:           "fldWGI2ANJ6ytJqfX",
+  driveBackupUrl:          "fldEQMai5t8VsJzyZ",
 };
 
 // Field IDs — Reportes General
@@ -822,7 +835,7 @@ if(_sesion && _sesion.rol === "Cliente"){
    ============================================================ */
 async function at(tabla, params){
   const url = `/.netlify/functions/airtable?table=${tabla}&returnFieldsByFieldId=true&${params}`;
-  const r = await fetch(url, { headers:{}});
+  const r = await fetch(url, { headers:{ }});
   if(!r.ok) throw new Error(`Airtable ${r.status}`);
   return (await r.json()).records || [];
 }
@@ -915,7 +928,7 @@ async function cargarDatos(){
 
   if(!ordenId){ throw new Error("URL inválida — falta parámetro 'id'"); }
 
-  const _esPublico = p.get("auto") === "publico"; // QR del equipo: sin login, sin restricción por rol
+  const _esPublico = new URLSearchParams(location.search).get("auto") === "publico";
   if(!_esPublico && _sesion && _sesion.rol === "Cliente"){
     const propios = Array.isArray(_sesion.equiposAsociados) ? _sesion.equiposAsociados : [];
     if(!propios.includes(ordenId)){ throw new Error("No tienes acceso a este equipo."); }
@@ -924,7 +937,7 @@ async function cargarDatos(){
   // 1) Orden
   const ordenRec = await fetch(
     `/.netlify/functions/airtable?table=${T_ORDENES}&recordId=${ordenId}&returnFieldsByFieldId=true`,
-    { headers:{}}
+    { headers:{ }}
   );
   if(!ordenRec.ok) throw new Error("No se encontró la orden");
   G.orden = await ordenRec.json();
@@ -1013,6 +1026,8 @@ function actualizarUI(){
       ? '<span class="status-ok">✓ Datos disponibles</span>'
       : '<span class="status-pend">⚠ Sin fotos</span>';
   }
+
+  actualizarEstadoBotonRespaldo();
 
   if(G.esGeneral){
     const ok       = '<span class="status-ok">✓ Datos disponibles</span>';
@@ -1132,12 +1147,17 @@ function headerDatos(){
            fRecibo, fTermino, inspector, calidad, ordenCompra, numDibujo, numRev, norma };
 }
 
+// El ancho inline (además de la clase .rep-logo-img) es necesario porque html2canvas
+// (usado por html2pdf para el PDF) no respeta bien object-fit:contain — sin esto, el
+// logo se dibuja a su tamaño real (563×563px / 275×117px) en vez de encogerse a 52px
+// de alto. En pantalla normal ya se veía bien (el navegador sí respeta object-fit),
+// el problema solo aparecía al generar el PDF.
 function logoHtml(){
-  return `<div class="rep-logo"><img src="${LOGO_SI_B64}" alt="Suministros Industriales SI" class="rep-logo-img"><span>Centro de Servicio</span></div>`;
+  return `<div class="rep-logo"><img src="${LOGO_SI_B64}" alt="Suministros Industriales SI" class="rep-logo-img" style="width:52px"><span>Centro de Servicio</span></div>`;
 }
 
 function logoCotizacionHtml(){
-  return `<div class="rep-logo"><img src="${LOGO_COTIZACION_B64}" alt="Suministros Industriales SI" class="rep-logo-img"><span>Centro de Servicio</span></div>`;
+  return `<div class="rep-logo"><img src="${LOGO_COTIZACION_B64}" alt="Suministros Industriales SI" class="rep-logo-img" style="width:122px"><span>Centro de Servicio</span></div>`;
 }
 
 /* "Luis (Recepción, Checklist) · Marco (Pintura)" — vacío si el equipo es anterior al registro.
@@ -1220,7 +1240,7 @@ function printCSS(){
     body{ font-family:Arial,"Helvetica Neue",Helvetica,sans-serif; font-size:9pt; color:#000; line-height:1.45; }
 
     /* LOGO */
-    .rep-logo{ border-bottom:2.5px solid #000; padding-bottom:6px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; }
+    .rep-logo{ border-bottom:2.5px solid #000; padding-bottom:6px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; page-break-inside:avoid; break-inside:avoid; }
     .rep-logo-img{ height:52px; width:auto; object-fit:contain; display:block; }
     .rep-logo span{ font-size:8.5pt; font-weight:700; color:#000; }
 
@@ -1316,9 +1336,12 @@ function debeMostrarPlaca(fotos){
   return true;
 }
 
-function abrirVentana(htmlContent, titulo){
+// destino (opcional): ventana donde escribir en vez de abrir una nueva — la usa la
+// cotización libre (?cotlibre=), que se pinta directo en esta misma pestaña.
+function abrirVentana(htmlContent, titulo, destino){
   if(_capturaActiva){ _htmlCapturado = htmlContent; return; }
-  const w = window.open("","_blank","width=900,height=700");
+  const w = destino || window.open("","_blank","width=900,height=700");
+  if(destino) w.document.open();
   w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>${titulo}</title>
     <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"><\/script>
     ${printCSS()}</head><body>
@@ -1428,10 +1451,14 @@ async function _capturarHtmlReporte(fn){
   return _htmlCapturado;
 }
 
-async function descargarTodosLosReportes(){
-  const btn = document.getElementById("btn-descargar-todo");
-  const textoOriginal = btn.innerHTML;
-  btn.disabled = true;
+// Arma el HTML combinado (portada + índice + todas las secciones con datos) SIN
+// abrirlo en ninguna ventana. Lo usan tanto el botón "Reporte Consolidado" (que
+// pasa el resultado a abrirVentana) como el respaldo a Drive (que lo renderiza
+// en un iframe oculto para generar el PDF sin mostrar nada al usuario).
+// onProgreso(nombreSeccion) es opcional, para que el botón que llama pueda
+// actualizar su propio texto mientras se generan las secciones una por una.
+// Regresa null si no hay ningún reporte con datos todavía.
+async function construirHtmlConsolidado(onProgreso){
   _placaMostradaEnConsolidado = false;
 
   let ckData = {};
@@ -1466,25 +1493,261 @@ async function descargarTodosLosReportes(){
   const secciones = [];
   for(const c of candidatos){
     if(!c.hasData) continue;
-    btn.innerHTML = "⏳ Generando " + esc(c.nombre) + "...";
+    if(onProgreso) onProgreso(c.nombre);
     const html = await _capturarHtmlReporte(c.fn);
     if(html) secciones.push({ nombre:c.nombre, html });
   }
 
-  btn.disabled = false;
-  btn.innerHTML = textoOriginal;
-
-  if(secciones.length === 0){
-    alert("Todavía no hay ningún reporte con datos disponibles para esta orden.");
-    return;
-  }
+  if(secciones.length === 0) return null;
 
   const d = headerDatos();
   const portada  = construirPortadaCombinado(d, secciones.length);
   const indice   = construirIndiceCombinado(secciones.map(s => s.nombre));
   const cuerpo   = secciones.map((s,i) => bannerSeccionCombinado(i+1, s.nombre) + s.html).join("");
 
-  abrirVentana(portada + indice + cuerpo, `Reporte Consolidado — ${d.serie}`);
+  return { html: portada + indice + cuerpo, titulo: `Reporte Consolidado — ${d.serie}`, secciones };
+}
+
+async function descargarTodosLosReportes(){
+  const btn = document.getElementById("btn-descargar-todo");
+  const textoOriginal = btn.innerHTML;
+  btn.disabled = true;
+
+  const resultado = await construirHtmlConsolidado((nombre) => {
+    btn.innerHTML = "⏳ Generando " + esc(nombre) + "...";
+  });
+
+  btn.disabled = false;
+  btn.innerHTML = textoOriginal;
+
+  if(!resultado){
+    alert("Todavía no hay ningún reporte con datos disponibles para esta orden.");
+    return;
+  }
+
+  abrirVentana(resultado.html, resultado.titulo);
+}
+
+/* ============================================================
+   RESPALDO A GOOGLE DRIVE — genera el mismo Reporte Consolidado de
+   arriba pero sin mostrarlo: lo renderiza en un iframe oculto, lo
+   convierte a PDF (blob) con html2pdf, y lo sube directo a una
+   carpeta de Drive vía OAuth (Google Identity Services). Al terminar,
+   marca la orden como respaldada en Airtable (FO.respaldado /
+   FO.fechaRespaldo / FO.driveBackupUrl).
+
+   Requiere haber completado la configuración de Google Cloud Console
+   (proyecto, API de Drive activada, pantalla de consentimiento en
+   modo Prueba, OAuth Client ID) y llenar DRIVE_CLIENT_ID/DRIVE_FOLDER_ID
+   abajo — mientras estén vacíos, el botón avisa que falta configurar.
+   ============================================================ */
+const DRIVE_CLIENT_ID = "107651975278-pcm052rlibc0jolib740t0o23ahcgpsc.apps.googleusercontent.com";
+const DRIVE_FOLDER_ID = "1dgLO1wI0J5JbF4i9XLVt-TBJspoSiahY";
+const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+
+let _gisCargado = false;
+function cargarGoogleIdentity(){
+  if(_gisCargado && window.google?.accounts?.oauth2) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const existente = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
+    if(existente){ existente.addEventListener("load", () => { _gisCargado = true; resolve(); }); return; }
+    const s = document.createElement("script");
+    s.src = "https://accounts.google.com/gsi/client";
+    s.onload = () => { _gisCargado = true; resolve(); };
+    s.onerror = () => reject(new Error("No se pudo cargar Google Identity Services"));
+    document.head.appendChild(s);
+  });
+}
+
+function cargarHtml2PdfEnPagina(){
+  if(window.html2pdf) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js";
+    s.onload = resolve;
+    s.onerror = () => reject(new Error("No se pudo cargar html2pdf"));
+    document.head.appendChild(s);
+  });
+}
+
+let _driveTokenClient = null;
+let _driveAccessToken = null;
+function obtenerTokenDrive(){
+  return new Promise(async (resolve, reject) => {
+    await cargarGoogleIdentity();
+    if(!_driveTokenClient){
+      _driveTokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: DRIVE_CLIENT_ID,
+        scope: DRIVE_SCOPE,
+        callback: (resp) => {
+          if(resp.error){ reject(new Error("No se pudo autorizar Google Drive: " + resp.error)); return; }
+          _driveAccessToken = resp.access_token;
+          resolve(_driveAccessToken);
+        },
+      });
+    }
+    _driveTokenClient.requestAccessToken({ prompt: _driveAccessToken ? "" : "consent" });
+  });
+}
+
+// Renderiza el HTML combinado en un iframe oculto (mismos estilos que usan los
+// popups de abrirVentana) y genera el PDF como blob — no abre ni descarga nada.
+async function generarPdfBlobOffscreen(html, titulo){
+  await cargarHtml2PdfEnPagina();
+  const iframe = document.createElement("iframe");
+  iframe.style.cssText = "position:fixed;left:-9999px;top:0;width:850px;height:1100px;border:0;";
+  document.body.appendChild(iframe);
+  try{
+    const doc = iframe.contentDocument;
+    doc.open();
+    doc.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>${titulo}</title>${printCSS()}</head><body><div class="print-content" style="margin-top:0">${html}</div></body></html>`);
+    doc.close();
+
+    await new Promise((resolve) => {
+      const imgs = Array.prototype.slice.call(doc.images);
+      const pendientes = imgs.filter(img => !img.complete).length;
+      if(pendientes === 0){ resolve(); return; }
+      let restantes = pendientes;
+      function check(){ restantes--; if(restantes <= 0) resolve(); }
+      imgs.forEach(img => { if(!img.complete){ img.addEventListener("load", check); img.addEventListener("error", check); } });
+      setTimeout(resolve, Math.max(8000, imgs.length * 1200));
+    });
+
+    const content = doc.querySelector(".print-content");
+    const nombreArchivo = titulo.replace(/[^a-zA-Z0-9_\-]+/g,"_") + ".pdf";
+    const blob = await html2pdf().set({
+      margin: 6,
+      filename: nombreArchivo,
+      image: { type:"jpeg", quality:0.92 },
+      html2canvas: { scale:2, useCORS:true, scrollX:0, scrollY:0 },
+      jsPDF: { unit:"mm", format:"letter", orientation:"portrait" },
+      pagebreak: { mode:["css","legacy"] }
+    }).from(content).outputPdf("blob");
+
+    return { blob, nombreArchivo };
+  } finally {
+    document.body.removeChild(iframe);
+  }
+}
+
+function blobToBase64(blob){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result.split(",")[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+// Sube el blob a Drive (multipart: metadata + contenido) y regresa el archivo
+// creado (incluye webViewLink, que se guarda en Airtable para poder verificarlo).
+async function subirArchivoADrive(blob, nombreArchivo, accessToken){
+  const metadata = { name: nombreArchivo, parents: [DRIVE_FOLDER_ID], mimeType: "application/pdf" };
+  const boundary = "-------siboundary" + Date.now();
+  const pdfBase64 = await blobToBase64(blob);
+  const body =
+    `\r\n--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}` +
+    `\r\n--${boundary}\r\nContent-Type: application/pdf\r\nContent-Transfer-Encoding: base64\r\n\r\n${pdfBase64}` +
+    `\r\n--${boundary}--`;
+
+  const res = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": `multipart/related; boundary=${boundary}`,
+    },
+    body,
+  });
+  if(!res.ok) throw new Error("Drive respondió " + res.status);
+  return res.json();
+}
+
+async function respaldarADrive(){
+  const btn = document.getElementById("btn-respaldar-drive");
+  if(!btn) return;
+  const textoOriginal = btn.innerHTML;
+
+  if(!DRIVE_CLIENT_ID || !DRIVE_FOLDER_ID){
+    alert("Falta terminar la configuración de Google Drive (Client ID / carpeta) antes de poder respaldar.");
+    return;
+  }
+
+  btn.disabled = true;
+  try{
+    const resultado = await construirHtmlConsolidado((nombre) => {
+      btn.innerHTML = "⏳ Generando " + esc(nombre) + "...";
+    });
+    if(!resultado){
+      alert("Todavía no hay ningún reporte con datos disponibles para esta orden.");
+      btn.innerHTML = textoOriginal;
+      btn.disabled = false;
+      return;
+    }
+
+    btn.innerHTML = "⏳ Generando PDF...";
+    const { blob, nombreArchivo } = await generarPdfBlobOffscreen(resultado.html, resultado.titulo);
+
+    btn.innerHTML = "⏳ Conectando con Google Drive...";
+    const accessToken = await obtenerTokenDrive();
+
+    btn.innerHTML = "⏳ Subiendo a Drive...";
+    const archivo = await subirArchivoADrive(blob, nombreArchivo, accessToken);
+
+    const fechaRespaldo = new Date().toISOString();
+    await fetch(`/.netlify/functions/airtable?table=${T_ORDENES}&recordId=${G.orden.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fields: {
+        [FO.respaldado]: true,
+        [FO.fechaRespaldo]: fechaRespaldo,
+        [FO.driveBackupUrl]: archivo.webViewLink || "",
+      }}),
+    });
+    G.orden.fields[FO.respaldado] = true;
+    G.orden.fields[FO.fechaRespaldo] = fechaRespaldo;
+    G.orden.fields[FO.driveBackupUrl] = archivo.webViewLink || "";
+
+    actualizarEstadoBotonRespaldo();
+  } catch(e){
+    alert("No se pudo respaldar a Drive: " + (e && e.message || e));
+    btn.disabled = false;
+    btn.innerHTML = textoOriginal;
+  }
+}
+
+// Muestra/oculta y actualiza el botón "Respaldar a Drive" según el estado real
+// de la orden — solo aplica a órdenes ya Entregadas, y cambia de apariencia si
+// ya se respaldó antes. Se llama desde actualizarUI() al cargar la página y de
+// nuevo justo después de un respaldo exitoso.
+function actualizarEstadoBotonRespaldo(){
+  const wrap = document.getElementById("respaldarDriveWrap");
+  const btn  = document.getElementById("btn-respaldar-drive");
+  if(!wrap || !btn || !G.orden) return;
+
+  const estadoRaw = fv(G.orden, FO.estado);
+  const estado = ((estadoRaw && (estadoRaw.name || estadoRaw)) || "").toString().toLowerCase().trim();
+  if(estado !== "entregado"){
+    wrap.style.display = "none";
+    return;
+  }
+  wrap.style.display = "";
+
+  const yaRespaldado = !!fv(G.orden, FO.respaldado);
+  const nombreEl = btn.querySelector(".rep-btn-name");
+  const descEl   = btn.querySelector(".rep-btn-desc");
+  if(yaRespaldado){
+    // No se deshabilita: queda clickeable por si hace falta volver a subirlo (ej. un
+    // PDF corregido después de un bug). Cada clic sube un archivo nuevo a Drive y
+    // sobreescribe fechaRespaldo/driveBackupUrl con el más reciente.
+    btn.disabled = false;
+    const fecha = fv(G.orden, FO.fechaRespaldo);
+    if(nombreEl) nombreEl.textContent = "🔁 Volver a respaldar";
+    if(descEl)   descEl.textContent   = fecha ? ("Ya respaldado el " + fmtFecha(fecha) + " — clic para volver a subir") : "Ya se respaldó esta orden — clic para volver a subir.";
+  } else {
+    btn.disabled = false;
+    if(nombreEl) nombreEl.textContent = "Respaldar a Drive";
+    if(descEl)   descEl.textContent   = "Sube el Reporte Consolidado a Google Drive y marca esta orden como respaldada";
+  }
 }
 
 /* Portada del PDF combinado: logo grande, título y datos clave de la orden. */
@@ -1492,7 +1755,7 @@ function construirPortadaCombinado(d, totalReportes){
   const hoy = new Date().toLocaleDateString("es-MX",{day:"2-digit",month:"long",year:"numeric"});
   return `
   <div style="min-height:23cm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
-    <img src="${LOGO_SI_B64}" alt="Suministros Industriales SI" style="height:110px;width:auto;object-fit:contain;margin-bottom:28px;">
+    <img src="${LOGO_SI_B64}" alt="Suministros Industriales SI" style="height:110px;width:110px;object-fit:contain;margin-bottom:28px;">
     <div style="font-size:20pt;font-weight:800;color:#0c1e35;letter-spacing:1px;text-transform:uppercase;">Reporte Consolidado de Servicio</div>
     <div style="font-size:11pt;color:#666;margin-top:6px;">Suministros Industriales SI — Centro de Servicio</div>
     <table style="margin-top:40px;border-collapse:collapse;font-size:11pt;">
@@ -2264,8 +2527,8 @@ function abrirEditor(tipo, origen){
     const opcionesTipoEquipo = ["Motor","Reductor","Motobomba","Motoreductor","Cilindro","Valvula","Otro"];
     body.innerHTML = `
       <div class="ed-field"><label>Cliente</label><input type="text" id="edInfoCliente" value="${esc(fv(G.orden, FO.cliente)||"")}"></div>
-      <div class="ed-field"><label>Usuario / contacto</label><input type="text" id="edInfoUsuario" value="${esc(fv(G.orden, FO.usuario)||"")}"></div>
       ${G.esGeneral ? `
+      <div class="ed-field"><label>Usuario / contacto</label><input type="text" id="edInfoUsuario" value="${esc(fv(G.orden, FO.usuario)||"")}"></div>
       <div class="ed-field"><label>Tipo de equipo</label>
         <select id="edInfoTipoEquipo">
           ${opcionesTipoEquipo.map(o => `<option value="${o}" ${tipoEquipoVal===o?"selected":""}>${o}</option>`).join("")}
@@ -2476,7 +2739,7 @@ async function edGuardarFotos(tipo){
   for(const tablaKey of tablasTocadas){
     const info = TABLA_INFO[tablaKey];
     const obj = info.obj();
-    const resp = await fetch(`/.netlify/functions/airtable?table=${info.tabla}&recordId=${obj.id}&returnFieldsByFieldId=true`, { headers:{} });
+    const resp = await fetch(`/.netlify/functions/airtable?table=${info.tabla}&recordId=${obj.id}&returnFieldsByFieldId=true`, { headers:{ } });
     const data = await resp.json();
     if(data.fields) Object.assign(obj.fields, data.fields);
   }
@@ -2600,7 +2863,7 @@ async function edGuardarFotosCorrecciones(){
     }
   }
   if(huboCambios){
-    const resp = await fetch(`/.netlify/functions/airtable?table=${T_CHECKLIST}&recordId=${G.checklist.id}&returnFieldsByFieldId=true`, { headers:{} });
+    const resp = await fetch(`/.netlify/functions/airtable?table=${T_CHECKLIST}&recordId=${G.checklist.id}&returnFieldsByFieldId=true`, { headers:{ } });
     const data = await resp.json();
     if(data.fields) Object.assign(G.checklist.fields, data.fields);
   }
@@ -2720,6 +2983,7 @@ async function guardarEdicion(){
           body: JSON.stringify({ fields: { [FO.diagnosticoTexto]: JSON.stringify(d) } })
         });
         G.orden.fields[FO.diagnosticoTexto] = JSON.stringify(d);
+        await incrementarContadorEdicion(FO.edicionesMateriales);
       }
       cerrarEditor();
       regenerarConVentanaReservada(wPre, generarListaMaterialesGeneral);
@@ -2818,9 +3082,9 @@ async function guardarEdicion(){
         [FO.frame]:   document.getElementById("edInfoFrame").value.trim(),
         [FO.hp]:      aNumero("edInfoHp", "Potencia (HP / kW)"),
         [FO.volts]:   aNumero("edInfoVolts", "Volts"),
-        [FO.usuario]: document.getElementById("edInfoUsuario").value.trim(),
       };
       if(G.esGeneral){
+        fieldsOrden[FO.usuario] = document.getElementById("edInfoUsuario").value.trim();
         fieldsOrden[FO.tipoEquipo] = document.getElementById("edInfoTipoEquipo").value;
         fieldsOrden[FO.descripcionOtro] = document.getElementById("edInfoDescripcionOtro").value.trim();
       } else {
@@ -2965,7 +3229,7 @@ async function obtenerSiguienteFolioRemision(){
   do{
     let url = `/.netlify/functions/airtable?table=${T_ORDENES}&returnFieldsByFieldId=true&pageSize=100`;
     if(offset) url += `&offset=${encodeURIComponent(offset)}`;
-    const r = await fetch(url, { headers:{}});
+    const r = await fetch(url, { headers:{ }});
     const d = await r.json();
     all = all.concat(d.records || []);
     offset = d.offset || null;
@@ -2983,7 +3247,7 @@ async function obtenerSiguienteFolioRemision(){
   do{
     let urlL = `/.netlify/functions/airtable?table=${T_LOTES_INSP}&returnFieldsByFieldId=true&pageSize=100&fields%5B%5D=${FL_INSP_REMISIONES}`;
     if(offL) urlL += `&offset=${encodeURIComponent(offL)}`;
-    const rL = await fetch(urlL, { headers:{}});
+    const rL = await fetch(urlL, { headers:{ }});
     const dL = await rL.json();
     (dL.records || []).forEach(rec => {
       parseRemisiones(rec.fields?.[FL_INSP_REMISIONES]).forEach(datos => {
@@ -2993,6 +3257,7 @@ async function obtenerSiguienteFolioRemision(){
     });
     offL = dL.offset || null;
   } while(offL);
+
   return `REM${maxNum + 1}`;
 }
 
@@ -3331,6 +3596,93 @@ function generarCotizacionGeneral(){
   abrirVentana(html, `Cotización — ${folio}`);
 }
 
+/* ============================================================
+   COTIZACIÓN LIBRE (tabla COTIZACIONES) — servicio en sitio, venta de equipo,
+   refacciones, etc., sin orden ni equipo. Se abre con reportes.html?cotlibre=recXXX
+   desde la pestaña Cotizaciones del dashboard. Solo Admin/Dirección.
+   Mismo formato que generarCotizacionGeneral(), sin la sección de equipo.
+   ============================================================ */
+const T_COT_LIBRES = "tblhe4rA1KVwbrsmN";
+const FCL = {
+  folio:"fldCumq443KcJmQV1", tipo:"fldIs33ahU3yhsaLC", estado:"fldbb3IIY8prtvG2D",
+  clienteNombre:"fldpD5JOQgNpKDTmF", solicitadaPor:"fldY8T9SefEzeetGc",
+  telefono:"fldB6ep8qgrzDAOQx", correo:"fldqmYLmhveE5BzKN", agente:"fldvQLW9UfAZgfi67",
+  detalle:"fld5kAjNxs5qOw8BV", subtotal:"fldKCFVOJuha0DNOd", iva:"fldbzBGs66lDjHpOH",
+  total:"fldcClaMUID0KDDDr", aplicaIVA:"fldLH7TIW4VVnmZ6P", condiciones:"fldH76dsSnwsq16KV",
+  vigencia:"fldOBSyrO01ifLPlS", fechaEntrega:"fldjHLo9ueMMNQmlz",
+  fechaCreacion:"fldcdbgqEHuBXgfQw", fechaEnvio:"fldqrDTZbdubu4BAd",
+};
+async function abrirCotizacionLibre(recId){
+  if(!_sesion || (_sesion.rol !== "Admin" && _sesion.rol !== "Direccion")){
+    throw new Error("Solo Admin o Dirección pueden ver cotizaciones libres.");
+  }
+  const res = await fetch(`/.netlify/functions/airtable?table=${T_COT_LIBRES}&recordId=${encodeURIComponent(recId)}&returnFieldsByFieldId=true`, { headers:{ }});
+  if(!res.ok) throw new Error("No se encontró la cotización.");
+  const f = (await res.json()).fields || {};
+  let renglones = [];
+  try{ renglones = JSON.parse(f[FCL.detalle] || "[]"); }catch(e){}
+  const folio        = f[FCL.folio] || "—";
+  const estado       = f[FCL.estado] || "Borrador";
+  const condiciones  = f[FCL.condiciones] || "—";
+  const vigencia     = f[FCL.vigencia] || 15;
+  const aplicaIVA    = f[FCL.aplicaIVA] !== "No";
+  const fechaBase    = f[FCL.fechaEnvio] || f[FCL.fechaCreacion];
+  const fechaTxt     = fechaBase ? new Date(fechaBase).toLocaleDateString("es-MX", { day:"2-digit", month:"long", year:"numeric" }) : "—";
+  const contacto     = [f[FCL.telefono], f[FCL.correo]].filter(Boolean).join(" · ") || "—";
+  const fmtMon = n => "$" + (parseFloat(n)||0).toLocaleString("es-MX", { minimumFractionDigits:2, maximumFractionDigits:2 });
+
+  const filas = renglones.map(r => `
+    <tr>
+      <td style="text-align:center">${esc(String(r.cant))}</td>
+      <td style="text-align:center">${esc(r.unidad)}</td>
+      <td style="white-space:pre-line">${esc(r.descripcion)}</td>
+      <td style="text-align:right">${fmtMon(r.precioUnitario)}</td>
+      <td style="text-align:right">${fmtMon(r.total)}</td>
+    </tr>`).join("");
+  const coloresEstado = { "Borrador":"#eee", "Autorizada":"#c0dd97", "Perdida":"#f09595" };
+
+  // Se pinta en la misma pestaña: se fija fondo claro para que no herede el tema oscuro.
+  const html = `
+  <style>:root{ color-scheme: light; } html, body{ background:#fff; color:#000; }</style>
+  ${logoCotizacionHtml()}
+  <table class="info-tbl">
+    <tr><td colspan="4" class="rep-title-cell">COTIZACIÓN — ${esc(folio)}</td></tr>
+    <tr><td class="lbl">CLIENTE:</td><td>${esc(f[FCL.clienteNombre] || "—")}</td><td class="lbl">FECHA:</td><td>${esc(fechaTxt)}</td></tr>
+    <tr>
+      <td class="lbl">COTIZACIÓN SOLICITADA POR:</td><td>${esc(f[FCL.solicitadaPor] || "—")}</td>
+      <td class="lbl">CONTACTO:</td><td>${esc(contacto)}</td>
+    </tr>
+    <tr>
+      <td class="lbl">AGENTE DE REFERENCIA:</td><td>${esc(f[FCL.agente] || "—")}</td>
+      <td class="lbl">FECHA DE ENTREGA:</td><td>${esc(f[FCL.fechaEntrega] || "—")}</td>
+    </tr>
+  </table>
+
+  <table class="adh-tbl">
+    <tr><th>CANT</th><th>UNIDAD</th><th>DESCRIPCIÓN</th><th>P.U.</th><th>TOTAL</th></tr>
+    ${filas || `<tr><td colspan="5" style="text-align:center;color:#666">Sin renglones</td></tr>`}
+  </table>
+
+  <table class="adh-tbl" style="width:44%;margin-left:auto;">
+    <tr><td class="lbl">SUBTOTAL:</td><td style="text-align:right">${fmtMon(f[FCL.subtotal])}</td></tr>
+    ${aplicaIVA ? `<tr><td class="lbl">I.V.A. 16%:</td><td style="text-align:right">${fmtMon(f[FCL.iva])}</td></tr>` : ""}
+    <tr><td class="lbl">TOTAL:</td><td style="text-align:right;font-weight:bold">${fmtMon(f[FCL.total])}</td></tr>
+  </table>
+
+  <div class="serv-section">TÉRMINOS Y CONDICIONES</div>
+  <ul style="margin-left:16px;font-size:8pt;margin-bottom:10px">
+    <li>Precios en Moneda Nacional (MXN).</li>
+    ${aplicaIVA ? `<li>El 16% de I.V.A. será agregado a los precios indicados al facturar.</li>` : ""}
+    <li>Vigencia de esta cotización: ${esc(String(vigencia))} días.</li>
+    <li>Condiciones de pago: ${esc(condiciones)}.</li>
+    <li>Por cancelación de Orden de Compra, S.I. cargará un 15% del total del pedido.</li>
+  </ul>
+
+  ${estado === "Enviada" ? "" : `<div style="font-size:9.5pt;font-weight:bold;background:${coloresEstado[estado]||'#eee'};color:#000;margin:12px 0 5px;padding:6px 10px;">ESTADO: ${esc(estado.toUpperCase())}</div>`}`;
+
+  abrirVentana(html, `Cotización — ${folio}`, window);
+}
+
 function generarServicioGeneral(){
   if(!G.general){ alert("No hay datos del reporte general."); return; }
   const g = G.general.fields;
@@ -3460,8 +3812,8 @@ function generarServicioGeneral(){
       <div class="serv-section">SERVICIO DE PINTURA</div>
       <table class="adh-tbl" style="margin-bottom:0"><tr><th style="width:50%">ANTES</th><th style="width:50%">DESPUÉS</th></tr></table>
       <div style="display:flex;gap:10px;margin-bottom:8px">
-        <div class="fotos-grid" style="flex:1">${antes.map((a,i)=>fotoItemHtml(a.thumbnails?.large?.url||a.url, "", i+1, descsGeneral[a.id])).join("")}</div>
-        <div class="fotos-grid" style="flex:1">${despues.map((a,i)=>fotoItemHtml(a.thumbnails?.large?.url||a.url, "", i+1, descsGeneral[a.id])).join("")}</div>
+        <div class="fotos-grid" style="flex:1;align-content:start;align-items:start">${antes.map((a,i)=>fotoItemHtml(a.thumbnails?.large?.url||a.url, "", i+1, descsGeneral[a.id])).join("")}</div>
+        <div class="fotos-grid" style="flex:1;align-content:start;align-items:start">${despues.map((a,i)=>fotoItemHtml(a.thumbnails?.large?.url||a.url, "", i+1, descsGeneral[a.id])).join("")}</div>
       </div>`;
     }
   }
@@ -3760,7 +4112,7 @@ function generarNoConformidades(){
     + '@media print{ .no-print{ display:none!important; } body{ margin:0; } }'
     + '*{ box-sizing:border-box; margin:0; padding:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }'
     + 'body{ font-family:Arial,"Helvetica Neue",Helvetica,sans-serif; font-size:9pt; color:#000; line-height:1.45; }'
-    + '.rep-logo{ border-bottom:2.5px solid #000; padding-bottom:6px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; }'
+    + '.rep-logo{ border-bottom:2.5px solid #000; padding-bottom:6px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; page-break-inside:avoid; break-inside:avoid; }'
     + '.rep-logo-img{ height:52px; width:auto; object-fit:contain; display:block; }'
     + '.rep-logo span{ font-size:8.5pt; font-weight:700; color:#000; }'
     + '.rep-title-cell{ font-size:10.5pt; font-weight:bold; text-align:center; background:#0c1e35 !important; color:#fff !important; padding:8px 5px; text-transform:uppercase; letter-spacing:0.5px; }'
@@ -3829,6 +4181,10 @@ const IMAGEN_PINTURA_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2
 
 document.addEventListener("DOMContentLoaded", async () => {
   try{
+    // Cotización libre (sin orden): se pinta directo en esta pestaña y no carga nada más.
+    const _cotLibreId = new URLSearchParams(location.search).get("cotlibre");
+    if(_cotLibreId){ await abrirCotizacionLibre(_cotLibreId); return; }
+
     imagenPinturaB64 = IMAGEN_PINTURA_B64;
     await cargarDatos();
     actualizarUI();
@@ -3841,8 +4197,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     // navegador bloquea el popup (no hay "gesto de usuario" al cargar la página).
     const _autoParam = new URLSearchParams(location.search).get("auto");
     if(_autoParam === "publico"){
-      // Vista del QR: solo Diagnóstico y Reporte de Servicio, sin edición, cotización,
-      // materiales, remisión ni nada interno — aunque haya una sesión abierta en el celular.
       document.querySelectorAll(".editor-only,.admin-only,.rep-edit-btn").forEach(el => el.style.setProperty("display","none","important"));
       document.querySelectorAll(".rep-title").forEach(el => el.style.display = "none");
       document.getElementById("repGridComun").style.display = "none";
@@ -3857,6 +4211,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       document.getElementById("repGridSulzer").style.display = "none";
       document.getElementById("repGridComun").style.display = "none";
       document.getElementById("reporteConsolidadoWrap").style.display = "none";
+      document.getElementById("respaldarDriveWrap").style.display = "none";
       document.getElementById(_autoParam === "diagnostico" ? "clienteDiagBox" : "clienteCotizacionBox").style.display = "block";
     }
   } catch(err){
