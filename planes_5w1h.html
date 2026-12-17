@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planes 5W+1H — Suministros Industriales SI</title>
+<style>
+:root{
+  --navy:#0c1e35; --azul:#12325a; --azul-claro:#1d5496; --azul-bg:#e8f0fb;
+  --blanco:#fff; --fondo:#eef1f6; --gris:#dde3ec; --gris-texto:#485568; --gris-oscuro:#3d4a5c;
+  --verde:#0e7a3c; --verde-bg:#e3f5ec; --verde-borde:#a3d9b8;
+  --ambar:#976010; --ambar-bg:#fdf3db; --ambar-borde:#f0c96a;
+  --rojo:#991b1b; --rojo-bg:#fde8e8; --rojo-borde:#f5a5a5;
+  --sombra:0 1px 4px rgba(12,30,53,0.07),0 4px 12px rgba(12,30,53,0.05);
+  --radio:10px; --radio-sm:6px;
+  --grad-marca:linear-gradient(90deg,#f2741a 0%,#a0228e 52%,#1d5496 100%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",-apple-system,Roboto,Helvetica,Arial,sans-serif;background:linear-gradient(180deg,#eef2f8 0%,#e6ebf3 100%);background-attachment:fixed;color:var(--gris-oscuro);min-height:100vh;font-size:14px}
+header{background:var(--navy);color:#fff;padding:0 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;min-height:64px;position:sticky;top:0;z-index:200}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--grad-marca)}
+.brand{display:flex;align-items:center;gap:14px;padding:10px 0}
+.brand img{height:38px;border-radius:8px;background:#fff;padding:4px}
+.brand h1{font-size:.88rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+.brand p{font-size:.72rem;color:rgba(255,255,255,.5);margin-top:2px}
+.hdr-r{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0}
+.btn-h{padding:7px 16px;border-radius:var(--radio-sm);font-size:.78rem;font-weight:600;cursor:pointer;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:rgba(255,255,255,.9);text-decoration:none}
+.btn-h:hover{background:rgba(255,255,255,.16)}
+main{max-width:1200px;margin:0 auto;padding:24px 24px 56px}
+.card{background:#fff;border:1px solid var(--gris);border-radius:var(--radio);box-shadow:var(--sombra);padding:18px 20px;margin-bottom:16px}
+.barra{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.barra h2{font-size:1.15rem;color:var(--navy);margin-right:auto}
+.btn{padding:8px 16px;border-radius:var(--radio-sm);font-size:.82rem;font-weight:600;cursor:pointer;border:1px solid var(--gris);background:#fff;color:var(--azul)}
+.btn:hover{background:var(--azul-bg)}
+.btn.pri{background:var(--azul-claro);border-color:var(--azul-claro);color:#fff}
+.btn.pri:hover{background:var(--azul)}
+.btn.peligro{color:var(--rojo);border-color:var(--rojo-borde)}
+.btn.sm{padding:4px 10px;font-size:.74rem}
+.tabs{display:flex;gap:6px}
+.tab{padding:6px 14px;border-radius:20px;border:1px solid var(--gris);background:#fff;cursor:pointer;font-size:.78rem;font-weight:600;color:var(--gris-texto)}
+.tab.act{background:var(--navy);color:#fff;border-color:var(--navy)}
+.resumen{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--gris);border-radius:var(--radio);padding:14px 16px;box-shadow:var(--sombra)}
+.kpi .n{font-size:1.6rem;font-weight:800;color:var(--navy)}
+.kpi .l{font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:var(--gris-texto);margin-top:2px}
+.kpi.rojo .n{color:var(--rojo)} .kpi.ambar .n{color:var(--ambar)} .kpi.verde .n{color:var(--verde)}
+.planes{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.plan{background:#fff;border:1px solid var(--gris);border-radius:var(--radio);box-shadow:var(--sombra);padding:16px 18px;cursor:pointer;border-left:5px solid var(--verde-borde);transition:transform .1s}
+.plan:hover{transform:translateY(-2px)}
+.plan.rojo{border-left-color:#dc2626}.plan.ambar{border-left-color:#e5a823}.plan.cerrado{border-left-color:#94a3b8;opacity:.8}
+.plan h3{font-size:.98rem;color:var(--navy);margin-bottom:4px}
+.plan .meta{font-size:.76rem;color:var(--gris-texto);margin-bottom:10px}
+.prog{height:7px;background:var(--fondo);border-radius:4px;overflow:hidden;margin:8px 0 6px}
+.prog>div{height:100%;background:var(--verde)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;font-size:.72rem}
+.chip{padding:2px 8px;border-radius:10px;font-weight:700}
+.chip.rojo{background:var(--rojo-bg);color:var(--rojo)}.chip.ambar{background:var(--ambar-bg);color:var(--ambar)}.chip.verde{background:var(--verde-bg);color:var(--verde)}.chip.gris{background:var(--fondo);color:var(--gris-texto)}
+.vacio{text-align:center;padding:40px;color:var(--gris-texto)}
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+th{background:var(--navy);color:#fff;text-align:left;padding:8px;font-size:.72rem;text-transform:uppercase;letter-spacing:.4px;vertical-align:bottom}
+th small{display:block;font-weight:400;text-transform:none;opacity:.7;letter-spacing:0}
+td{padding:8px;border-bottom:1px solid var(--gris);vertical-align:top;white-space:pre-wrap}
+tr.terminada td{background:#f6fbf8}
+.sem{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle}
+.sem.rojo{background:#dc2626}.sem.ambar{background:#e5a823}.sem.verde{background:#16a34a}.sem.ok{background:#94a3b8}
+.tabla-wrap{overflow-x:auto}
+.det-hdr h2{font-size:1.2rem;color:var(--navy)}
+.det-hdr .obj{margin-top:6px;white-space:pre-wrap}
+.det-hdr .meta{font-size:.78rem;color:var(--gris-texto);margin-top:6px}
+.evid img{height:46px;width:46px;object-fit:cover;border-radius:4px;margin:2px;border:1px solid var(--gris)}
+.overlay{position:fixed;inset:0;background:rgba(12,30,53,.5);display:none;align-items:flex-start;justify-content:center;z-index:500;overflow-y:auto;padding:30px 12px}
+.overlay.on{display:flex}
+.modal{background:#fff;border-radius:var(--radio);width:100%;max-width:640px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.modal-h{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--gris)}
+.modal-h h3{color:var(--navy);font-size:1rem}
+.modal-x{background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--gris-texto)}
+.modal-b{padding:16px 20px}
+.modal-f{padding:12px 20px;border-top:1px solid var(--gris);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.campo{margin-bottom:12px}
+.campo label{display:block;font-size:.74rem;font-weight:700;color:var(--azul);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+.campo label small{text-transform:none;font-weight:400;color:var(--gris-texto);letter-spacing:0}
+.campo input,.campo textarea,.campo select{width:100%;padding:8px 10px;border:1px solid var(--gris);border-radius:var(--radio-sm);font:inherit}
+.campo textarea{min-height:60px;resize:vertical}
+.fila2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.checks{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.84rem}
+.checks label{display:flex;align-items:center;gap:5px;text-transform:none;font-weight:500;color:var(--gris-oscuro);letter-spacing:0}
+.gantt{position:relative;font-size:.74rem}
+.g-row{display:grid;grid-template-columns:220px 1fr;border-bottom:1px solid var(--gris);min-height:40px}
+.g-lbl{padding:6px 8px;font-weight:600;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-right:1px solid var(--gris)}
+.g-lbl small{display:block;font-weight:400;color:var(--gris-texto)}
+.g-trk{position:relative}
+.g-head .g-trk{height:24px}
+.g-tick{position:absolute;top:0;bottom:0;border-left:1px solid #edf0f5;font-size:.66rem;color:var(--gris-texto);padding-left:2px}
+.g-bar{position:absolute;height:11px;border-radius:3px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.g-plan{top:7px;background:#c9d9f0;border:1px solid #8fb0dd}
+.g-real{top:21px}
+.g-real.atiempo{background:#16a34a}.g-real.tarde{background:#dc2626}.g-real.curso{background:#3b82c4;background-image:repeating-linear-gradient(45deg,transparent 0 4px,rgba(255,255,255,.35) 4px 8px)}
+.g-hoy{position:absolute;top:0;bottom:0;border-left:2px dashed #f2741a;z-index:2}
+.g-ley{display:flex;gap:16px;flex-wrap:wrap;font-size:.74rem;margin-bottom:10px;color:var(--gris-texto)}
+.g-ley i{display:inline-block;width:18px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 20px;border-radius:8px;display:none;z-index:900}
+.solo-print{display:none}
+@media(max-width:700px){.resumen{grid-template-columns:repeat(2,1fr)}.fila2{grid-template-columns:1fr}main{padding:16px 12px 40px}}
+@media print{
+  @page{size:letter landscape;margin:10mm}
+  body{background:#fff;font-size:11px}
+  header,.barra,.no-print,.overlay,.toast,#vistaLista{display:none!important}
+  main{padding:0;max-width:none}
+  .card{box-shadow:none;border:none;padding:0}
+  .solo-print{display:block}
+  th{background:#0c1e35!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sem{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  tr{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="logo_SI.jpg" alt="SI"><div><h1>Planes 5W+1H</h1><p>Proyectos y temas administrativos</p></div></div>
+  <div class="hdr-r">
+    <span id="saludo" style="font-weight:600"></span>
+    <a class="btn-h" href="dashboard.html">Dashboard</a>
+    <a class="btn-h" href="plan_diario.html">Plan Diario</a>
+  </div>
+</header>
+
+<main>
+  <!-- LISTA -->
+  <section id="vistaLista">
+    <div class="barra">
+      <h2>Planes de acción</h2>
+      <div class="tabs">
+        <button class="tab act" data-f="Abierto" onclick="filtrar(this)">Abiertos</button>
+        <button class="tab" data-f="Cerrado" onclick="filtrar(this)">Cerrados</button>
+        <button class="tab" data-f="todos" onclick="filtrar(this)">Todos</button>
+      </div>
+      <button class="btn pri solo-admin" onclick="abrirPlan()">+ Nuevo plan</button>
+    </div>
+    <div class="resumen" id="resumen"></div>
+    <div class="planes" id="listaPlanes"><div class="vacio">Cargando…</div></div>
+  </section>
+
+  <!-- DETALLE -->
+  <section id="vistaDetalle" style="display:none">
+    <div class="barra no-print">
+      <button class="btn" onclick="volver()">← Volver</button>
+      <span style="margin-right:auto"></span>
+      <button class="btn" onclick="window.print()">Imprimir / PDF</button>
+      <button class="btn solo-admin" onclick="abrirPlan(planActual.id)">Editar plan</button>
+      <button class="btn pri solo-admin" onclick="abrirAccion()">+ Acción</button>
+    </div>
+    <div class="card">
+      <div class="solo-print" style="margin-bottom:10px">
+        <div style="display:flex;align-items:center;gap:14px;border-bottom:3px solid #1d5496;padding-bottom:8px">
+          <img src="logo_SI.jpg" style="height:40px"><div><b style="font-size:14px;color:#0c1e35">SUMINISTROS INDUSTRIALES SI</b><br>PLAN DE ACCIÓN 5W+1H</div>
+          <div style="margin-left:auto;text-align:right" id="printFecha"></div>
+        </div>
+      </div>
+      <div class="det-hdr" id="detHdr"></div>
+    </div>
+    <div class="card tabla-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:24px"></th>
+          <th>#</th>
+          <th>Qué<small>What</small></th>
+          <th>Por qué<small>Why</small></th>
+          <th>Dónde<small>Where</small></th>
+          <th>Cuándo<small>When</small></th>
+          <th>Quién<small>Who</small></th>
+          <th>Cómo<small>How</small></th>
+          <th>Estado</th>
+          <th class="no-print"></th>
+        </tr></thead>
+        <tbody id="tbAcciones"></tbody>
+      </table>
+      <div class="solo-print" style="margin-top:40px">
+        <div style="display:flex;justify-content:space-around;text-align:center">
+          <div style="border-top:1px solid #000;width:220px;padding-top:4px">Elaboró</div>
+          <div style="border-top:1px solid #000;width:220px;padding-top:4px">Responsable</div>
+          <div style="border-top:1px solid #000;width:220px;padding-top:4px">Autorizó</div>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="cardGantt">
+      <h3 style="color:var(--navy);font-size:1rem;margin-bottom:8px">Gantt — fechas planeadas vs reales</h3>
+      <div class="g-ley">
+        <span><i style="background:#c9d9f0;border:1px solid #8fb0dd"></i>Planeado</span>
+        <span><i style="background:#16a34a"></i>Real — terminó a tiempo</span>
+        <span><i style="background:#dc2626"></i>Real — terminó tarde / va retrasada</span>
+        <span><i style="background:#3b82c4"></i>Real — en curso</span>
+        <span><i style="border-left:2px dashed #f2741a;width:2px;border-radius:0"></i>Hoy</span>
+      </div>
+      <div class="tabla-wrap"><div class="gantt" id="gantt" style="min-width:640px"></div></div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL PLAN -->
+<div class="overlay" id="mPlan"><div class="modal">
+  <div class="modal-h"><h3 id="mPlanTit">Nuevo plan</h3><button class="modal-x" onclick="cerrar('mPlan')">×</button></div>
+  <div class="modal-b">
+    <div class="campo"><label>Título del plan</label><input id="pTitulo" placeholder="Ej. Reacomodo de racks del almacén"></div>
+    <div class="campo"><label>Objetivo / problema a resolver</label><textarea id="pObjetivo"></textarea></div>
+    <div class="fila2">
+      <div class="campo"><label>Área</label><input id="pArea" placeholder="Almacén, Administración…"></div>
+      <div class="campo"><label>Responsable general</label><input id="pResp"></div>
+    </div>
+    <div class="campo" id="pEstadoWrap"><label>Estado</label><select id="pEstado"><option>Abierto</option><option>Cerrado</option><option>Cancelado</option></select></div>
+  </div>
+  <div class="modal-f">
+    <button class="btn peligro" id="pBorrar" onclick="borrarPlan()" style="margin-right:auto">Eliminar plan</button>
+    <button class="btn" onclick="cerrar('mPlan')">Cancelar</button>
+    <button class="btn pri" onclick="guardarPlan()">Guardar</button>
+  </div>
+</div></div>
+
+<!-- MODAL ACCIÓN -->
+<div class="overlay" id="mAcc"><div class="modal">
+  <div class="modal-h"><h3 id="mAccTit">Nueva acción</h3><button class="modal-x" onclick="cerrar('mAcc')">×</button></div>
+  <div class="modal-b">
+    <div class="campo"><label>Posición en el plan <small>— las demás acciones se recorren solas</small></label><select id="aPos"></select></div>
+    <div class="campo"><label>Qué <small>— ¿qué se va a hacer?</small></label><input id="aQue"></div>
+    <div class="campo"><label>Por qué <small>— ¿para qué / qué justifica la acción?</small></label><textarea id="aPorque"></textarea></div>
+    <div class="campo"><label>Dónde <small>— lugar o área</small></label><input id="aDonde"></div>
+    <div class="fila2">
+      <div class="campo"><label>Cuándo inicia</label><input type="date" id="aInicio"></div>
+      <div class="campo"><label>Fecha compromiso</label><input type="date" id="aCompromiso"></div>
+    </div>
+    <div class="campo"><label>Quién <small>— responsable(s)</small></label>
+      <div class="checks" id="aQuienChecks"></div>
+      <input id="aQuienOtro" placeholder="Otro (texto libre, separa con comas)" style="margin-top:6px">
+    </div>
+    <div class="campo"><label>Cómo <small>— pasos, método, recursos</small></label><textarea id="aComo"></textarea></div>
+    <div class="fila2">
+      <div class="campo"><label>Estado</label><select id="aEstado"><option>Pendiente</option><option>En proceso</option><option>Terminada</option></select></div>
+      <div class="campo"><label>Avance %</label><input type="number" min="0" max="100" step="10" id="aAvance"></div>
+    </div>
+  </div>
+  <div class="modal-f">
+    <button class="btn peligro" id="aBorrar" onclick="borrarAccion()" style="margin-right:auto">Eliminar</button>
+    <button class="btn" onclick="cerrar('mAcc')">Cancelar</button>
+    <button class="btn pri" onclick="guardarAccion()">Guardar</button>
+  </div>
+</div></div>
+
+<!-- MODAL AVANCE / CIERRE -->
+<div class="overlay" id="mAv"><div class="modal">
+  <div class="modal-h"><h3>Actualizar avance</h3><button class="modal-x" onclick="cerrar('mAv')">×</button></div>
+  <div class="modal-b">
+    <p id="avQue" style="font-weight:700;color:var(--navy);margin-bottom:12px"></p>
+    <div class="fila2">
+      <div class="campo"><label>Estado</label><select id="avEstado"><option>Pendiente</option><option>En proceso</option><option>Terminada</option></select></div>
+      <div class="campo"><label>Avance %</label><input type="number" min="0" max="100" step="10" id="avAvance"></div>
+    </div>
+    <div class="fila2">
+      <div class="campo"><label>Inicio real</label><input type="date" id="avIniReal"></div>
+      <div class="campo"><label>Terminó (real)</label><input type="date" id="avFinReal"></div>
+    </div>
+    <div class="campo"><label>Nota / comentario</label><textarea id="avNota" placeholder="Qué se hizo, observaciones…"></textarea></div>
+    <div class="campo"><label>Evidencia (fotos) <small>— obligatoria para marcar Terminada</small></label>
+      <input type="file" id="avFotos" accept="image/*" multiple>
+      <div class="evid" id="avEvidActual" style="margin-top:6px"></div>
+    </div>
+  </div>
+  <div class="modal-f">
+    <button class="btn" onclick="cerrar('mAv')">Cancelar</button>
+    <button class="btn pri" id="avGuardar" onclick="guardarAvance()">Guardar</button>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== SESIÓN ===== */
+const _sesion = (()=>{ try{ return JSON.parse(localStorage.getItem("si_session")); }catch(e){ return null; } })();
+const _ok = !!(_sesion && ["Admin","Direccion","Tecnico"].includes(_sesion.rol));
+if(!_ok) window.location.href = "login.html";
+const esAdmin = _ok && (_sesion.rol === "Admin" || _sesion.rol === "Direccion");
+const miNombre = (_sesion && _sesion.nombre) || "";
+
+/* ===== CONFIG ===== */
+const T_PLANES = "tblawDHqt4OhN998N";
+const T_ACC = "tblqdR7U0QCOps37l";
+const T_USR = "tblBLOdgolBZWZjyb";
+const PF = { titulo:"fldW5q2FYCwqLxmCC", objetivo:"fldUtYWpCeZ3o82lr", area:"fldUy2jeM7AQevTcl", resp:"fldyTBVucW1mRerP7", estado:"fld4aVpL6ZZhktgwk", creadoPor:"fldT20PhAjGf7OPYf", fecha:"fldlKZ4B6Ny2Vy23w" };
+const AF = { que:"fldRNPnP24SLOVKYN", plan:"fldoIfzHVvEKQ5Z6u", porque:"fldTwuHzpdMgZX873", donde:"fldHSVHJYhGB1ZjlY", inicio:"fldLvq5PXHR17ZrV8", compromiso:"fldbxwD4s5sy7SIZm", quien:"fldV4VY1gFwEj7e7K", como:"fldkdIZVwDpDf1ZZ0", estado:"fldJkoYFw3STV21UE", avance:"fldi9JrqQqBkle4YK", nota:"fld1N1QEIR10o6n5d", evidencia:"fldUHBGG9gKOAqHMA", fechaFin:"fldHwfgDQh9VCwCSX", inicioReal:"fldnpykBPwiZoURWv", orden:"fldJmxP4lCQijrp7C" };
+const UF = { nombre:"fldmBBHrmw8YfCztf", rol:"fldrYhMpiJDQnfyTQ", activo:"fldhRUxF61z3p5voa" };
+
+let planes = [], acciones = [], usuarios = [], filtro = "Abierto", planActual = null, editId = null;
+
+const esc = s => { const d=document.createElement("div"); d.textContent=String(s??""); return d.innerHTML; };
+function hoyISO(){ const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+function fCorta(iso){ if(!iso) return "—"; const [y,m,d]=iso.split("-"); return `${d}/${m}/${y.slice(2)}`; }
+function toast(t){ const e=document.getElementById("toast"); e.textContent=t; e.style.display="block"; clearTimeout(e._t); e._t=setTimeout(()=>e.style.display="none",2600); }
+function cerrar(id){ document.getElementById(id).classList.remove("on"); }
+function abrir(id){ document.getElementById(id).classList.add("on"); }
+const selName = v => (v && typeof v==="object") ? v.name : (v||"");
+
+/* ===== API ===== */
+const H = () => ({ "Content-Type":"application/json" });
+async function listar(tabla){
+  let all=[], offset=null;
+  do{
+    let url = `/.netlify/functions/airtable?table=${tabla}&returnFieldsByFieldId=true&pageSize=100`;
+    if(offset) url += `&offset=${encodeURIComponent(offset)}`;
+    const r = await fetch(url, { headers:H() });
+    if(!r.ok) throw new Error("Error al cargar ("+r.status+")");
+    const d = await r.json(); all = all.concat(d.records||[]); offset = d.offset||null;
+  } while(offset);
+  return all;
+}
+async function guardar(tabla, id, fields){
+  const url = `/.netlify/functions/airtable?table=${tabla}${id ? "&recordId=" + id : ""}&returnFieldsByFieldId=true`;
+  const r = await fetch(url, { method:id?"PATCH":"POST", headers:H(), body:JSON.stringify({ fields, typecast:true }) });
+  const d = await r.json();
+  if(!r.ok) throw new Error(d?.error?.message || ("Error "+r.status));
+  return d;
+}
+async function borrar(tabla, id){
+  const r = await fetch(`/.netlify/functions/airtable?table=${tabla}&recordId=${id}`, { method:"DELETE", headers:H() });
+  if(!r.ok) throw new Error("No se pudo eliminar");
+}
+async function subirFoto(recordId, f){
+  const r = await fetch(`/.netlify/functions/airtable-upload?recordId=${recordId}&fieldId=${AF.evidencia}`, {
+    method:"POST", headers:H(), body:JSON.stringify({ contentType:"image/jpeg", filename:f.nombre, file:f.b64 }) });
+  if(!r.ok){ let m=r.status; try{ m=(await r.json())?.error?.message||m; }catch(e){} throw new Error("Foto: "+m); }
+}
+// Comprime a JPEG máx 1600px (~<1 MB) para no rebasar el límite de Airtable
+function comprimir(file){
+  return new Promise((res,rej)=>{
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const max=1600, k=Math.min(1, max/Math.max(img.width,img.height));
+      const c=document.createElement("canvas"); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
+      res({ nombre:(file.name||"foto").replace(/\.[^.]+$/,"")+".jpg", b64:c.toDataURL("image/jpeg",0.8).split(",")[1] });
+    };
+    img.onerror = () => rej(new Error("No se pudo leer la imagen "+file.name));
+    img.src = url;
+  });
+}
+
+/* ===== CARGA ===== */
+function mapPlan(r){ const f=r.fields; return { id:r.id, titulo:f[PF.titulo]||"(sin título)", objetivo:f[PF.objetivo]||"", area:f[PF.area]||"", resp:f[PF.resp]||"", estado:selName(f[PF.estado])||"Abierto", creadoPor:f[PF.creadoPor]||"", fecha:f[PF.fecha]||"" }; }
+function mapAcc(r){ const f=r.fields; return { id:r.id, que:f[AF.que]||"", plan:(f[AF.plan]||[])[0]||"", porque:f[AF.porque]||"", donde:f[AF.donde]||"", inicio:f[AF.inicio]||"", compromiso:f[AF.compromiso]||"", quien:f[AF.quien]||"", como:f[AF.como]||"", estado:selName(f[AF.estado])||"Pendiente", avance:f[AF.avance]??0, nota:f[AF.nota]||"", evidencia:f[AF.evidencia]||[], fechaFin:f[AF.fechaFin]||"", inicioReal:f[AF.inicioReal]||"", orden:f[AF.orden]??999 }; }
+
+async function cargar(){
+  try{
+    const [p,a,u] = await Promise.all([listar(T_PLANES), listar(T_ACC), listar(T_USR).catch(()=>[])]);
+    planes = p.map(mapPlan); acciones = a.map(mapAcc);
+    usuarios = u.filter(r=>r.fields[UF.activo] && selName(r.fields[UF.rol])!=="Cliente").map(r=>r.fields[UF.nombre]).filter(Boolean).sort((x,y)=>x.localeCompare(y));
+    render();
+    if(planActual){ planActual = planes.find(x=>x.id===planActual.id)||null; planActual ? renderDetalle() : volver(); }
+  }catch(e){ document.getElementById("listaPlanes").innerHTML = `<div class="vacio">${esc(e.message)}</div>`; }
+}
+
+/* ===== SEMÁFORO ===== */
+// rojo = vencida; ámbar = vence en 3 días o menos; verde = en tiempo; ok = terminada
+function semaforo(a){
+  if(a.estado==="Terminada") return "ok";
+  if(!a.compromiso) return "verde";
+  const dias = (new Date(a.compromiso+"T00:00") - new Date(hoyISO()+"T00:00"))/86400000;
+  if(dias < 0) return "rojo";
+  if(dias <= 3) return "ambar";
+  return "verde";
+}
+const SEM_TXT = { rojo:"Vencida", ambar:"Por vencer", verde:"En tiempo", ok:"Terminada" };
+function esMia(a){ return a.quien.toLowerCase().split(",").map(s=>s.trim()).some(n=>n && miNombre && (n===miNombre.toLowerCase() || miNombre.toLowerCase().startsWith(n) || n.startsWith(miNombre.toLowerCase().split(" ")[0]))); }
+function accionesDe(planId){ return acciones.filter(a=>a.plan===planId).sort((x,y)=>(x.orden-y.orden)||(x.compromiso||"9").localeCompare(y.compromiso||"9")); }
+function planesVisibles(){ return esAdmin ? planes : planes.filter(p=>accionesDe(p.id).some(esMia)); }
+
+/* ===== LISTA ===== */
+function filtrar(btn){ document.querySelectorAll(".tab").forEach(t=>t.classList.remove("act")); btn.classList.add("act"); filtro=btn.dataset.f; render(); }
+function render(){
+  const vis = planesVisibles();
+  const abiertos = vis.filter(p=>p.estado==="Abierto");
+  const accAb = abiertos.flatMap(p=>accionesDe(p.id)).filter(a=>esAdmin||esMia(a));
+  const c = { rojo:0, ambar:0, verde:0 }; accAb.forEach(a=>{ const s=semaforo(a); if(c[s]!==undefined) c[s]++; });
+  document.getElementById("resumen").innerHTML = `
+    <div class="kpi"><div class="n">${abiertos.length}</div><div class="l">Planes abiertos</div></div>
+    <div class="kpi rojo"><div class="n">${c.rojo}</div><div class="l">Acciones vencidas</div></div>
+    <div class="kpi ambar"><div class="n">${c.ambar}</div><div class="l">Por vencer (≤3 días)</div></div>
+    <div class="kpi verde"><div class="n">${c.verde}</div><div class="l">En tiempo</div></div>`;
+  const lista = vis.filter(p=> filtro==="todos" ? true : filtro==="Cerrado" ? p.estado!=="Abierto" : p.estado==="Abierto")
+    .sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||""));
+  const cont = document.getElementById("listaPlanes");
+  if(!lista.length){ cont.innerHTML = `<div class="vacio">No hay planes ${filtro==="Abierto"?"abiertos":""}.${esAdmin?" Crea uno con “+ Nuevo plan”.":""}</div>`; return; }
+  cont.innerHTML = lista.map(p=>{
+    const acc = accionesDe(p.id), term = acc.filter(a=>a.estado==="Terminada").length;
+    const pct = acc.length ? Math.round(acc.reduce((s,a)=>s+(a.estado==="Terminada"?100:Number(a.avance)||0),0)/acc.length) : 0;
+    const sc = { rojo:0, ambar:0 }; acc.forEach(a=>{ const s=semaforo(a); if(sc[s]!==undefined) sc[s]++; });
+    const cls = p.estado!=="Abierto" ? "cerrado" : sc.rojo ? "rojo" : sc.ambar ? "ambar" : "";
+    return `<div class="plan ${cls}" onclick="verPlan('${p.id}')">
+      <h3>${esc(p.titulo)}</h3>
+      <div class="meta">${esc(p.area||"Sin área")} · Resp: ${esc(p.resp||"—")} · ${esc(p.estado)}</div>
+      <div class="prog"><div style="width:${pct}%"></div></div>
+      <div class="chips"><span class="chip gris">${term}/${acc.length} acciones · ${pct}%</span>
+        ${sc.rojo?`<span class="chip rojo">${sc.rojo} vencida${sc.rojo>1?"s":""}</span>`:""}
+        ${sc.ambar?`<span class="chip ambar">${sc.ambar} por vencer</span>`:""}</div>
+    </div>`;
+  }).join("");
+}
+
+/* ===== DETALLE ===== */
+function verPlan(id){ planActual = planes.find(p=>p.id===id); document.getElementById("vistaLista").style.display="none"; document.getElementById("vistaDetalle").style.display=""; renderDetalle(); window.scrollTo(0,0); }
+function volver(){ planActual=null; document.getElementById("vistaDetalle").style.display="none"; document.getElementById("vistaLista").style.display=""; render(); }
+function renderDetalle(){
+  const p = planActual, acc = accionesDe(p.id);
+  const pct = acc.length ? Math.round(acc.reduce((s,a)=>s+(a.estado==="Terminada"?100:Number(a.avance)||0),0)/acc.length) : 0;
+  document.getElementById("printFecha").innerHTML = `Impreso: ${fCorta(hoyISO())}`;
+  document.getElementById("detHdr").innerHTML = `
+    <h2>${esc(p.titulo)}</h2>
+    ${p.objetivo?`<div class="obj"><b>Objetivo:</b> ${esc(p.objetivo)}</div>`:""}
+    <div class="meta">Área: <b>${esc(p.area||"—")}</b> · Responsable general: <b>${esc(p.resp||"—")}</b> · Estado: <b>${esc(p.estado)}</b> · Creado ${fCorta(p.fecha)} ${p.creadoPor?"por "+esc(p.creadoPor):""} · Avance total: <b>${pct}%</b></div>`;
+  renderGantt(acc);
+  const tb = document.getElementById("tbAcciones");
+  if(!acc.length){ tb.innerHTML = `<tr><td colspan="10" class="vacio">Sin acciones todavía.</td></tr>`; return; }
+  tb.innerHTML = acc.map((a,i)=>{
+    const s = semaforo(a), mia = esMia(a);
+    const ev = a.evidencia.length ? `<div class="evid">${a.evidencia.map(x=>`<a href="${esc(x.url)}" target="_blank"><img src="${esc((x.thumbnails&&x.thumbnails.small&&x.thumbnails.small.url)||x.url)}"></a>`).join("")}</div>` : "";
+    return `<tr class="${a.estado==="Terminada"?"terminada":""}">
+      <td><span class="sem ${s}" title="${SEM_TXT[s]}"></span></td>
+      <td>${i+1}</td>
+      <td><b>${esc(a.que)}</b></td>
+      <td>${esc(a.porque)}</td>
+      <td>${esc(a.donde)}</td>
+      <td>${a.inicio?fCorta(a.inicio)+" → ":""}<b>${fCorta(a.compromiso)}</b>${a.inicioReal?`<br><small>Inició real ${fCorta(a.inicioReal)}</small>`:""}${a.fechaFin?`<br><small>Terminó ${fCorta(a.fechaFin)}</small>`:""}</td>
+      <td>${esc(a.quien)}</td>
+      <td>${esc(a.como)}</td>
+      <td><b>${esc(a.estado)}</b><br>${a.estado==="Terminada"?100:(a.avance||0)}%${a.nota?`<br><small>${esc(a.nota)}</small>`:""}${ev}</td>
+      <td class="no-print" style="white-space:nowrap">
+        ${(esAdmin||mia)?`<button class="btn sm" onclick="abrirAvance('${a.id}')">Avance</button>`:""}
+        ${esAdmin?`<button class="btn sm" onclick="abrirAccion('${a.id}')">Editar</button>
+        <br><button class="btn sm" title="Subir" onclick="moverAccion('${a.id}',-1)" ${i===0?"disabled":""}>↑</button>
+        <button class="btn sm" title="Bajar" onclick="moverAccion('${a.id}',1)" ${i===acc.length-1?"disabled":""}>↓</button>
+        <button class="btn sm" title="Agregar una acción debajo de esta" onclick="abrirAccion(null,${i+2})">+ Insertar abajo</button>`:""}
+      </td></tr>`;
+  }).join("");
+}
+
+/* ===== GANTT ===== */
+const dNum = iso => Math.round(new Date(iso+"T00:00").getTime()/86400000);
+const dIso = n => new Date(n*86400000).toISOString().slice(0,10);
+function renderGantt(acc){
+  const g = document.getElementById("gantt"), hoy = hoyISO();
+  const conFechas = acc.filter(a=>a.compromiso);
+  document.getElementById("cardGantt").style.display = conFechas.length ? "" : "none";
+  if(!conFechas.length) return;
+  const fechas = [hoy];
+  conFechas.forEach(a=>[a.inicio,a.compromiso,a.inicioReal,a.fechaFin].forEach(f=>f&&fechas.push(f)));
+  let ini = Math.min(...fechas.map(dNum)) - 1, fin = Math.max(...fechas.map(dNum)) + 2;
+  const tot = fin - ini, pos = n => ((n-ini)/tot*100).toFixed(2)+"%", anc = (a,b) => (((b-a)+1)/tot*100).toFixed(2)+"%";
+  const paso = tot <= 21 ? 1 : tot <= 70 ? 7 : 14;
+  let ticks = "";
+  for(let n=ini; n<fin; n+=paso){ const [y,m,d]=dIso(n).split("-"); ticks += `<div class="g-tick" style="left:${pos(n)}">${d}/${m}</div>`; }
+  const lineaHoy = `<div class="g-hoy" style="left:${pos(dNum(hoy))}" title="Hoy"></div>`;
+  let html = `<div class="g-row g-head"><div class="g-lbl">Acción</div><div class="g-trk">${ticks}</div></div>`;
+  conFechas.forEach((a,i)=>{
+    const pI = dNum(a.inicio||a.compromiso), pF = dNum(a.compromiso);
+    let real = "";
+    const rIni = a.inicioReal || (a.fechaFin ? a.fechaFin : "");
+    if(rIni){
+      const rF = a.fechaFin ? dNum(a.fechaFin) : dNum(hoy);
+      const cls = a.fechaFin ? (a.fechaFin <= a.compromiso ? "atiempo" : "tarde") : (hoy > a.compromiso ? "tarde" : "curso");
+      const tip = `Real: ${fCorta(rIni)} → ${a.fechaFin?fCorta(a.fechaFin):"en curso"}`;
+      real = `<div class="g-bar g-real ${cls}" style="left:${pos(dNum(rIni))};width:${anc(dNum(rIni),Math.max(rF,dNum(rIni)))}" title="${tip}"></div>`;
+    }
+    const tipP = `Planeado: ${fCorta(a.inicio||a.compromiso)} → ${fCorta(a.compromiso)}`;
+    html += `<div class="g-row"><div class="g-lbl" title="${esc(a.que)}">${i+1}. ${esc(a.que)}<small>${esc(a.quien)}</small></div>
+      <div class="g-trk">${ticks.replace(/>[^<]*</g,"><")}${lineaHoy}
+        <div class="g-bar g-plan" style="left:${pos(pI)};width:${anc(pI,Math.max(pF,pI))}" title="${tipP}"></div>${real}</div></div>`;
+  });
+  g.innerHTML = html;
+}
+
+/* ===== PLAN CRUD ===== */
+function abrirPlan(id){
+  if(!esAdmin) return;
+  editId = id||null; const p = id ? planes.find(x=>x.id===id) : null;
+  document.getElementById("mPlanTit").textContent = p ? "Editar plan" : "Nuevo plan";
+  pTitulo.value = p?.titulo||""; pObjetivo.value = p?.objetivo||""; pArea.value = p?.area||""; pResp.value = p?.resp||""; pEstado.value = p?.estado||"Abierto";
+  document.getElementById("pEstadoWrap").style.display = p ? "" : "none";
+  document.getElementById("pBorrar").style.display = p ? "" : "none";
+  abrir("mPlan"); pTitulo.focus();
+}
+async function guardarPlan(){
+  if(!pTitulo.value.trim()) return alert("Escribe el título del plan.");
+  const f = { [PF.titulo]:pTitulo.value.trim(), [PF.objetivo]:pObjetivo.value.trim(), [PF.area]:pArea.value.trim(), [PF.resp]:pResp.value.trim(), [PF.estado]:pEstado.value };
+  if(!editId){ f[PF.estado]="Abierto"; f[PF.creadoPor]=miNombre; f[PF.fecha]=hoyISO(); }
+  try{ const r = await guardar(T_PLANES, editId, f); cerrar("mPlan"); toast("Plan guardado"); await cargar(); if(!editId) verPlan(r.id); }
+  catch(e){ alert(e.message); }
+}
+async function borrarPlan(){
+  const acc = accionesDe(editId);
+  if(!confirm(`¿Eliminar este plan y sus ${acc.length} acciones? No se puede deshacer.`)) return;
+  try{ for(const a of acc) await borrar(T_ACC, a.id); await borrar(T_PLANES, editId); cerrar("mPlan"); volver(); toast("Plan eliminado"); await cargar(); }
+  catch(e){ alert(e.message); }
+}
+
+/* ===== ACCIÓN CRUD ===== */
+// Deja el "orden" como 1,2,3… según la lista; solo guarda las que cambiaron
+async function renumerar(lista){
+  for(let i=0;i<lista.length;i++){
+    if(lista[i].orden!==i+1){ await guardar(T_ACC, lista[i].id, { [AF.orden]:i+1 }); lista[i].orden = i+1; }
+  }
+}
+let moviendo = false;
+async function moverAccion(id, dir){
+  if(!esAdmin || moviendo) return;
+  const lista = accionesDe(planActual.id), i = lista.findIndex(x=>x.id===id), j = i+dir;
+  if(i<0 || j<0 || j>=lista.length) return;
+  [lista[i], lista[j]] = [lista[j], lista[i]];
+  moviendo = true;
+  try{ await renumerar(lista); toast("Orden actualizado"); }
+  catch(e){ alert(e.message); }
+  finally{ await cargar(); moviendo = false; }
+}
+function abrirAccion(id, posNueva){
+  if(!esAdmin) return;
+  editId = id||null; const a = id ? acciones.find(x=>x.id===id) : null;
+  document.getElementById("mAccTit").textContent = a ? "Editar acción" : "Nueva acción";
+  aQue.value=a?.que||""; aPorque.value=a?.porque||""; aDonde.value=a?.donde||""; aInicio.value=a?.inicio||hoyISO(); aCompromiso.value=a?.compromiso||"";
+  aComo.value=a?.como||""; aEstado.value=a?.estado||"Pendiente"; aAvance.value=a?.avance??0;
+  const sel = (a?.quien||"").split(",").map(s=>s.trim()).filter(Boolean);
+  document.getElementById("aQuienChecks").innerHTML = usuarios.map(n=>`<label><input type="checkbox" value="${esc(n)}" ${sel.includes(n)?"checked":""}> ${esc(n)}</label>`).join("");
+  aQuienOtro.value = sel.filter(n=>!usuarios.includes(n)).join(", ");
+  document.getElementById("aBorrar").style.display = a ? "" : "none";
+  const lista = accionesDe(planActual.id), otras = lista.filter(x=>x.id!==editId);
+  aPos.innerHTML = Array.from({length:otras.length+1},(_,i)=>`<option value="${i+1}">${i+1} — ${i<otras.length?"antes de: "+esc(otras[i].que):"al final"}</option>`).join("");
+  aPos.value = a ? lista.findIndex(x=>x.id===a.id)+1 : (posNueva || otras.length+1);
+  abrir("mAcc"); aQue.focus();
+}
+async function guardarAccion(){
+  const quien = [...document.querySelectorAll("#aQuienChecks input:checked")].map(c=>c.value)
+    .concat(aQuienOtro.value.split(",").map(s=>s.trim()).filter(Boolean)).join(", ");
+  if(!aQue.value.trim()) return alert("Falta el QUÉ.");
+  if(!aCompromiso.value) return alert("Falta la fecha compromiso (CUÁNDO).");
+  if(!quien) return alert("Falta QUIÉN es responsable.");
+  const ant = editId ? acciones.find(x=>x.id===editId) : null;
+  if(aEstado.value==="Terminada" && !(ant && ant.evidencia.length)) return alert("Para marcarla Terminada usa el botón “Avance” y sube la evidencia.");
+  const f = { [AF.que]:aQue.value.trim(), [AF.porque]:aPorque.value.trim(), [AF.donde]:aDonde.value.trim(), [AF.inicio]:aInicio.value||null, [AF.compromiso]:aCompromiso.value,
+    [AF.quien]:quien, [AF.como]:aComo.value.trim(), [AF.estado]:aEstado.value, [AF.avance]:Number(aAvance.value)||0 };
+  const otras = accionesDe(planActual.id).filter(x=>x.id!==editId), pos = Number(aPos.value)||otras.length+1;
+  f[AF.orden] = pos;
+  if(!editId) f[AF.plan]=[planActual.id];
+  try{
+    const r = await guardar(T_ACC, editId, f);
+    if(!editId) editId = r.id;   // si falla el reacomodo, reintentar no duplica la acción
+    otras.splice(pos-1, 0, { id:editId, orden:pos });
+    await renumerar(otras);
+    cerrar("mAcc"); toast("Acción guardada"); await cargar();
+  }
+  catch(e){ alert(e.message); }
+}
+async function borrarAccion(){
+  if(!confirm("¿Eliminar esta acción? No se puede deshacer.")) return;
+  const resto = accionesDe(planActual.id).filter(x=>x.id!==editId);
+  try{ await borrar(T_ACC, editId); await renumerar(resto); cerrar("mAcc"); toast("Acción eliminada"); await cargar(); } catch(e){ alert(e.message); }
+}
+
+/* ===== AVANCE / CIERRE CON EVIDENCIA ===== */
+function abrirAvance(id){
+  const a = acciones.find(x=>x.id===id); editId = id;
+  avQue.textContent = a.que; avEstado.value = a.estado; avAvance.value = a.avance||0; avNota.value = a.nota; avFotos.value = "";
+  avIniReal.value = a.inicioReal || ""; avFinReal.value = a.fechaFin || "";
+  avEvidActual.innerHTML = a.evidencia.map(x=>`<img src="${esc((x.thumbnails&&x.thumbnails.small&&x.thumbnails.small.url)||x.url)}">`).join("");
+  abrir("mAv");
+}
+async function guardarAvance(){
+  const a = acciones.find(x=>x.id===editId), files = [...avFotos.files];
+  if(avEstado.value==="Terminada" && !a.evidencia.length && !files.length) return alert("Sube al menos una foto de evidencia para marcarla Terminada.");
+  const btn = document.getElementById("avGuardar"); btn.disabled = true;
+  try{
+    for(let i=0;i<files.length;i++){ btn.textContent = `Subiendo foto ${i+1}/${files.length}…`; await subirFoto(editId, await comprimir(files[i])); }
+    btn.textContent = "Guardando…";
+    const term = avEstado.value==="Terminada";
+    // Fechas reales: si no las capturan, inicio real = hoy al pasar de Pendiente; fin real = hoy al terminar
+    const iniReal = avIniReal.value || (avEstado.value!=="Pendiente" ? (a.inicioReal||hoyISO()) : null);
+    const finReal = term ? (avFinReal.value || a.fechaFin || hoyISO()) : null;
+    if(iniReal && finReal && finReal < iniReal) throw new Error("La fecha de término real no puede ser antes del inicio real.");
+    await guardar(T_ACC, editId, { [AF.estado]:avEstado.value, [AF.avance]: term?100:(Number(avAvance.value)||0), [AF.nota]:avNota.value.trim(),
+      [AF.inicioReal]: iniReal, [AF.fechaFin]: finReal });
+    cerrar("mAv"); toast("Avance guardado"); await cargar();
+  }catch(e){ alert(e.message); }
+  finally{ btn.disabled=false; btn.textContent="Guardar"; }
+}
+
+/* ===== INICIO ===== */
+if(_ok){
+  document.getElementById("saludo").textContent = "Hola, " + (miNombre.split(" ")[0]||"");
+  if(!esAdmin) document.querySelectorAll(".solo-admin").forEach(e=>e.style.display="none");
+  const qp = new URLSearchParams(location.search).get("plan");
+  cargar().then(()=>{ if(qp && planes.find(p=>p.id===qp)) verPlan(qp); });
+}
+</script>
+</body>
+</html>
