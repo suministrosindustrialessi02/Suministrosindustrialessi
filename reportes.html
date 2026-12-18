@@ -1316,9 +1316,12 @@ function debeMostrarPlaca(fotos){
   return true;
 }
 
-function abrirVentana(htmlContent, titulo){
+// destino (opcional): ventana donde escribir en vez de abrir una nueva — la usa la
+// cotización libre (?cotlibre=), que se pinta directo en esta misma pestaña.
+function abrirVentana(htmlContent, titulo, destino){
   if(_capturaActiva){ _htmlCapturado = htmlContent; return; }
-  const w = window.open("","_blank","width=900,height=700");
+  const w = destino || window.open("","_blank","width=900,height=700");
+  if(destino) w.document.open();
   w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>${titulo}</title>
     <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"><\/script>
     ${printCSS()}</head><body>
@@ -3331,6 +3334,93 @@ function generarCotizacionGeneral(){
   abrirVentana(html, `Cotización — ${folio}`);
 }
 
+/* ============================================================
+   COTIZACIÓN LIBRE (tabla COTIZACIONES) — servicio en sitio, venta de equipo,
+   refacciones, etc., sin orden ni equipo. Se abre con reportes.html?cotlibre=recXXX
+   desde la pestaña Cotizaciones del dashboard. Solo Admin/Dirección.
+   Mismo formato que generarCotizacionGeneral(), sin la sección de equipo.
+   ============================================================ */
+const T_COT_LIBRES = "tblhe4rA1KVwbrsmN";
+const FCL = {
+  folio:"fldCumq443KcJmQV1", tipo:"fldIs33ahU3yhsaLC", estado:"fldbb3IIY8prtvG2D",
+  clienteNombre:"fldpD5JOQgNpKDTmF", solicitadaPor:"fldY8T9SefEzeetGc",
+  telefono:"fldB6ep8qgrzDAOQx", correo:"fldqmYLmhveE5BzKN", agente:"fldvQLW9UfAZgfi67",
+  detalle:"fld5kAjNxs5qOw8BV", subtotal:"fldKCFVOJuha0DNOd", iva:"fldbzBGs66lDjHpOH",
+  total:"fldcClaMUID0KDDDr", aplicaIVA:"fldLH7TIW4VVnmZ6P", condiciones:"fldH76dsSnwsq16KV",
+  vigencia:"fldOBSyrO01ifLPlS", fechaEntrega:"fldjHLo9ueMMNQmlz",
+  fechaCreacion:"fldcdbgqEHuBXgfQw", fechaEnvio:"fldqrDTZbdubu4BAd",
+};
+async function abrirCotizacionLibre(recId){
+  if(!_sesion || (_sesion.rol !== "Admin" && _sesion.rol !== "Direccion")){
+    throw new Error("Solo Admin o Dirección pueden ver cotizaciones libres.");
+  }
+  const res = await fetch(`/.netlify/functions/airtable?table=${T_COT_LIBRES}&recordId=${encodeURIComponent(recId)}&returnFieldsByFieldId=true`, { headers:{ }});
+  if(!res.ok) throw new Error("No se encontró la cotización.");
+  const f = (await res.json()).fields || {};
+  let renglones = [];
+  try{ renglones = JSON.parse(f[FCL.detalle] || "[]"); }catch(e){}
+  const folio        = f[FCL.folio] || "—";
+  const estado       = f[FCL.estado] || "Borrador";
+  const condiciones  = f[FCL.condiciones] || "—";
+  const vigencia     = f[FCL.vigencia] || 15;
+  const aplicaIVA    = f[FCL.aplicaIVA] !== "No";
+  const fechaBase    = f[FCL.fechaEnvio] || f[FCL.fechaCreacion];
+  const fechaTxt     = fechaBase ? new Date(fechaBase).toLocaleDateString("es-MX", { day:"2-digit", month:"long", year:"numeric" }) : "—";
+  const contacto     = [f[FCL.telefono], f[FCL.correo]].filter(Boolean).join(" · ") || "—";
+  const fmtMon = n => "$" + (parseFloat(n)||0).toLocaleString("es-MX", { minimumFractionDigits:2, maximumFractionDigits:2 });
+
+  const filas = renglones.map(r => `
+    <tr>
+      <td style="text-align:center">${esc(String(r.cant))}</td>
+      <td style="text-align:center">${esc(r.unidad)}</td>
+      <td style="white-space:pre-line">${esc(r.descripcion)}</td>
+      <td style="text-align:right">${fmtMon(r.precioUnitario)}</td>
+      <td style="text-align:right">${fmtMon(r.total)}</td>
+    </tr>`).join("");
+  const coloresEstado = { "Borrador":"#eee", "Autorizada":"#c0dd97", "Perdida":"#f09595" };
+
+  // Se pinta en la misma pestaña: se fija fondo claro para que no herede el tema oscuro.
+  const html = `
+  <style>:root{ color-scheme: light; } html, body{ background:#fff; color:#000; }</style>
+  ${logoCotizacionHtml()}
+  <table class="info-tbl">
+    <tr><td colspan="4" class="rep-title-cell">COTIZACIÓN — ${esc(folio)}</td></tr>
+    <tr><td class="lbl">CLIENTE:</td><td>${esc(f[FCL.clienteNombre] || "—")}</td><td class="lbl">FECHA:</td><td>${esc(fechaTxt)}</td></tr>
+    <tr>
+      <td class="lbl">COTIZACIÓN SOLICITADA POR:</td><td>${esc(f[FCL.solicitadaPor] || "—")}</td>
+      <td class="lbl">CONTACTO:</td><td>${esc(contacto)}</td>
+    </tr>
+    <tr>
+      <td class="lbl">AGENTE DE REFERENCIA:</td><td>${esc(f[FCL.agente] || "—")}</td>
+      <td class="lbl">FECHA DE ENTREGA:</td><td>${esc(f[FCL.fechaEntrega] || "—")}</td>
+    </tr>
+  </table>
+
+  <table class="adh-tbl">
+    <tr><th>CANT</th><th>UNIDAD</th><th>DESCRIPCIÓN</th><th>P.U.</th><th>TOTAL</th></tr>
+    ${filas || `<tr><td colspan="5" style="text-align:center;color:#666">Sin renglones</td></tr>`}
+  </table>
+
+  <table class="adh-tbl" style="width:44%;margin-left:auto;">
+    <tr><td class="lbl">SUBTOTAL:</td><td style="text-align:right">${fmtMon(f[FCL.subtotal])}</td></tr>
+    ${aplicaIVA ? `<tr><td class="lbl">I.V.A. 16%:</td><td style="text-align:right">${fmtMon(f[FCL.iva])}</td></tr>` : ""}
+    <tr><td class="lbl">TOTAL:</td><td style="text-align:right;font-weight:bold">${fmtMon(f[FCL.total])}</td></tr>
+  </table>
+
+  <div class="serv-section">TÉRMINOS Y CONDICIONES</div>
+  <ul style="margin-left:16px;font-size:8pt;margin-bottom:10px">
+    <li>Precios en Moneda Nacional (MXN).</li>
+    ${aplicaIVA ? `<li>El 16% de I.V.A. será agregado a los precios indicados al facturar.</li>` : ""}
+    <li>Vigencia de esta cotización: ${esc(String(vigencia))} días.</li>
+    <li>Condiciones de pago: ${esc(condiciones)}.</li>
+    <li>Por cancelación de Orden de Compra, S.I. cargará un 15% del total del pedido.</li>
+  </ul>
+
+  ${estado === "Enviada" ? "" : `<div style="font-size:9.5pt;font-weight:bold;background:${coloresEstado[estado]||'#eee'};color:#000;margin:12px 0 5px;padding:6px 10px;">ESTADO: ${esc(estado.toUpperCase())}</div>`}`;
+
+  abrirVentana(html, `Cotización — ${folio}`, window);
+}
+
 function generarServicioGeneral(){
   if(!G.general){ alert("No hay datos del reporte general."); return; }
   const g = G.general.fields;
@@ -3829,6 +3919,10 @@ const IMAGEN_PINTURA_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2
 
 document.addEventListener("DOMContentLoaded", async () => {
   try{
+    // Cotización libre (sin orden): se pinta directo en esta pestaña y no carga nada más.
+    const _cotLibreId = new URLSearchParams(location.search).get("cotlibre");
+    if(_cotLibreId){ await abrirCotizacionLibre(_cotLibreId); return; }
+
     imagenPinturaB64 = IMAGEN_PINTURA_B64;
     await cargarDatos();
     actualizarUI();

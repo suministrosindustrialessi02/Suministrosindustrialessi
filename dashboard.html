@@ -1014,6 +1014,46 @@ footer strong{ color: var(--azul); }
 .cot-tbl .cot-del{ background:none; border:none; color:var(--rojo); cursor:pointer; font-size:0.95rem; font-weight:700; padding:4px; }
 .cot-totales{ display:flex; justify-content:flex-end; gap:22px; flex-wrap:wrap; margin:6px 2px 4px; padding:10px 14px; background:var(--fondo); border-radius:var(--radio-sm); font-size:0.85rem; }
 .cot-totales strong{ color:var(--azul); font-size:0.95rem; }
+
+/* ===== COTIZACIONES LIBRES (sin equipo) ===== */
+.cl-kpis{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:14px; }
+.cl-kpi{ background:var(--blanco); border:1px solid var(--gris); border-radius:var(--radio); padding:12px 14px; box-shadow:var(--sombra); }
+.cl-kpi small{ display:block; font-size:0.66rem; font-weight:700; color:var(--gris-texto); text-transform:uppercase; letter-spacing:0.4px; }
+.cl-kpi strong{ display:block; font-size:1.25rem; color:var(--azul); margin-top:3px; font-variant-numeric:tabular-nums; }
+.cl-kpi span{ font-size:0.72rem; color:var(--gris-texto); }
+.cl-alerta{ background:var(--ambar-bg); border:1px solid var(--ambar-borde); border-radius:var(--radio); padding:10px 14px; margin-bottom:14px; }
+.cl-alerta h4{ font-size:0.8rem; color:var(--ambar); margin-bottom:6px; }
+.cl-alerta ul{ list-style:none; display:flex; flex-direction:column; gap:4px; font-size:0.82rem; }
+.cl-alerta a{ color:var(--azul-claro); cursor:pointer; font-weight:700; text-decoration:underline; }
+.cl-toolbar{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.cl-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+.cl-chip{ border:1px solid var(--gris); background:var(--blanco); color:var(--gris-oscuro); padding:5px 12px; border-radius:20px; font-size:0.78rem; font-weight:600; cursor:pointer; font-family:inherit; }
+.cl-chip.activo{ background:var(--azul-claro); border-color:var(--azul-claro); color:#fff; }
+.cl-buscar{ padding:7px 10px; border:1px solid var(--gris); border-radius:var(--radio-sm); font-size:0.83rem; min-width:220px; font-family:inherit; }
+.cl-pill{ display:inline-block; padding:2px 10px; border-radius:20px; font-size:0.7rem; font-weight:700; white-space:nowrap; }
+.cl-p-Borrador{ background:var(--fondo); color:var(--gris-texto); }
+.cl-p-Enviada{ background:var(--azul-bg); color:var(--azul-claro); }
+.cl-p-Autorizada{ background:var(--verde-bg); color:var(--verde); }
+.cl-p-Perdida{ background:var(--rojo-bg); color:var(--rojo); }
+.cl-sem{ display:inline-flex; align-items:center; gap:6px; font-size:0.78rem; white-space:nowrap; }
+.cl-sem i{ width:9px; height:9px; border-radius:50%; display:inline-block; background:var(--gris); }
+.cl-sem.v i{ background:var(--verde); } .cl-sem.a i{ background:#d99a00; } .cl-sem.r i{ background:#c62828; }
+.cl-fila{ cursor:pointer; }
+.cl-fila:hover td{ background:var(--azul-bg); }
+.cl-campo-cli{ position:relative; }
+.cl-sug{ position:absolute; left:0; right:0; top:100%; z-index:30; background:#fff; border:1px solid var(--gris); border-radius:var(--radio-sm); box-shadow:var(--sombra-hover); max-height:240px; overflow:auto; margin-top:2px; }
+.cl-sug button{ display:block; width:100%; text-align:left; background:none; border:0; padding:8px 10px; font-size:0.84rem; cursor:pointer; font-family:inherit; color:var(--gris-oscuro); }
+.cl-sug button:hover{ background:var(--azul-bg); }
+.cl-sug .cl-sug-nuevo{ color:var(--azul-claro); font-weight:700; border-top:1px solid var(--gris); }
+.cl-sug small{ color:var(--gris-texto); margin-left:6px; }
+.cl-subcaja{ background:var(--fondo); border-radius:var(--radio-sm); padding:12px 14px; margin:12px 0; }
+.cl-subcaja h4{ font-size:0.74rem; color:var(--azul); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.4px; }
+.cl-bitacora{ list-style:none; display:flex; flex-direction:column; gap:6px; margin-bottom:8px; font-size:0.82rem; }
+.cl-bitacora li{ background:#fff; border:1px solid var(--gris); border-radius:6px; padding:6px 10px; }
+.cl-bitacora small{ display:block; color:var(--gris-texto); font-size:0.7rem; }
+.cl-linea{ display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end; }
+.cl-linea input, .cl-linea select, .cl-linea textarea{ padding:7px 9px; border:1px solid var(--gris); border-radius:var(--radio-sm); font-size:0.84rem; font-family:inherit; }
+@media (max-width:640px){ #modalCotLibre .prereg-grid, #modalClientes .prereg-grid{ grid-template-columns:1fr; } .cl-buscar{ min-width:0; width:100%; } }
 .ck-seccion{ margin-bottom: 16px; }
 .ck-seccion-titulo{
   font-size: 0.72rem;
@@ -1544,6 +1584,7 @@ footer{ background:transparent; border-top:1px solid var(--rd-borde); color:var(
     <div class="topbar-item"        id="tab-validacion"   onclick="cambiarTab('validacion')"><i class="ti ti-package"></i><span>Validación materiales</span> <span class="badge" id="badgeDireccionPend" style="margin-left:4px">0</span></div>
     <div class="topbar-item"        id="tab-desempeno"    onclick="cambiarTab('desempeno')"><i class="ti ti-chart-line"></i><span>Desempeño</span></div>
     <div class="topbar-item"        id="tab-costos"       onclick="cambiarTab('costos')"><i class="ti ti-calculator"></i><span>Control de costos</span></div>
+    <div class="topbar-item"        id="tab-cotizaciones" onclick="cambiarTab('cotizaciones')"><i class="ti ti-receipt"></i><span>Cotizaciones</span> <span class="badge hidden" id="badgeCotSeguimiento" style="margin-left:4px">0</span></div>
     <div class="topbar-item"        id="tab-archivados"   onclick="cambiarTab('archivados')"><i class="ti ti-stack-2"></i><span>Archivados</span></div>
 
     <div class="nav-tit">Indicadores</div>
@@ -2076,9 +2117,40 @@ footer{ background:transparent; border-top:1px solid var(--rd-borde); color:var(
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Folio/Serie</th><th>Cliente</th><th style="text-align:right">Costo</th><th style="text-align:right">Precio venta</th><th style="text-align:right">Utilidad</th><th style="text-align:right">Margen</th><th>Actualizado</th><th></th></tr>
+                <tr><th>Folio/Serie</th><th>Cliente</th><th style="text-align:right">Precio venta</th><th style="text-align:right">Costo</th><th style="text-align:right">Utilidad</th><th style="text-align:right">Margen</th><th>Actualizado</th><th></th></tr>
               </thead>
               <tbody id="tbodyCostosControl"><tr class="empty-row"><td colspan="8">Cargando...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== COTIZACIONES LIBRES (Admin + Dirección) — cotizar sin dar de alta equipo:
+         servicio en sitio, venta de equipo, refacciones u otros. Tabla COTIZACIONES. ===== -->
+    <div id="secCotizaciones" style="display:none">
+      <div class="section-label">Cotizaciones (libres y de equipos) <span style="background:var(--rojo-bg);color:var(--rojo);border:1px solid var(--rojo-borde);font-size:0.62rem;font-weight:700;padding:2px 8px;border-radius:20px;letter-spacing:0.3px;margin-left:6px;vertical-align:middle">SOLO INTERNO</span></div>
+      <div class="cl-kpis" id="clKpis"></div>
+      <div class="cl-alerta hidden" id="clAlerta">
+        <h4>Dar seguimiento hoy o atrasado</h4>
+        <ul id="clAlertaLista"></ul>
+      </div>
+      <div class="card">
+        <div class="cl-toolbar">
+          <div class="cl-chips" id="clChips"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <input class="cl-buscar" id="clBuscar" placeholder="Buscar folio, cliente o descripción" oninput="clRenderLista()">
+            <button class="btn-cancelar" style="margin:0" onclick="clAbrirClientes()">Clientes</button>
+            <button class="btn-imprimir" style="margin:0" onclick="clNueva()">+ Nueva cotización</button>
+          </div>
+        </div>
+        <div class="table-section">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Folio</th><th>Fecha</th><th>Cliente</th><th>Contacto</th><th>Tipo</th><th>Descripción</th><th style="text-align:right">Total</th><th>Estado</th><th>Vigencia</th><th>Seguimiento</th></tr>
+              </thead>
+              <tbody id="tbodyCotLibres"><tr class="empty-row"><td colspan="10">Cargando...</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -2480,10 +2552,240 @@ footer{ background:transparent; border-top:1px solid var(--rd-borde); color:var(
           <div id="cotIvaRow">IVA (16%): <strong id="cotIvaTxt">$0.00</strong></div>
           <div>Total: <strong id="cotTotalTxt">$0.00</strong></div>
         </div>
+
+        <!-- Autorización manual (cliente autorizó por correo/teléfono/OC, fuera del portal) -->
+        <div id="cotAutManual" class="cl-subcaja hidden">
+          <h4>Marcar como autorizada</h4>
+          <div class="cl-linea">
+            <div class="prereg-campo" style="flex:1;min-width:220px"><label for="cotRefAut">Orden de compra o cómo autorizó</label><input type="text" id="cotRefAut" placeholder="Ej. OC-5521 / autorizó por correo"></div>
+            <button type="button" class="btn-corr" style="background:#1b7a34;margin:0" onclick="cotConfirmarAutorizada()">Confirmar</button>
+            <button type="button" class="btn-cancelar" style="margin:0" onclick="document.getElementById('cotAutManual').classList.add('hidden')">Cancelar</button>
+          </div>
+        </div>
+
+        <!-- Seguimiento (mismo esquema que Cotizaciones libres) -->
+        <div id="cotSeguimiento" class="cl-subcaja hidden">
+          <h4>Seguimiento</h4>
+          <div class="cl-linea" style="margin-bottom:10px">
+            <div class="prereg-campo"><label for="cotProxSeg">Próximo seguimiento</label><input type="date" id="cotProxSeg" onchange="cotGuardarProxSeg()"></div>
+            <div id="cotVigenciaTxt" style="font-size:0.82rem;padding-bottom:8px"></div>
+          </div>
+          <ul class="cl-bitacora" id="cotBitacora"></ul>
+          <div class="cl-linea">
+            <input type="text" id="cotNotaSeg" style="flex:1;min-width:200px" placeholder="Ej. Llamé al contacto, quedó de responder el viernes" onkeydown="if(event.key==='Enter') cotAgregarNota()">
+            <button type="button" class="btn-cancelar" style="margin:0" onclick="cotAgregarNota()">Agregar nota</button>
+          </div>
+        </div>
         <div id="cotStatus" style="margin-top:8px;font-size:0.83rem;font-weight:600"></div>
       </div>
     </div>
     <div class="ck-modal-footer" id="cotFooter"></div>
+  </div>
+</div>
+
+<!-- ===== MODAL COTIZACIÓN LIBRE (sin equipo) ===== -->
+<!-- Sin cierre al picar afuera: se perdía la captura por accidente (Andrea 2026-12-17). -->
+<div class="modal-overlay hidden" id="modalCotLibre">
+  <div class="ck-modal" style="max-width:1000px">
+    <div class="ck-modal-header">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <h2>Cotización — <span id="clFolioTitulo">Nueva</span></h2>
+        <button class="modal-close" onclick="clCerrar()">✕</button>
+      </div>
+      <div id="clEstadoBadge" style="margin-top:8px"></div>
+    </div>
+    <div class="ck-modal-body">
+      <div id="clCargando" class="hidden" style="text-align:center;padding:40px;color:var(--gris-texto)"><div class="spinner" style="margin:0 auto 16px"></div><p>Cargando cotización...</p></div>
+      <div id="clForm">
+        <div class="prereg-grid" style="margin-bottom:14px">
+          <div class="prereg-campo">
+            <label for="clTipo">Tipo</label>
+            <select id="clTipo" onchange="clCambioTipo()">
+              <option value="Servicio en sitio">Servicio en sitio</option>
+              <option value="Venta de equipo">Venta de equipo</option>
+              <option value="Refacción">Refacción</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+          <div class="prereg-campo">
+            <label for="clDescCorta">Descripción corta (para la lista)</label>
+            <input type="text" id="clDescCorta" placeholder="Ej. Motor 25 HP / Alineación de bombas">
+          </div>
+          <div class="prereg-campo cl-campo-cli">
+            <label for="clCliente">Cliente</label>
+            <input type="text" id="clCliente" autocomplete="off" placeholder="Escribe para buscar..." oninput="clSugerir()" onfocus="clSugerir()">
+            <div class="cl-sug hidden" id="clSug"></div>
+          </div>
+          <div class="prereg-campo">
+            <label for="clSolicitada">Cotización solicitada por</label>
+            <input type="text" id="clSolicitada" list="clContactosList" placeholder="Nombre del contacto" onchange="clContactoElegido()">
+            <datalist id="clContactosList"></datalist>
+          </div>
+          <div class="prereg-campo">
+            <label for="clTelefono">Teléfono</label>
+            <input type="text" id="clTelefono">
+          </div>
+          <div class="prereg-campo">
+            <label for="clCorreo">Correo</label>
+            <input type="text" id="clCorreo">
+          </div>
+          <div class="prereg-campo">
+            <label for="clAgente">Agente de referencia (SI)</label>
+            <input type="text" id="clAgente">
+          </div>
+          <div class="prereg-campo">
+            <label for="clFechaEntrega">Fecha de entrega</label>
+            <input type="text" id="clFechaEntrega" placeholder="Ej. 3 días hábiles">
+          </div>
+          <div class="prereg-campo">
+            <label for="clCondiciones">Condiciones de pago</label>
+            <select id="clCondiciones">
+              <option value="Crédito">Crédito</option>
+              <option value="Contado">Contado</option>
+              <option value="Anticipo 50%">Anticipo 50%</option>
+            </select>
+          </div>
+          <div class="prereg-campo">
+            <label for="clVigencia">Vigencia (días)</label>
+            <input type="number" id="clVigencia" value="15" min="1">
+          </div>
+        </div>
+
+        <div id="clNuevoCliente" class="cl-subcaja hidden">
+          <h4>Nuevo cliente</h4>
+          <div class="prereg-grid" style="margin-bottom:10px">
+            <div class="prereg-campo"><label for="clNcNombre">Nombre (se guarda en MAYÚSCULAS)</label><input type="text" id="clNcNombre"></div>
+            <div class="prereg-campo"><label for="clNcRfc">RFC (opcional)</label><input type="text" id="clNcRfc"></div>
+            <div class="prereg-campo"><label for="clNcContacto">Contacto</label><input type="text" id="clNcContacto"></div>
+            <div class="prereg-campo"><label for="clNcTelefono">Teléfono</label><input type="text" id="clNcTelefono"></div>
+            <div class="prereg-campo"><label for="clNcCorreo">Correo</label><input type="text" id="clNcCorreo"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn-imprimir" style="margin:0" onclick="clGuardarNuevoCliente()">Guardar cliente</button>
+            <button type="button" class="btn-cancelar" style="margin:0" onclick="document.getElementById('clNuevoCliente').classList.add('hidden')">Cancelar</button>
+          </div>
+        </div>
+
+        <!-- La captura es la tabla de costos (se monta aquí); los renglones del cliente se arman solos. -->
+        <div style="font-weight:700;color:var(--azul);margin:6px 0 8px">🧮 Tabla de costos <span style="background:var(--rojo-bg);color:var(--rojo);border:1px solid var(--rojo-borde);font-size:0.62rem;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:4px">SOLO INTERNO</span></div>
+        <div id="clCostosHost"></div>
+        <div class="hidden">
+          <table class="cot-tbl"><tbody id="clRenglonesBody"></tbody></table>
+          <button type="button" id="clBtnAgregar" onclick="clAgregarRenglon()"></button>
+        </div>
+
+        <div class="cot-totales">
+          <label style="display:flex;align-items:center;gap:6px;font-weight:600;margin-right:auto">
+            <input type="checkbox" id="clAplicaIVA" checked onchange="clRecalcular()"> Aplica IVA
+          </label>
+          <div>Subtotal: <strong id="clSubtotalTxt">$0.00</strong></div>
+          <div id="clIvaRow">IVA (16%): <strong id="clIvaTxt">$0.00</strong></div>
+          <div>Total: <strong id="clTotalTxt">$0.00</strong></div>
+        </div>
+
+        <div class="cl-subcaja">
+          <strong>🔗 Equipos ligados</strong> <span style="font-size:0.78rem;color:var(--gris-texto)">(opcional — para cuando la cotización termina en uno o varios equipos)</span>
+          <div id="clEquiposChips" style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"></div>
+          <div class="cl-linea">
+            <input type="text" id="clEquipoBuscar" list="clEquiposDatalist" placeholder="Folio, serie o cliente del equipo…" style="flex:1;min-width:220px" onkeydown="if(event.key==='Enter'){event.preventDefault();clLigarEquipo();}">
+            <datalist id="clEquiposDatalist"></datalist>
+            <button type="button" class="btn-cancelar" onclick="clLigarEquipo()">Ligar</button>
+          </div>
+        </div>
+
+        <div id="clCierre" class="cl-subcaja hidden">
+          <h4 id="clCierreTitulo"></h4>
+          <div id="clCierreAutorizar" class="cl-linea">
+            <div class="prereg-campo" style="flex:1;min-width:220px"><label for="clRefAut">Orden de compra o cómo autorizó</label><input type="text" id="clRefAut" placeholder="Ej. OC-5521 / autorizó por correo / pagó de contado"></div>
+          </div>
+          <div id="clCierrePerder" class="cl-linea">
+            <div class="prereg-campo"><label for="clMotivoPerdida">Motivo</label>
+              <select id="clMotivoPerdida">
+                <option value="">— Elige —</option>
+                <option value="Precio">Precio</option>
+                <option value="Tiempo de entrega">Tiempo de entrega</option>
+                <option value="Compró con otro">Compró con otro</option>
+                <option value="Sin respuesta">Sin respuesta</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </div>
+            <div class="prereg-campo" style="flex:1;min-width:220px"><label for="clNotaPerdida">Nota (opcional)</label><input type="text" id="clNotaPerdida" placeholder="Ej. Le dieron 10% menos con otro proveedor"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <button type="button" class="btn-imprimir" style="margin:0" id="clCierreConfirmar" onclick="clConfirmarCierre()">Confirmar</button>
+            <button type="button" class="btn-cancelar" style="margin:0" onclick="document.getElementById('clCierre').classList.add('hidden')">Cancelar</button>
+          </div>
+        </div>
+
+        <div id="clSeguimiento" class="cl-subcaja hidden">
+          <h4>Seguimiento</h4>
+          <div class="cl-linea" style="margin-bottom:10px">
+            <div class="prereg-campo"><label for="clProxSeg">Próximo seguimiento</label><input type="date" id="clProxSeg" onchange="clGuardarProxSeg()"></div>
+            <div id="clVigenciaTxt" style="font-size:0.82rem;padding-bottom:8px"></div>
+          </div>
+          <ul class="cl-bitacora" id="clBitacora"></ul>
+          <div class="cl-linea">
+            <input type="text" id="clNotaSeg" style="flex:1;min-width:200px" placeholder="Ej. Llamé al contacto, quedó de responder el viernes" onkeydown="if(event.key==='Enter') clAgregarNota()">
+            <button type="button" class="btn-cancelar" style="margin:0" onclick="clAgregarNota()">Agregar nota</button>
+          </div>
+        </div>
+
+        <div id="clStatus" style="margin-top:8px;font-size:0.83rem;font-weight:600"></div>
+      </div>
+    </div>
+    <div class="ck-modal-footer" id="clFooter"></div>
+  </div>
+</div>
+
+<!-- ===== MODAL CLIENTES (catálogo para autocompletar) ===== -->
+<div class="modal-overlay hidden" id="modalClientes" onclick="if(event.target.id==='modalClientes') clCerrarClientes()">
+  <div class="ck-modal" style="max-width:920px">
+    <div class="ck-modal-header">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <h2>Clientes</h2>
+        <button class="modal-close" onclick="clCerrarClientes()">✕</button>
+      </div>
+    </div>
+    <div class="ck-modal-body">
+      <div class="cl-toolbar">
+        <input class="cl-buscar" id="clCliBuscar" placeholder="Buscar cliente" oninput="clRenderClientes()">
+        <button class="btn-imprimir" style="margin:0" onclick="clEditarCliente(null)">+ Nuevo cliente</button>
+      </div>
+      <div id="clCliEditor" class="cl-subcaja hidden">
+        <h4 id="clCliEditorTitulo">Cliente</h4>
+        <div class="prereg-grid" style="margin-bottom:10px">
+          <div class="prereg-campo"><label for="clCeNombre">Nombre (MAYÚSCULAS)</label><input type="text" id="clCeNombre"></div>
+          <div class="prereg-campo"><label for="clCeRfc">RFC</label><input type="text" id="clCeRfc"></div>
+          <div class="prereg-campo"><label for="clCeAgente">Agente habitual (SI)</label><input type="text" id="clCeAgente"></div>
+          <div class="prereg-campo"><label for="clCeCondiciones">Condiciones de pago habituales</label>
+            <select id="clCeCondiciones"><option value="">—</option><option value="Crédito">Crédito</option><option value="Contado">Contado</option><option value="Anticipo 50%">Anticipo 50%</option></select>
+          </div>
+          <div class="prereg-campo" style="grid-column:1/-1"><label for="clCeNotas">Notas</label><input type="text" id="clCeNotas"></div>
+        </div>
+        <table class="cot-tbl">
+          <thead><tr><th>Contacto</th><th>Teléfono</th><th>Correo</th><th style="width:34px"></th></tr></thead>
+          <tbody id="clCeContactos"></tbody>
+        </table>
+        <button type="button" class="btn-cancelar" onclick="clCeAgregarContacto()">+ Agregar contacto</button>
+        <div id="clCeFusionWrap" class="cl-linea hidden" style="margin-top:10px">
+          <div class="prereg-campo" style="flex:1;min-width:220px"><label for="clCeFusionar">Es duplicado de... (fusionar)</label><select id="clCeFusionar"></select></div>
+          <button type="button" class="btn-corr" style="background:#991b1b;margin:0" onclick="clFusionarCliente()">Fusionar</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button type="button" class="btn-imprimir" style="margin:0" onclick="clGuardarClienteEditor()">Guardar cliente</button>
+          <button type="button" class="btn-cancelar" style="margin:0" onclick="document.getElementById('clCliEditor').classList.add('hidden')">Cancelar</button>
+          <button type="button" id="clCeEliminar" class="btn-corr hidden" style="background:#6b7280;margin:0 0 0 auto" onclick="clEliminarCliente()">Eliminar cliente</button>
+        </div>
+        <div id="clCeStatus" style="margin-top:8px;font-size:0.83rem;font-weight:600"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Nombre</th><th>Contacto principal</th><th>Teléfono</th><th>Agente</th><th>Pago</th><th style="text-align:right">Cotizaciones</th></tr></thead>
+          <tbody id="clCliTbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="ck-modal-footer"><button class="btn-cancelar" onclick="clCerrarClientes()">Cerrar</button></div>
   </div>
 </div>
 
@@ -2507,16 +2809,16 @@ footer{ background:transparent; border-top:1px solid var(--rd-borde); color:var(
       <div id="costForm" class="hidden">
         <table class="cot-tbl" id="costTabla">
           <thead>
-            <tr><th>Servicio / Descripción</th><th style="width:64px">% Margen</th><th style="width:96px">Costo</th><th style="width:96px">Precio venta</th><th style="width:96px">Utilidad</th><th style="width:30px"></th></tr>
+            <tr><th>Servicio / Descripción</th><th style="width:96px">Precio venta</th><th style="width:96px">Costo</th><th style="width:96px">Utilidad</th><th style="width:64px">% Margen</th><th style="width:30px"></th></tr>
           </thead>
           <tbody id="costFilasBody"></tbody>
           <tfoot>
             <tr>
               <td style="text-align:right;font-weight:700;color:var(--azul);border:1px solid var(--gris)">TOTALES:</td>
-              <td style="border:1px solid var(--gris)"></td>
-              <td id="costSumCosto" style="font-weight:700;text-align:right;border:1px solid var(--gris)"></td>
               <td id="costSumVenta" style="font-weight:700;text-align:right;color:var(--azul);border:1px solid var(--gris)"></td>
+              <td id="costSumCosto" style="font-weight:700;text-align:right;border:1px solid var(--gris)"></td>
               <td id="costSumUtilidad" style="font-weight:700;text-align:right;color:var(--verde);border:1px solid var(--gris)"></td>
+              <td style="border:1px solid var(--gris)"></td>
               <td style="border:1px solid var(--gris)"></td>
             </tr>
           </tfoot>
@@ -3395,7 +3697,7 @@ async function reactivarArchivado(id, btn){
    ============================================================ */
 function cambiarTab(tab){
   // Tabs
-  ["general","ordenes","planeacion","validacion","desempeno","costos","archivados"].forEach(t => {
+  ["general","ordenes","planeacion","validacion","desempeno","costos","cotizaciones","archivados"].forEach(t => {
     document.getElementById("tab-"+t).classList.toggle("active", t === tab);
   });
   // Secciones
@@ -3405,6 +3707,8 @@ function cambiarTab(tab){
   document.getElementById("secValidacion").style.display = tab === "validacion" ? "" : "none";
   document.getElementById("secCostos").style.display     = tab === "costos"     ? "" : "none";
   document.getElementById("secDesempeno").style.display  = tab === "desempeno"  ? "" : "none";
+  document.getElementById("secCotizaciones").style.display = tab === "cotizaciones" ? "" : "none";
+  if(tab === "cotizaciones") renderCotizacionesTab();
   document.getElementById("secArchivados").style.display = tab === "archivados" ? "" : "none";
   if(tab === "archivados") renderArchivados();
   if(tab === "desempeno"){
@@ -4694,6 +4998,10 @@ const COT = {
   montoCobrado:            "fldJHOcyHWfJwclMy",
   equipoRecogido:          "fldIrJToATnURZwdt",
   fechaRecogida:           "fldxl6Ht2S5EtCPZq",
+  // Seguimiento de la cotización (pestaña Cotizaciones, agregado 2026-11-12)
+  fechaEnvioCot:           "fldilyuaNGMmt3jGV",
+  proxSegCot:              "fldB4kGeZE7ZqbiNh",
+  bitacoraCot:             "fldLyGxzJpg6BbyTl",
 };
 
 // Arma el renglón por defecto (1 SERV) a partir de los servicios que el técnico marcó
@@ -4720,6 +5028,9 @@ let cotOrdenId      = null;
 let cotFolio        = "";
 let cotRenglones    = [];
 let cotEstadoActual = null;
+let cotForzarPropia = false; // true = abrir el formulario propio aunque haya cotización libre ligada
+let cotFieldsActual = {};   // fields de la orden al abrir Cotizar (fecha de envío, bitácora...)
+let cotBitacoraArr  = [];
 
 function fmtMoneda(n){
   n = parseFloat(n) || 0;
@@ -4747,10 +5058,37 @@ async function abrirCotizacion(id, identificador){
   document.getElementById("modalCotizacion").classList.remove("hidden");
 
   try{
-    const res = await fetch(`/.netlify/functions/airtable?table=${TABLE_ID}&recordId=${id}&returnFieldsByFieldId=true`, { headers:{} });
+    const res = await fetch(`/.netlify/functions/airtable?table=${TABLE_ID}&recordId=${id}&returnFieldsByFieldId=true`, { headers:{ } });
     if(!res.ok) throw new Error("No se pudo cargar la orden.");
     const orden = await res.json();
     const f = orden.fields || {};
+
+    // Equipo sin cotización propia pero con cotización libre ligada: se muestra ESA
+    // (no un formulario en blanco). Opción de hacer una propia si de verdad se necesita.
+    const ligadas = f[ORD_COT_LIBRES] || [];
+    const estadoPropio = (f[COT.estadoCotizacion] && f[COT.estadoCotizacion].name) || f[COT.estadoCotizacion];
+    if(ligadas.length && !estadoPropio && !f[COT.detalleServicios] && !cotForzarPropia){
+      const recs = await Promise.all(ligadas.map(cid =>
+        fetch(`/.netlify/functions/airtable?table=${TABLA_COT_LIBRES}&recordId=${cid}&returnFieldsByFieldId=true`, { headers:{ } }).then(r => r.ok ? r.json() : null)));
+      document.getElementById("cotCargando").innerHTML = recs.filter(Boolean).map(c => {
+        const g = c.fields || {};
+        const filas = clJson(g[CL.detalle], []);
+        return `<div style="text-align:left">
+          <p style="margin:0 0 10px">Este equipo se cotizó con la cotización libre <strong>${esc(g[CL.folio] || "")}</strong>
+            <span class="cl-pill cl-p-${esc(g[CL.estado] || "Borrador")}">${esc(g[CL.estado] || "Borrador")}</span> — ${esc(g[CL.clienteNombre] || "")}</p>
+          <table class="cot-tbl"><thead><tr><th style="width:50px">Cant</th><th style="width:60px">Unidad</th><th>Descripción</th><th style="width:110px">Total</th></tr></thead><tbody>
+            ${filas.map(r => `<tr><td style="text-align:center">${esc(String(r.cant ?? ""))}</td><td style="text-align:center">${esc(r.unidad || "")}</td><td style="white-space:pre-line">${esc(r.descripcion || "")}</td><td style="text-align:right">${fmtMoneda(r.total)}</td></tr>`).join("")}
+          </tbody></table>
+          <div class="cot-totales"><div>Subtotal: <strong>${fmtMoneda(g[CL.subtotal])}</strong></div><div>IVA: <strong>${fmtMoneda(g[CL.iva])}</strong></div><div>Total: <strong>${fmtMoneda(g[CL.total])}</strong></div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+            <button class="btn-imprimir" onclick="cerrarCotizacion();clAbrir('${c.id}')">Abrir ${esc(g[CL.folio] || "cotización")}</button>
+          </div>
+        </div>`;
+      }).join("<hr>") + `<div style="text-align:left;margin-top:14px"><button class="btn-cancelar" onclick="cotForzarPropia=true;abrirCotizacion('${id}','${esc(identificador)}')">Hacer otra cotización solo para este equipo</button></div>`;
+      document.getElementById("cotFooter").innerHTML = `<button class="btn-cancelar" onclick="cerrarCotizacion()">Cerrar</button>`;
+      return;
+    }
+    cotForzarPropia = false;
 
     let renglones = [];
     try{ renglones = JSON.parse(f[COT.detalleServicios] || "[]"); }catch(e){}
@@ -4779,6 +5117,12 @@ async function abrirCotizacion(id, identificador){
 
     cotRenderRenglones();
     cotRecalcular();
+    cotFieldsActual = f;
+    cotBitacoraArr = clJson(f[COT.bitacoraCot], []);
+    document.getElementById("cotProxSeg").value = f[COT.proxSegCot] || "";
+    document.getElementById("cotNotaSeg").value = "";
+    document.getElementById("cotRefAut").value = "";
+    document.getElementById("cotAutManual").classList.add("hidden");
     cotActualizarBadgeYFooter(f[COT.fechaAutorizacion]);
 
     document.getElementById("cotCargando").classList.add("hidden");
@@ -4799,25 +5143,108 @@ function cotActualizarBadgeYFooter(fechaAutorizacion){
   const estiloBadge = colores[cotEstadoActual] || "background:var(--fondo);color:var(--gris-texto)";
   const fechaTxt = fechaAutorizacion ? ` <span style="font-size:0.75rem;color:var(--gris-texto)">el ${esc(fmtFechaHoraCot(fechaAutorizacion))}</span>` : "";
   document.getElementById("cotEstadoBadge").innerHTML =
-    `<span class="cot-estado-badge" style="${estiloBadge}">${esc(cotEstadoActual || "Sin cotizar")}</span>${(cotEstadoActual === "Autorizada" || cotEstadoActual === "Rechazada") ? fechaTxt : ""}`;
+    `<span class="cot-estado-badge" style="${estiloBadge}">${esc(cotEstadoActual || "Sin cotizar")}</span>${(cotEstadoActual === "Autorizada" || cotEstadoActual === "Rechazada") ? fechaTxt : ""}` +
+    // Cotizaciones libres que se ligaron a este equipo (p. ej. servicio en sitio que terminó en taller).
+    ((cotFieldsActual[ORD_COT_LIBRES] || []).map(cid => {
+      const c = clLista.find(r => r.id === cid);
+      const fol = c ? (c.fields[CL.folio] || "COT") : "Cotización libre";
+      return ` <a href="#" style="font-size:0.78rem;margin-left:6px" onclick="event.preventDefault();cerrarCotizacion();clAbrir('${cid}')">🔗 ${esc(fol)}${c && c.fields[CL.estado] ? " (" + esc(c.fields[CL.estado]) + ")" : ""}</a>`;
+    }).join(""));
 
   // Los campos de rechazo (motivo/etapa/cobro/monto) y su botón se dejan SIEMPRE
   // editables, incluso con la cotización ya Autorizada — es justo el caso de un
   // cliente que se arrepiente después de autorizar (ver [[plan_rechazo_equipo]]).
   const idsSiempreEditables = ["cotMotivoRechazo","cotEtapaRechazo","cotSeCobroDiagnostico","cotMontoCobrado"];
   document.querySelectorAll("#cotForm input, #cotForm select, #cotForm textarea, #cotForm button").forEach(el => {
-    el.disabled = bloqueada && !idsSiempreEditables.includes(el.id);
+    // El seguimiento (notas, próxima fecha) sigue abierto aunque esté autorizada.
+    el.disabled = bloqueada && !idsSiempreEditables.includes(el.id) && !el.closest("#cotSeguimiento");
   });
 
+  // "Guardar" en una cotización ya Enviada la deja Enviada (antes la regresaba a Borrador).
+  const estadoAlGuardar = cotEstadoActual === "Enviada" ? "Enviada" : "Borrador";
   document.getElementById("cotFooter").innerHTML = `
     <button class="btn-cancelar" onclick="cerrarCotizacion()">Cerrar</button>
     <button class="btn-rep" style="margin:0;padding:9px 16px;font-size:0.84rem" onclick="cotVistaPrevia()">👁 Vista previa</button>
     ${!bloqueada ? `
-      <button class="btn-cancelar" onclick="cotGuardar('Borrador')">Guardar borrador</button>
-      <button class="btn-imprimir" onclick="cotEnviar()">Enviar cotización al cliente</button>
+      <button class="btn-cancelar" onclick="cotGuardar('${estadoAlGuardar}')">${estadoAlGuardar === "Enviada" ? "Guardar cambios" : "Guardar borrador"}</button>
+      ${cotEstadoActual !== "Enviada" ? `<button class="btn-imprimir" onclick="cotEnviar()">Enviar cotización al cliente</button>` : ''}
+      ${cotEstadoActual !== "Rechazada" ? `<button class="btn-corr" style="background:#1b7a34" onclick="document.getElementById('cotAutManual').classList.remove('hidden');document.getElementById('cotRefAut').focus()">✅ Marcar autorizada</button>` : ''}
     ` : ''}
     ${cotEstadoActual !== "Rechazada" ? `<button class="btn-corr" style="background:#991b1b" onclick="cotMarcarRechazada()">❌ Marcar rechazada${bloqueada ? ' (ya autorizada)' : ''}</button>` : ''}
   `;
+  cotRenderSeguimiento();
+}
+
+/* ---- Seguimiento de la cotización de una orden (pestaña Cotizaciones) ---- */
+// Convierte la orden en el mismo formato de "item" que usa la pestaña Cotizaciones.
+function cotItemActual(){
+  return clItemDeOrden({ id: cotOrdenId, fields: Object.assign({}, cotFieldsActual, { [COT.estadoCotizacion]: cotEstadoActual }) });
+}
+function cotRenderSeguimiento(){
+  const caja = document.getElementById("cotSeguimiento");
+  caja.classList.toggle("hidden", !cotEstadoActual);
+  if(!cotEstadoActual) return;
+  const item = cotItemActual();
+  const v = clVigencia(item);
+  document.getElementById("cotVigenciaTxt").innerHTML = v
+    ? `${clSemaforoHtml(item)} <span style="color:var(--gris-texto)">— vence el ${clFmtFecha(v.vence)}</span>`
+    : (cotEstadoActual === "Enviada" && !cotFieldsActual[COT.fechaEnvioCot] ? `<span style="color:var(--gris-texto)">Enviada antes de que se registrara la fecha de envío.</span>` : "");
+  const ul = document.getElementById("cotBitacora");
+  ul.innerHTML = cotBitacoraArr.length
+    ? cotBitacoraArr.slice().reverse().map(b => `<li><small>${esc(fmtFechaHoraCot(b.fecha))}${b.quien ? " · " + esc(b.quien) : ""}</small>${esc(b.nota)}</li>`).join("")
+    : `<li style="color:var(--gris-texto)">Sin movimientos todavía.</li>`;
+}
+async function cotPatchOrden(fields){
+  const res = await fetch(`/.netlify/functions/airtable?table=${TABLE_ID}&recordId=${cotOrdenId}`, {
+    method: "PATCH",
+    headers: { "Content-Type":"application/json" },
+    body: JSON.stringify({ fields }),
+  });
+  const j = await res.json().catch(() => ({}));
+  if(!res.ok) throw new Error((j.error && (j.error.message || j.error.type)) || ("Airtable " + res.status));
+  Object.assign(cotFieldsActual, fields);
+}
+async function cotAgregarNota(){
+  const input = document.getElementById("cotNotaSeg");
+  const nota = input.value.trim();
+  if(!nota) return;
+  const nueva = [...cotBitacoraArr, clEntradaBitacora(nota)];
+  const statusEl = document.getElementById("cotStatus");
+  try{
+    await cotPatchOrden({ [COT.bitacoraCot]: JSON.stringify(nueva) });
+    cotBitacoraArr = nueva;
+    input.value = "";
+    cotRenderSeguimiento();
+    statusEl.style.color = "var(--verde)";
+    const ps = document.getElementById("cotProxSeg").value;
+    statusEl.textContent = cotEstadoActual === "Enviada" && ps && ps <= clHoyISO() ? "✓ Nota guardada. Recuerda mover la fecha de próximo seguimiento." : "✓ Nota guardada.";
+  } catch(e){ statusEl.style.color = "var(--rojo)"; statusEl.textContent = "No se pudo guardar la nota: " + e.message; }
+}
+async function cotGuardarProxSeg(){
+  const ps = document.getElementById("cotProxSeg").value || null;
+  const statusEl = document.getElementById("cotStatus");
+  try{
+    await cotPatchOrden({ [COT.proxSegCot]: ps });
+    cotRenderSeguimiento();
+    statusEl.style.color = "var(--verde)";
+    statusEl.textContent = ps ? `✓ Próximo seguimiento: ${clFmtFecha(ps)}.` : "✓ Sin fecha de seguimiento.";
+  } catch(e){ statusEl.style.color = "var(--rojo)"; statusEl.textContent = "No se pudo guardar la fecha: " + e.message; }
+}
+// El cliente autorizó fuera del portal (correo, teléfono, OC): queda registrado aquí.
+async function cotConfirmarAutorizada(){
+  const ref = document.getElementById("cotRefAut").value.trim();
+  if(!confirm(`¿Marcar la cotización de ${cotFolio} como AUTORIZADA?${ref ? "\nReferencia: " + ref : ""}\n\nYa no se podrá editar.`)) return;
+  const ahora = new Date().toISOString();
+  const ok = await cotGuardar("Autorizada", {
+    [COT.fechaAutorizacion]: ahora,
+    [COT.fechaEnvioCot]: cotFieldsActual[COT.fechaEnvioCot] || ahora,
+    [COT.proxSegCot]: null,
+    [COT.bitacoraCot]: JSON.stringify([...cotBitacoraArr, clEntradaBitacora("Autorizada (registro manual)" + (ref ? ". Ref: " + ref : "."))]),
+  });
+  if(ok){
+    document.getElementById("cotAutManual").classList.add("hidden");
+    cotActualizarBadgeYFooter(ahora);
+  }
 }
 
 // Uso: cuando el cliente rechazó FUERA del sistema (teléfono/en persona) y el admin
@@ -4842,15 +5269,19 @@ async function cotMarcarRechazada(){
   fields[COT.seCobroDiagnostico] = document.getElementById("cotSeCobroDiagnostico").value;
   const monto = parseFloat(document.getElementById("cotMontoCobrado").value);
   if(!isNaN(monto)) fields[COT.montoCobrado] = monto;
+  fields[COT.proxSegCot]  = null;
+  fields[COT.bitacoraCot] = JSON.stringify([...cotBitacoraArr, clEntradaBitacora(`Rechazada (${etapa}). Motivo: ${motivo}`)]);
   statusEl.style.color = "var(--gris-texto)";
   statusEl.textContent = "Guardando...";
   try{
     await fetch(`/.netlify/functions/airtable?table=${TABLE_ID}&recordId=${cotOrdenId}`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type":"application/json" },
       body: JSON.stringify({ fields })
     });
     cotEstadoActual = "Rechazada";
+    Object.assign(cotFieldsActual, fields);
+    cotBitacoraArr = clJson(fields[COT.bitacoraCot], cotBitacoraArr);
     statusEl.style.color = "var(--verde)";
     statusEl.textContent = "✓ Orden marcada como rechazada/cancelada.";
     cotActualizarBadgeYFooter(fields[COT.fechaAutorizacion]);
@@ -4937,7 +5368,8 @@ function cotRecolectarDatos(){
   };
 }
 
-async function cotGuardar(estadoDestino){
+// extra (opcional): campos adicionales de la transición (fecha de envío, bitácora...).
+async function cotGuardar(estadoDestino, extra){
   const statusEl = document.getElementById("cotStatus");
   const { renglonesValidos, fields } = cotRecolectarDatos();
   if(!renglonesValidos.length){
@@ -4946,14 +5378,19 @@ async function cotGuardar(estadoDestino){
     return false;
   }
   if(estadoDestino) fields[COT.estadoCotizacion] = estadoDestino;
+  Object.assign(fields, extra || {});
   statusEl.style.color = "var(--gris-texto)";
   statusEl.textContent = "Guardando...";
   try{
-    await fetch(`/.netlify/functions/airtable?table=${TABLE_ID}&recordId=${cotOrdenId}`, {
+    const res = await fetch(`/.netlify/functions/airtable?table=${TABLE_ID}&recordId=${cotOrdenId}`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type":"application/json" },
       body: JSON.stringify({ fields })
     });
+    if(!res.ok){ const j = await res.json().catch(() => ({})); throw new Error((j.error && (j.error.message || j.error.type)) || ("Airtable " + res.status)); }
+    Object.assign(cotFieldsActual, fields);
+    if(extra && extra[COT.bitacoraCot]) cotBitacoraArr = clJson(extra[COT.bitacoraCot], cotBitacoraArr);
+    if(extra && COT.proxSegCot in extra) document.getElementById("cotProxSeg").value = extra[COT.proxSegCot] || "";
     if(estadoDestino) cotEstadoActual = estadoDestino;
     statusEl.style.color = "var(--verde)";
     statusEl.textContent = estadoDestino === "Enviada" ? "✓ Cotización enviada al cliente." : "✓ Guardado.";
@@ -4968,7 +5405,13 @@ async function cotGuardar(estadoDestino){
 
 async function cotEnviar(){
   if(!confirm(`¿Enviar esta cotización a ${cotFolio}? El cliente podrá verla y autorizar o rechazar desde su portal.`)) return;
-  await cotGuardar("Enviada");
+  // Registra cuándo se envió (para el semáforo de vigencia) y propone seguimiento en 3 días.
+  const prox = document.getElementById("cotProxSeg").value || clSumarDias(clHoyISO(), 3);
+  await cotGuardar("Enviada", {
+    [COT.fechaEnvioCot]: cotFieldsActual[COT.fechaEnvioCot] || new Date().toISOString(),
+    [COT.proxSegCot]: prox,
+    [COT.bitacoraCot]: JSON.stringify([...cotBitacoraArr, clEntradaBitacora("Enviada al cliente.")]),
+  });
 }
 
 // Guarda el estado actual (silencioso) y abre la vista previa imprimible en reportes.html.
@@ -4985,8 +5428,1047 @@ async function cotVistaPrevia(){
   }
 }
 
-function cerrarCotizacion(){ document.getElementById("modalCotizacion").classList.add("hidden"); }
+function cerrarCotizacion(){
+  document.getElementById("modalCotizacion").classList.add("hidden");
+  // Si se abrió desde la pestaña Cotizaciones, refresca la lista con lo que se haya cambiado.
+  if(document.getElementById("secCotizaciones").style.display !== "none") renderCotizacionesTab();
+}
 function cerrarCotizacionSiFuera(e){ if(e.target.id === "modalCotizacion") cerrarCotizacion(); }
+
+/* ============================================================
+   COTIZACIONES LIBRES (Admin/Dirección) — cotizar sin dar de alta un equipo:
+   servicio en sitio, venta de equipo, refacciones u otros. Tablas COTIZACIONES
+   y CLIENTES (catálogo para autocompletar). Autorización manual (OC o nota);
+   seguimiento con semáforo de vigencia y bitácora. PDF en reportes.html?cotlibre=.
+   USO INTERNO — todavía no publicado a Pagina web SI.
+   ============================================================ */
+const TABLA_COT_LIBRES = "tblhe4rA1KVwbrsmN";
+const TABLA_CLIENTES   = "tblbsBGUiqxjGkf7P";
+const CL = {
+  folio:"fldCumq443KcJmQV1", tipo:"fldIs33ahU3yhsaLC", estado:"fldbb3IIY8prtvG2D",
+  clienteNombre:"fldpD5JOQgNpKDTmF", descripcionCorta:"fld1F2rW8zQVOt5bc",
+  solicitadaPor:"fldY8T9SefEzeetGc", telefono:"fldB6ep8qgrzDAOQx", correo:"fldqmYLmhveE5BzKN",
+  agente:"fldvQLW9UfAZgfi67", detalle:"fld5kAjNxs5qOw8BV", subtotal:"fldKCFVOJuha0DNOd",
+  iva:"fldbzBGs66lDjHpOH", total:"fldcClaMUID0KDDDr", aplicaIVA:"fldLH7TIW4VVnmZ6P",
+  condiciones:"fldH76dsSnwsq16KV", vigencia:"fldOBSyrO01ifLPlS", fechaEntrega:"fldjHLo9ueMMNQmlz",
+  fechaCreacion:"fldcdbgqEHuBXgfQw", fechaEnvio:"fldqrDTZbdubu4BAd", fechaCierre:"fldqIz4wtYfQQRCak",
+  refAut:"fldDxlDRF1W0eNIVu", motivoPerdida:"fldHAh3vMoerxC3Lr", notaPerdida:"fldWxULvVcciRLAfq",
+  proxSeg:"fldobfISPB9gHQeL6", bitacora:"fld2FJS71wZP5huYi", creadoPor:"fld98uTkBPXDrR5Fi",
+  ultimaAct:"fldAPh6jTCo43aOtw", cliente:"fldzqkkTFgHIB7Bjj",
+  equipos:"fldDZVFURYm23WXWo", // link a ORDENES (inverso en ORDENES: fldIvz7KvD3EFPUpS)
+};
+const ORD_COT_LIBRES = "fldIvz7KvD3EFPUpS"; // en ORDENES: cotizaciones libres ligadas
+let clEquipos = []; // ids de ORDENES ligados a la cotización abierta
+
+/* ---------- equipos ligados (opcional) ---------- */
+function clEtiquetaOrden(id){
+  const o = allOrdenes.find(x => x.id === id);
+  return o ? (o.folio || o.serie || "Equipo") : "Equipo";
+}
+function clRenderEquipos(){
+  document.getElementById("clEquiposChips").innerHTML = clEquipos.length
+    ? clEquipos.map((id,i) => {
+        const o = allOrdenes.find(x => x.id === id);
+        const extra = o ? ` · ${esc(o.cliente || "")}${o.estado ? " · " + esc(o.estado) : ""}` : "";
+        return `<span class="cl-pill" style="background:#eef2ff;color:#3730a3">${esc(clEtiquetaOrden(id))}${extra}
+          <button type="button" onclick="clDesligarEquipo(${i})" title="Quitar" style="border:none;background:none;cursor:pointer;color:inherit;font-weight:700">✕</button></span>`;
+      }).join("")
+    : `<span style="font-size:0.8rem;color:var(--gris-texto)">Sin equipos ligados.</span>`;
+  // Sugerencias: primero los del mismo cliente, sin repetir los ya ligados.
+  const cli = (document.getElementById("clCliente").value || "").trim().toUpperCase();
+  const lista = allOrdenes.filter(o => !clEquipos.includes(o.id) && (o.folio || o.serie))
+    .sort((a,b) => (((b.cliente||"").toUpperCase() === cli) - ((a.cliente||"").toUpperCase() === cli)));
+  document.getElementById("clEquiposDatalist").innerHTML = lista.slice(0, 400)
+    .map(o => `<option value="${esc(o.folio || o.serie)}">${esc([o.serie && o.folio ? o.serie : "", o.cliente, o.estado].filter(Boolean).join(" · "))}</option>`).join("");
+}
+// Ligar/desligar se guarda al instante (solo ese campo) si la cotización ya existe;
+// se permite aun Autorizada, que es justo cuando el equipo llega.
+async function clGuardarEquipos(msg){
+  clRenderEquipos();
+  if(!clId) { clStatus("Se ligará al guardar la cotización.", "gris"); return; }
+  try{
+    const rec = await clGuardarRegistro(TABLA_COT_LIBRES, clId, { [CL.equipos]: clEquipos });
+    clReemplazarEnLista(rec); clRenderLista();
+    clStatus(msg, "verde");
+  }catch(e){ clStatus("No se pudo guardar el enlace: " + e.message, "rojo"); }
+}
+function clLigarEquipo(){
+  const inp = document.getElementById("clEquipoBuscar");
+  const q = inp.value.trim().toUpperCase();
+  if(!q) return;
+  const o = allOrdenes.find(x => (x.folio||"").toUpperCase() === q) || allOrdenes.find(x => (x.serie||"").toUpperCase() === q);
+  if(!o){ clStatus("No encontré un equipo con ese folio o serie.", "rojo"); return; }
+  if(clEquipos.includes(o.id)){ inp.value = ""; return; }
+  clEquipos.push(o.id); inp.value = "";
+  clGuardarEquipos(`Equipo ${o.folio || o.serie} ligado.`);
+}
+function clDesligarEquipo(i){
+  const et = clEtiquetaOrden(clEquipos[i]);
+  clEquipos.splice(i,1);
+  clGuardarEquipos(`Equipo ${et} desligado.`);
+}
+const CLI = {
+  nombre:"fldLmpI9eq1VZyxfn", rfc:"fldPTbiPMyf2TUQYq", contactos:"fldElhWJG7IuPTam4",
+  agente:"fldMdmqrIkgqofstC", condiciones:"fldTQE7XQVjMdKHYQ", notas:"fldMnxtOnXcakRv8p",
+  activo:"fld50r6UUirM0Hm8m", fechaAlta:"fldklMXaLRCsKg2k9", cotizaciones:"fldAfwjCpjhN0wHBa",
+};
+
+let clLista = [];          // registros de COTIZACIONES
+let clClientes = [];       // registros de CLIENTES
+let clFiltro = "Todas";
+let clId = null;           // cotización abierta en el modal (null = nueva sin guardar)
+let clEstado = null;
+let clRenglones = [];
+let clBitacoraArr = [];
+let clClienteId = null;    // cliente elegido en el autocompletado
+let clCierreModo = null;   // "autorizar" | "perder"
+let clGuardando = false;
+
+/* ---------- utilidades ---------- */
+function clPuede(){ return !!(_sesion && (_sesion.rol === "Admin" || _sesion.rol === "Direccion")); }
+function clQuien(){ return (_sesion && (_sesion.nombre || _sesion.usuario)) || ""; }
+function clHoyISO(){ const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+function clFechaLocalISO(s){ if(!s) return ""; const d = new Date(s); if(isNaN(d)) return ""; return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+function clSumarDias(iso, n){ const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0,10); }
+function clDiasEntre(isoA, isoB){ return Math.round((new Date(isoB + "T12:00:00") - new Date(isoA + "T12:00:00")) / 86400000); }
+function clFmtFecha(iso){ if(!iso) return "—"; const [y,m,d] = iso.split("-"); return `${d}/${m}/${y.slice(2)}`; }
+function clJson(raw, def){ try{ const v = JSON.parse(raw || ""); return v == null ? def : v; }catch(e){ return def; } }
+function clNumFolio(f){ const m = /(\d+)\s*$/.exec(f || ""); return m ? parseInt(m[1], 10) : 0; }
+function clNombreCliente(id){ const c = clClientes.find(x => x.id === id); return c ? (c.fields[CLI.nombre] || "") : ""; }
+function clContactos(cli){ return clJson(cli && cli.fields[CLI.contactos], []).filter(c => c && (c.nombre || c.telefono || c.correo)); }
+
+async function clFetchTodo(tabla){
+  const out = []; let offset = "";
+  do{
+    const url = `/.netlify/functions/airtable?table=${tabla}&returnFieldsByFieldId=true&pageSize=100${offset ? "&offset=" + offset : ""}`;
+    const res = await fetch(url, { headers:{ } });
+    const j = await res.json();
+    if(!res.ok) throw new Error((j.error && (j.error.message || j.error.type)) || ("Airtable " + res.status));
+    out.push(...(j.records || []));
+    offset = j.offset || "";
+  } while(offset);
+  return out;
+}
+// POST si no hay id, PATCH si hay. Lanza error si Airtable responde mal (fetch no lo hace solo).
+async function clGuardarRegistro(tabla, id, fields){
+  // En POST/PATCH, returnFieldsByFieldId va en el body (en la URL Airtable lo ignora y
+  // regresa los campos por nombre).
+  const res = await fetch(`/.netlify/functions/airtable?table=${tabla}${id ? "&recordId=" + id : ""}`, {
+    method: id ? "PATCH" : "POST",
+    headers: { "Content-Type":"application/json" },
+    body: JSON.stringify({ fields, returnFieldsByFieldId: true }),
+  });
+  const j = await res.json().catch(() => ({}));
+  if(!res.ok) throw new Error((j.error && (j.error.message || j.error.type)) || ("Airtable " + res.status));
+  return j;
+}
+function clReemplazarEnLista(rec){
+  const i = clLista.findIndex(r => r.id === rec.id);
+  if(i >= 0) clLista[i] = rec; else clLista.push(rec);
+}
+
+/* ---------- todo en un solo formato: cotizaciones libres + cotizaciones de equipos ----------
+   Cada cotización (de la tabla COTIZACIONES o de una orden en ORDENES) se convierte en un
+   "item" con los mismos campos, para listar, filtrar y medir todo junto. */
+let clOrdenesCot = [];     // órdenes que tienen cotización (estadoCotizacion no vacío)
+let clOrigen = "Todo";     // Todo | Libres | Equipos
+const CL_ORD = {
+  folio:"fldpMUMLpNCGGQcIo", serie:"fldj245KNDJ2B5jxG", cliente:"fldUkOvdOHTXMDWX7", usuario:"fldJmwtkHIJLsveaC",
+  tipoServicio:"fld0rhBYkk5nAnXcT", tipoEquipo:"fldBhqLRYDHl2L2tJ", descripcionOtro:"fldo5FXSYcTkhI396",
+  hp:"fldjyFFAaL0dIFWIE", fechaRecibido:"fldxXn7E5ypw06ga8", estado:"fldRtvzailqq6WbQu",
+};
+async function clFetchOrdenesCot(){
+  const campos = [CL_ORD.folio, CL_ORD.serie, CL_ORD.cliente, CL_ORD.usuario, CL_ORD.tipoServicio, CL_ORD.tipoEquipo,
+    CL_ORD.descripcionOtro, CL_ORD.hp, CL_ORD.fechaRecibido, CL_ORD.estado, COT.estadoCotizacion, COT.precioTotal,
+    COT.vigenciaDias, COT.fechaAutorizacion, COT.cotizacionSolicitadaPor, COT.motivoRechazo, COT.fechaEnvioCot,
+    COT.proxSegCot, COT.bitacoraCot].map(f => "fields[]=" + f).join("&");
+  const formula = encodeURIComponent("NOT({estadoCotizacion}='')");
+  const out = []; let offset = "";
+  do{
+    const res = await fetch(`/.netlify/functions/airtable?table=${TABLE_ID}&returnFieldsByFieldId=true&pageSize=100&filterByFormula=${formula}&${campos}${offset ? "&offset=" + offset : ""}`, { headers:{ } });
+    const j = await res.json();
+    if(!res.ok) throw new Error((j.error && (j.error.message || j.error.type)) || ("Airtable " + res.status));
+    out.push(...(j.records || []));
+    offset = j.offset || "";
+  } while(offset);
+  return out;
+}
+function clItemDeLibre(r){
+  const f = r.fields || {};
+  const e = f[CL.estado] || "Borrador";
+  return {
+    origen:"Libre", id:r.id, folio:f[CL.folio] || "—", cliente:f[CL.clienteNombre] || "", contacto:f[CL.solicitadaPor] || "",
+    tipo:f[CL.tipo] || "", desc:f[CL.descripcionCorta] || "", total:f[CL.total] || 0, estado:e, estadoTxt:e,
+    fechaCreacion:f[CL.fechaCreacion] || "", fechaEnvio:f[CL.fechaEnvio] || "", fechaCierre:f[CL.fechaCierre] || "",
+    vigencia:f[CL.vigencia], proxSeg:f[CL.proxSeg] || "", motivo:f[CL.motivoPerdida] || "", equipoAvanzado:false,
+    ligados:(f[CL.equipos] || []).map(clEtiquetaOrden),
+  };
+}
+function clItemDeOrden(r){
+  const f = r.fields || {};
+  const raw = f[COT.estadoCotizacion];
+  const eRaw = (raw && raw.name) || raw || "Borrador";
+  const e = eRaw === "Rechazada" ? "Perdida" : eRaw;
+  const sulzer = f[CL_ORD.tipoServicio] === "Sulzer";
+  const tipoEq = sulzer ? "Motor" : (f[CL_ORD.tipoEquipo] === "Otro" ? (f[CL_ORD.descripcionOtro] || "Otro") : (f[CL_ORD.tipoEquipo] || "Equipo"));
+  const hp = f[CL_ORD.hp];
+  // Equipo que ya se está trabajando (o ya se entregó) con la cotización todavía sin autorizar:
+  // casi siempre significa que se autorizó por fuera y no se marcó.
+  const estOrden = typeof normEstado === "function" ? normEstado(f[CL_ORD.estado]) : "";
+  const avanzado = ["Borrador","Enviada"].includes(e) && ["proceso","encorreccion","terminado","entregado"].includes(estOrden);
+  return {
+    origen:"Equipo", id:r.id, folio:f[CL_ORD.folio] || f[CL_ORD.serie] || "—", cliente:(f[CL_ORD.cliente] || "").trim().toUpperCase(),
+    contacto:f[COT.cotizacionSolicitadaPor] || f[CL_ORD.usuario] || "",
+    tipo:sulzer ? "Equipo Sulzer" : "Equipo General", desc:tipoEq + (hp || hp === 0 ? ` · ${hp} HP` : ""),
+    total:f[COT.precioTotal] || 0, estado:e, estadoTxt:eRaw,
+    fechaCreacion:f[CL_ORD.fechaRecibido] || "", fechaEnvio:f[COT.fechaEnvioCot] || "",
+    fechaCierre:["Autorizada","Perdida"].includes(e) ? (f[COT.fechaAutorizacion] || "") : "",
+    vigencia:f[COT.vigenciaDias], proxSeg:f[COT.proxSegCot] || "", motivo:f[COT.motivoRechazo] ? "Rechazo del cliente" : "",
+    equipoAvanzado:avanzado, estadoOrden:f[CL_ORD.estado] || "",
+  };
+}
+function clItems(){
+  const libres  = clOrigen === "Equipos" ? [] : clLista.map(clItemDeLibre);
+  const equipos = clOrigen === "Libres"  ? [] : clOrdenesCot.map(clItemDeOrden);
+  return [...libres, ...equipos];
+}
+
+// Vigencia: solo cuenta mientras está Enviada. Vence = fecha de envío + vigencia.
+function clVigencia(it){
+  if(it.estado !== "Enviada" || !it.fechaEnvio) return null;
+  const vence = clSumarDias(clFechaLocalISO(it.fechaEnvio), parseInt(it.vigencia, 10) || 15);
+  return { vence, dias: clDiasEntre(clHoyISO(), vence) };
+}
+function clSemaforoHtml(it){
+  const v = clVigencia(it);
+  if(!v) return it.estado === "Enviada" ? `<span class="cl-sem" title="Enviada antes de que se registrara la fecha de envío"><i></i>Sin fecha</span>` : `<span class="cl-sem"><i></i>—</span>`;
+  if(v.dias < 0)  return `<span class="cl-sem r"><i></i>Vencida hace ${-v.dias} d</span>`;
+  if(v.dias <= 3) return `<span class="cl-sem a"><i></i>${v.dias === 0 ? "Vence hoy" : "Vence en " + v.dias + " d"}</span>`;
+  return `<span class="cl-sem v"><i></i>Vigente · ${v.dias} d</span>`;
+}
+// hoy / atrasado / vencida (se listan una por una) · sinseg = enviada sin fecha de seguimiento.
+function clPendienteSeguimiento(it){
+  if(it.estado !== "Enviada") return null;
+  const hoy = clHoyISO();
+  if(it.proxSeg && it.proxSeg <= hoy) return it.proxSeg < hoy ? "atrasado" : "hoy";
+  if(it.proxSeg) return null;
+  const v = clVigencia(it);
+  if(v && v.dias < 0) return "vencida";
+  return "sinseg";
+}
+function clAbrirItem(origen, id, folio){
+  if(origen === "Libre") clAbrir(id); else abrirCotizacion(id, folio);
+}
+
+/* ---------- pestaña: lista, resumen y alerta ---------- */
+async function renderCotizacionesTab(){
+  if(!clPuede()) return;
+  const tbody = document.getElementById("tbodyCotLibres");
+  if(!clLista.length && !clOrdenesCot.length) tbody.innerHTML = `<tr class="empty-row"><td colspan="10">Cargando...</td></tr>`;
+  try{
+    [clLista, clClientes, clOrdenesCot] = await Promise.all([clFetchTodo(TABLA_COT_LIBRES), clFetchTodo(TABLA_CLIENTES), clFetchOrdenesCot()]);
+  } catch(e){
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="10" style="color:var(--rojo)">No se pudieron cargar las cotizaciones: ${esc(e.message)}</td></tr>`;
+    return;
+  }
+  clRenderTodo();
+}
+function clRenderTodo(){ clRenderChips(); clRenderLista(); clRenderResumen(); }
+
+const CL_FILTROS = {
+  "Todas":           () => true,
+  "Abiertas":        it => ["Borrador","Enviada"].includes(it.estado),
+  "Borrador":        it => it.estado === "Borrador",
+  "Enviada":         it => it.estado === "Enviada",
+  "Autorizada":      it => it.estado === "Autorizada",
+  "Perdida":         it => it.estado === "Perdida",
+  "Sin seguimiento": it => clPendienteSeguimiento(it) === "sinseg",
+  "Por confirmar":   it => it.equipoAvanzado,
+};
+function clRenderChips(){
+  const items = clItems();
+  const chip = (txt, activo, accion) => `<button type="button" class="cl-chip ${activo ? "activo" : ""}" onclick="${accion}">${txt}</button>`;
+  const origen = ["Todo","Libres","Equipos"].map(o => chip(o === "Todo" ? "Libres + equipos" : o === "Libres" ? "Solo libres" : "Solo equipos", clOrigen === o, `clOrigen='${o}';clRenderTodo()`)).join("");
+  const estados = Object.keys(CL_FILTROS).map(k => {
+    const n = items.filter(CL_FILTROS[k]).length;
+    if((k === "Sin seguimiento" || k === "Por confirmar") && !n && clFiltro !== k) return "";
+    return chip(`${k} (${n})`, clFiltro === k, `clFiltro='${k}';clRenderChips();clRenderLista()`);
+  }).join("");
+  document.getElementById("clChips").innerHTML = `${origen}<span style="width:1px;background:var(--gris);margin:0 4px"></span>${estados}`;
+}
+
+function clRenderLista(){
+  const tbody = document.getElementById("tbodyCotLibres");
+  const q = (document.getElementById("clBuscar").value || "").trim().toUpperCase();
+  const filtro = CL_FILTROS[clFiltro] || CL_FILTROS.Todas;
+  const filas = clItems().filter(it => filtro(it) && (!q || [it.folio, it.cliente, it.contacto, it.desc, it.tipo, ...(it.ligados || [])].join(" ").toUpperCase().includes(q)));
+  // Más reciente primero (envío, si no creación).
+  filas.sort((a,b) => (clFechaLocalISO(b.fechaEnvio) || clFechaLocalISO(b.fechaCreacion) || b.fechaCreacion || "").localeCompare(clFechaLocalISO(a.fechaEnvio) || clFechaLocalISO(a.fechaCreacion) || a.fechaCreacion || ""));
+  if(!filas.length){
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="10">${clLista.length || clOrdenesCot.length ? "Sin cotizaciones con este filtro." : "Todavía no hay cotizaciones. Usa \"+ Nueva cotización\" para hacer la primera."}</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filas.map(it => {
+    const pend = clPendienteSeguimiento(it);
+    const segTxt = it.estado !== "Enviada" ? "—"
+      : it.proxSeg ? `<span style="${pend ? "color:var(--rojo);font-weight:700" : ""}">${clFmtFecha(it.proxSeg)}${pend === "atrasado" ? " (atrasado)" : pend === "hoy" ? " (hoy)" : ""}</span>`
+      : `<span style="color:var(--gris-texto)">Sin fecha</span>`;
+    const fecha = clFechaLocalISO(it.fechaEnvio) || clFechaLocalISO(it.fechaCreacion) || (it.fechaCreacion || "").slice(0,10);
+    const aviso = it.equipoAvanzado ? `<div style="font-size:0.72rem;color:var(--ambar);font-weight:700">El equipo ya está ${esc(String(it.estadoOrden).toLowerCase())}: ¿se autorizó?</div>` : "";
+    return `<tr class="cl-fila" onclick="clAbrirItem('${it.origen}','${it.id}','${esc(it.folio)}')">
+      <td><strong>${esc(it.folio)}</strong></td>
+      <td>${clFmtFecha(fecha)}</td>
+      <td>${esc(it.cliente || "—")}</td>
+      <td>${esc(it.contacto || "—")}</td>
+      <td>${esc(it.tipo || "—")}</td>
+      <td>${esc(it.desc || "—")}${aviso}${it.ligados && it.ligados.length ? `<div style="font-size:0.72rem;color:#3730a3;font-weight:600">🔗 ${esc(it.ligados.join(", "))}</div>` : ""}</td>
+      <td style="text-align:right;font-variant-numeric:tabular-nums">${fmtMoneda(it.total)}</td>
+      <td><span class="cl-pill cl-p-${it.estado}">${esc(it.estadoTxt)}</span></td>
+      <td>${clSemaforoHtml(it)}</td>
+      <td>${segTxt}</td>
+    </tr>`;
+  }).join("");
+}
+
+function clPromedio(arr){ return arr.length ? arr.reduce((s,x) => s + x, 0) / arr.length : null; }
+function clRenderResumen(){
+  const items = clItems();
+  const hoy = clHoyISO(), mes = hoy.slice(0,7), hace90 = clSumarDias(hoy, -90);
+  const enMes = s => clFechaLocalISO(s).slice(0,7) === mes;
+  const cotizadoMes  = items.filter(it => it.estado !== "Borrador" && enMes(it.fechaEnvio)).reduce((s,it) => s + it.total, 0);
+  const autMes       = items.filter(it => it.estado === "Autorizada" && enMes(it.fechaCierre));
+  const autorizadoMes = autMes.reduce((s,it) => s + it.total, 0);
+  const cerradas90   = items.filter(it => ["Autorizada","Perdida"].includes(it.estado) && clFechaLocalISO(it.fechaCierre) >= hace90);
+  const aut90        = cerradas90.filter(it => it.estado === "Autorizada").length;
+  const tasa         = cerradas90.length ? Math.round(aut90 * 100 / cerradas90.length) + "%" : "—";
+  const abiertas     = items.filter(it => it.estado === "Enviada");
+  const montoAbierto = abiertas.reduce((s,it) => s + it.total, 0);
+  const nombreMes    = new Date(hoy + "T12:00:00").toLocaleDateString("es-MX", { month:"long" });
+
+  // Productividad: cuánto tardamos en cotizar y cuánto tarda el cliente en responder (últimos 90 días).
+  const diasCotizar = items.filter(it => it.fechaEnvio && clFechaLocalISO(it.fechaEnvio) >= hace90 && it.fechaCreacion)
+    .map(it => clDiasEntre(clFechaLocalISO(it.fechaCreacion) || it.fechaCreacion.slice(0,10), clFechaLocalISO(it.fechaEnvio))).filter(d => d >= 0);
+  const diasRespuesta = cerradas90.filter(it => it.fechaEnvio)
+    .map(it => clDiasEntre(clFechaLocalISO(it.fechaEnvio), clFechaLocalISO(it.fechaCierre))).filter(d => d >= 0);
+  const pCot = clPromedio(diasCotizar), pResp = clPromedio(diasRespuesta);
+  const perdidas90 = cerradas90.filter(it => it.estado === "Perdida");
+  const motivos = {};
+  perdidas90.forEach(it => { const m = it.motivo || "Sin motivo"; motivos[m] = (motivos[m] || 0) + 1; });
+  const topMotivo = Object.entries(motivos).sort((a,b) => b[1] - a[1])[0];
+
+  document.getElementById("clKpis").innerHTML = `
+    <div class="cl-kpi"><small>Cotizado en ${esc(nombreMes)}</small><strong>${fmtMoneda(cotizadoMes)}</strong><span>Enviadas este mes, con IVA</span></div>
+    <div class="cl-kpi"><small>Autorizado en ${esc(nombreMes)}</small><strong>${fmtMoneda(autorizadoMes)}</strong><span>${autMes.length} ${autMes.length === 1 ? "cotización" : "cotizaciones"}</span></div>
+    <div class="cl-kpi"><small>Tasa de cierre (90 días)</small><strong>${tasa}</strong><span>${aut90} autorizadas de ${cerradas90.length} cerradas</span></div>
+    <div class="cl-kpi"><small>Esperando respuesta</small><strong>${abiertas.length}</strong><span>${fmtMoneda(montoAbierto)} en juego</span></div>
+    <div class="cl-kpi"><small>Días para cotizar (90 días)</small><strong>${pCot === null ? "—" : pCot.toFixed(1)}</strong><span>${pCot === null ? "Sin datos todavía" : "De la solicitud o recepción al envío"}</span></div>
+    <div class="cl-kpi"><small>Días de respuesta del cliente</small><strong>${pResp === null ? "—" : pResp.toFixed(1)}</strong><span>${pResp === null ? "Sin datos todavía" : "Del envío a autorizada o perdida"}</span></div>
+    <div class="cl-kpi"><small>Perdidas (90 días)</small><strong>${perdidas90.length}</strong><span>${topMotivo ? "Motivo más común: " + esc(topMotivo[0]) : "Sin pérdidas registradas"}</span></div>`;
+
+  // El aviso y el número rojo de la pestaña siempre cuentan todo (libres + equipos).
+  const todos = [...clLista.map(clItemDeLibre), ...clOrdenesCot.map(clItemDeOrden)];
+  const urgentes = todos.map(it => ({ it, p: clPendienteSeguimiento(it) })).filter(x => x.p && x.p !== "sinseg");
+  const sinSeg = todos.filter(it => clPendienteSeguimiento(it) === "sinseg").length;
+  const porConfirmar = todos.filter(it => it.equipoAvanzado).length;
+  const badge = document.getElementById("badgeCotSeguimiento");
+  badge.textContent = urgentes.length;
+  badge.classList.toggle("hidden", !urgentes.length);
+  const lineas = urgentes.map(({it,p}) => {
+    const motivo = p === "vencida" ? "vencida, sin fecha de seguimiento" : p === "atrasado" ? `seguimiento atrasado (${clFmtFecha(it.proxSeg)})` : "seguimiento hoy";
+    return `<li><a onclick="clAbrirItem('${it.origen}','${it.id}','${esc(it.folio)}')">${esc(it.folio)}</a> · ${esc(it.cliente)}${it.contacto ? " (" + esc(it.contacto) + ")" : ""} · ${esc(it.desc)} · ${fmtMoneda(it.total)} — ${motivo}</li>`;
+  });
+  if(porConfirmar) lineas.push(`<li><a onclick="clOrigen='Todo';clFiltro='Por confirmar';clRenderTodo()">${porConfirmar} equipo${porConfirmar === 1 ? "" : "s"}</a> ya se trabaja${porConfirmar === 1 ? "" : "n"} o se entregó y su cotización sigue sin autorizar. Márcala${porConfirmar === 1 ? "" : "s"} como autorizada${porConfirmar === 1 ? "" : "s"} para que los indicadores sean reales.</li>`);
+  if(sinSeg) lineas.push(`<li><a onclick="clOrigen='Todo';clFiltro='Sin seguimiento';clRenderTodo()">${sinSeg} enviada${sinSeg === 1 ? "" : "s"}</a> sin fecha de seguimiento.</li>`);
+  document.getElementById("clAlerta").classList.toggle("hidden", !lineas.length);
+  document.getElementById("clAlertaLista").innerHTML = lineas.join("");
+}
+
+
+/* ---------- modal: abrir / nueva ---------- */
+function clLimpiarModal(){
+  ["clDescCorta","clCliente","clSolicitada","clTelefono","clCorreo","clFechaEntrega","clRefAut","clNotaPerdida","clNotaSeg","clProxSeg"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("clTipo").value = "Servicio en sitio";
+  document.getElementById("clCondiciones").value = "Crédito";
+  document.getElementById("clVigencia").value = 15;
+  document.getElementById("clAgente").value = clQuien();
+  document.getElementById("clAplicaIVA").checked = true;
+  document.getElementById("clMotivoPerdida").value = "";
+  document.getElementById("clContactosList").innerHTML = "";
+  ["clNuevoCliente","clCierre","clSeguimiento","clSug"].forEach(id => document.getElementById(id).classList.add("hidden"));
+  document.getElementById("clStatus").textContent = "";
+}
+function clNueva(){
+  if(!clPuede()) return;
+  clId = null; clEstado = null; clClienteId = null; clBitacoraArr = []; clCierreModo = null;
+  clLimpiarModal();
+  clRenglones = [{ cant:1, unidad:"SERV", descripcion:"", precioUnitario:0, total:0 }];
+  clEquipos = []; document.getElementById("clEquipoBuscar").value = ""; clRenderEquipos();
+  clIniciarCostosNueva();
+  clCambios = false;
+  document.getElementById("clFolioTitulo").textContent = "Nueva";
+  document.getElementById("clCargando").classList.add("hidden");
+  document.getElementById("clForm").classList.remove("hidden");
+  clRenderRenglones(); clRecalcular(); clActualizarEstadoUI();
+  document.getElementById("modalCotLibre").classList.remove("hidden");
+  clRestaurarBorradorLocal();
+  setTimeout(() => document.getElementById("clCliente").focus(), 50);
+}
+async function clAbrir(id){
+  if(!clPuede()) return;
+  clLimpiarModal();
+  document.getElementById("clForm").classList.add("hidden");
+  document.getElementById("clCargando").classList.remove("hidden");
+  document.getElementById("clFooter").innerHTML = `<button class="btn-cancelar" onclick="clCerrar()">Cerrar</button>`;
+  document.getElementById("clEstadoBadge").innerHTML = "";
+  document.getElementById("modalCotLibre").classList.remove("hidden");
+  try{
+    const res = await fetch(`/.netlify/functions/airtable?table=${TABLA_COT_LIBRES}&recordId=${id}&returnFieldsByFieldId=true`, { headers:{ } });
+    if(!res.ok) throw new Error("No se pudo cargar la cotización.");
+    const rec = await res.json();
+    clReemplazarEnLista(rec);
+    const f = rec.fields || {};
+    clId = rec.id;
+    clEstado = f[CL.estado] || "Borrador";
+    clClienteId = (f[CL.cliente] || [])[0] || null;
+    clBitacoraArr = clJson(f[CL.bitacora], []);
+    clRenglones = clJson(f[CL.detalle], []);
+    if(!clRenglones.length) clRenglones = [{ cant:1, unidad:"SERV", descripcion:"", precioUnitario:0, total:0 }];
+    document.getElementById("clFolioTitulo").textContent = f[CL.folio] || "—";
+    document.getElementById("clTipo").value         = f[CL.tipo] || "Servicio en sitio";
+    document.getElementById("clDescCorta").value    = f[CL.descripcionCorta] || "";
+    document.getElementById("clCliente").value      = f[CL.clienteNombre] || clNombreCliente(clClienteId);
+    document.getElementById("clSolicitada").value   = f[CL.solicitadaPor] || "";
+    document.getElementById("clTelefono").value     = f[CL.telefono] || "";
+    document.getElementById("clCorreo").value       = f[CL.correo] || "";
+    document.getElementById("clAgente").value       = f[CL.agente] || "";
+    document.getElementById("clFechaEntrega").value = f[CL.fechaEntrega] || "";
+    document.getElementById("clCondiciones").value  = f[CL.condiciones] || "Crédito";
+    document.getElementById("clVigencia").value     = f[CL.vigencia] || 15;
+    document.getElementById("clAplicaIVA").checked  = f[CL.aplicaIVA] !== "No";
+    document.getElementById("clProxSeg").value      = f[CL.proxSeg] || "";
+    clLlenarDatalistContactos();
+    clEquipos = (f[CL.equipos] || []).slice(); document.getElementById("clEquipoBuscar").value = ""; clRenderEquipos();
+    clRenderRenglones(); clRecalcular(); clActualizarEstadoUI();
+    abrirCostos(clId, f[CL.folio] || "COT", "libre", true); // se carga en paralelo, sin bloquear
+    clCambios = false;
+    document.getElementById("clCargando").classList.add("hidden");
+    document.getElementById("clForm").classList.remove("hidden");
+  } catch(e){
+    document.getElementById("clCargando").innerHTML = `<p style="color:var(--rojo)">${esc(e.message)}</p>`;
+  }
+}
+/* ---------- protección contra pérdida de captura ----------
+   Cotización NUEVA sin guardar: se respalda en este navegador en cada cambio y se ofrece
+   recuperarla al dar "+ Nueva cotización". Ya guardada: si hay cambios de datos sin guardar,
+   se pregunta antes de cerrar (los costos se autoguardan solos). */
+const CL_BORR_KEY = "cotlibre_borrador_nueva";
+const CL_BORR_CAMPOS = ["clTipo","clDescCorta","clCliente","clSolicitada","clTelefono","clCorreo","clAgente","clFechaEntrega","clCondiciones","clVigencia"];
+let clCambios = false;
+function clHayCapturaNueva(){
+  return ["clDescCorta","clCliente","clSolicitada","clTelefono","clCorreo","clFechaEntrega"].some(id => document.getElementById(id).value.trim())
+    || costFilas.some(f => (f.descripcion || f.texto || "").trim() || f.costo != null || f.precio != null);
+}
+function clGuardarBorradorLocal(){
+  if(clId || !costEmbebido || !clHayCapturaNueva()) return;
+  const campos = {}; CL_BORR_CAMPOS.forEach(id => campos[id] = document.getElementById(id).value);
+  try{ localStorage.setItem(CL_BORR_KEY, JSON.stringify({ ts:Date.now(), campos, aplicaIVA:document.getElementById("clAplicaIVA").checked, clienteId:clClienteId, filas:costFilas, equipos:clEquipos })); }catch(e){}
+}
+function clRestaurarBorradorLocal(){
+  let b = null;
+  try{ b = JSON.parse(localStorage.getItem(CL_BORR_KEY) || "null"); }catch(e){}
+  if(!b) return;
+  const cuando = new Date(b.ts).toLocaleString("es-MX", { day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit" });
+  const cli = (b.campos && b.campos.clCliente) || "sin cliente";
+  if(!confirm(`Tienes una cotización sin guardar (${cli}, ${cuando}).\n\n¿Recuperarla?\n\nAceptar = recuperar · Cancelar = descartarla y empezar nueva`)){ localStorage.removeItem(CL_BORR_KEY); return; }
+  Object.entries(b.campos || {}).forEach(([id,v]) => { const el = document.getElementById(id); if(el) el.value = v; });
+  document.getElementById("clAplicaIVA").checked = b.aplicaIVA !== false;
+  clClienteId = b.clienteId || null;
+  clEquipos = b.equipos || []; clRenderEquipos();
+  if(Array.isArray(b.filas) && b.filas.length) costFilas = b.filas;
+  costNextId = costFilas.reduce((m,f) => Math.max(m, f.id || 0), 0) + 1;
+  costSucio = true;
+  costRender();
+  clLlenarDatalistContactos();
+  clCambios = true;
+  clStatus("Cotización recuperada. Guárdala para asignarle folio.", "verde");
+}
+["input","change"].forEach(tipo => document.addEventListener(tipo, e => {
+  if(!e.target.closest || !e.target.closest("#modalCotLibre")) return;
+  clCambios = true;
+  clGuardarBorradorLocal();
+}));
+
+function clCerrar(forzar){
+  if(!forzar && clCambios && !document.getElementById("modalCotLibre").classList.contains("hidden")){
+    const msg = clId
+      ? "Hay cambios en los datos de la cotización que no has guardado.\n\n¿Cerrar sin guardarlos?"
+      : "Esta cotización todavía no está guardada.\n\n¿Cerrar? (Queda respaldada en este equipo y te ofrezco recuperarla al dar \"+ Nueva cotización\".)";
+    if(!confirm(msg)) return;
+  }
+  clCambios = false;
+  if(costEmbebido){
+    if(costSucio && costOrdenId) costPersistir(false); // último guardado de costos pendiente
+    else if(!costOrdenId) costSucio = false;         // nueva sin guardar: se descarta
+    costOrdenId = null;
+    costMontar(false);
+  }
+  document.getElementById("modalCotLibre").classList.add("hidden");
+  document.getElementById("clCargando").innerHTML = `<div class="spinner" style="margin:0 auto 16px"></div><p>Cargando cotización...</p>`;
+}
+
+/* ---------- estado, bloqueo y botones ---------- */
+function clActualizarEstadoUI(){
+  const rec = clId ? clLista.find(r => r.id === clId) : null;
+  const f = rec ? rec.fields : {};
+  const e = clEstado;
+  const extra = e === "Autorizada" && f[CL.refAut] ? ` <span style="font-size:0.78rem;color:var(--gris-texto)">Ref: ${esc(f[CL.refAut])}</span>`
+              : e === "Perdida" && f[CL.motivoPerdida] ? ` <span style="font-size:0.78rem;color:var(--gris-texto)">Motivo: ${esc(f[CL.motivoPerdida])}${f[CL.notaPerdida] ? " — " + esc(f[CL.notaPerdida]) : ""}</span>` : "";
+  document.getElementById("clEstadoBadge").innerHTML = `<span class="cl-pill cl-p-${e || "Borrador"}">${esc(e || "Nueva, sin guardar")}</span>${extra}`;
+
+  // Autorizada o Perdida: queda fiel registro de lo que se cotizó (igual que Cotizar de órdenes).
+  const bloqueada = e === "Autorizada" || e === "Perdida";
+  document.querySelectorAll("#clForm .prereg-grid input, #clForm .prereg-grid select, #clRenglonesBody input, #clRenglonesBody textarea, #clRenglonesBody button, #clBtnAgregar, #clAplicaIVA").forEach(el => el.disabled = bloqueada);
+
+  // Seguimiento: visible una vez guardada.
+  document.getElementById("clSeguimiento").classList.toggle("hidden", !clId);
+  document.getElementById("clProxSeg").disabled = e !== "Enviada" && e !== "Borrador";
+  const item = rec ? clItemDeLibre(rec) : null;
+  const v = item ? clVigencia(item) : null;
+  document.getElementById("clVigenciaTxt").innerHTML = v
+    ? `${clSemaforoHtml(item)} <span style="color:var(--gris-texto)">— vence el ${clFmtFecha(v.vence)}</span>` : "";
+  clRenderBitacora();
+
+  const b = [];
+  b.push(`<button class="btn-cancelar" onclick="clCerrar()">Cerrar</button>`);
+  b.push(`<button class="btn-rep" style="margin:0;padding:9px 16px;font-size:0.84rem" onclick="clVistaPrevia()">Vista previa PDF</button>`);
+  if(!bloqueada){
+    b.push(`<button class="btn-cancelar" onclick="clGuardar()">${e === "Enviada" ? "Guardar cambios" : "Guardar borrador"}</button>`);
+    if(e !== "Enviada") b.push(`<button class="btn-imprimir" onclick="clMarcarEnviada()">Marcar como enviada</button>`);
+    b.push(`<button class="btn-corr" style="background:#1b7a34;margin:0" onclick="clMostrarCierre('autorizar')">Marcar autorizada</button>`);
+    if(e === "Enviada") b.push(`<button class="btn-corr" style="background:#991b1b;margin:0" onclick="clMostrarCierre('perder')">Marcar perdida</button>`);
+  }
+  if(e === "Perdida") b.push(`<button class="btn-imprimir" onclick="clReabrir()">Reabrir</button>`);
+  if(clId) b.push(`<button class="btn-corr" style="background:#6b7280;margin:0" onclick="clEliminar()">Eliminar</button>`);
+  document.getElementById("clFooter").innerHTML = b.join("");
+}
+function clStatus(txt, color){
+  const el = document.getElementById("clStatus");
+  el.style.color = color === "rojo" ? "var(--rojo)" : color === "verde" ? "var(--verde)" : "var(--gris-texto)";
+  el.textContent = txt;
+}
+
+/* ---------- renglones ---------- */
+function clCambioTipo(){
+  // Unidad sugerida para renglones vacíos: SERV para servicio en sitio, PZA para lo demás.
+  const u = document.getElementById("clTipo").value === "Servicio en sitio" ? "SERV" : "PZA";
+  clRenglones.forEach(r => { if(!r.descripcion && (r.unidad === "SERV" || r.unidad === "PZA")) r.unidad = u; });
+  clRenderRenglones();
+}
+function clRenderRenglones(){
+  document.getElementById("clRenglonesBody").innerHTML = clRenglones.map((r,i) => `
+    <tr>
+      <td><input type="number" step="any" value="${esc(String(r.cant ?? ""))}" oninput="clRenglones[${i}].cant=this.value;clRecalcularFila(${i})"></td>
+      <td><input type="text" value="${esc(r.unidad || "")}" placeholder="PZA" oninput="clRenglones[${i}].unidad=this.value"></td>
+      <td><textarea rows="2" placeholder="Descripción" oninput="clRenglones[${i}].descripcion=this.value">${esc(r.descripcion || "")}</textarea></td>
+      <td><input type="number" step="0.01" value="${esc(String(r.precioUnitario ?? ""))}" oninput="clRenglones[${i}].precioUnitario=this.value;clRecalcularFila(${i})"></td>
+      <td><input type="text" readonly class="cl-total-cell" value="${esc(fmtMoneda(r.total))}"></td>
+      <td><button type="button" class="cot-del" onclick="clQuitarRenglon(${i})" title="Quitar renglón">✕</button></td>
+    </tr>`).join("");
+}
+function clRecalcularFila(i){
+  const r = clRenglones[i];
+  r.total = (parseFloat(r.cant) || 0) * (parseFloat(r.precioUnitario) || 0);
+  const fila = document.querySelectorAll("#clRenglonesBody tr")[i];
+  if(fila) fila.querySelector(".cl-total-cell").value = fmtMoneda(r.total);
+  clRecalcular();
+}
+function clAgregarRenglon(){
+  const u = document.getElementById("clTipo").value === "Servicio en sitio" ? "SERV" : "PZA";
+  clRenglones.push({ cant:1, unidad:u, descripcion:"", precioUnitario:0, total:0 });
+  clRenderRenglones();
+}
+function clQuitarRenglon(i){ clRenglones.splice(i,1); clRenderRenglones(); clRecalcular(); }
+function clRecalcular(){
+  const aplicaIVA = document.getElementById("clAplicaIVA").checked;
+  const subtotal = clRenglones.reduce((s,r) => s + (parseFloat(r.total) || 0), 0);
+  // Mismo criterio que Cotizar en órdenes: "Sin IVA" solo oculta el renglón de IVA en
+  // el documento; el 16% se suma siempre al total.
+  const iva = subtotal * 0.16, total = subtotal + iva;
+  document.getElementById("clSubtotalTxt").textContent = fmtMoneda(subtotal);
+  document.getElementById("clIvaTxt").textContent = fmtMoneda(iva);
+  document.getElementById("clIvaRow").classList.toggle("hidden", !aplicaIVA);
+  document.getElementById("clTotalTxt").textContent = fmtMoneda(total);
+  return { subtotal, iva, total, aplicaIVA };
+}
+
+/* ---------- clientes: autocompletado y alta rápida ---------- */
+function clSugerir(){
+  const input = document.getElementById("clCliente");
+  const sug = document.getElementById("clSug");
+  if(input.disabled){ sug.classList.add("hidden"); return; }
+  const q = input.value.trim().toUpperCase();
+  // Si el texto ya no coincide con el cliente elegido, se suelta la selección.
+  if(clClienteId && clNombreCliente(clClienteId) !== q) clClienteId = null;
+  const activos = clClientes.filter(c => c.fields[CLI.activo] !== "No");
+  const coinciden = (q ? activos.filter(c => (c.fields[CLI.nombre] || "").includes(q)) : activos)
+    .sort((a,b) => (a.fields[CLI.nombre] || "").localeCompare(b.fields[CLI.nombre] || "")).slice(0, 12);
+  const exacto = activos.some(c => c.fields[CLI.nombre] === q);
+  let html = coinciden.map(c => {
+    const p = clContactos(c)[0];
+    return `<button type="button" onmousedown="event.preventDefault();clElegirCliente('${c.id}')">${esc(c.fields[CLI.nombre])}${p && p.nombre ? `<small>${esc(p.nombre)}</small>` : ""}</button>`;
+  }).join("");
+  if(q && !exacto) html += `<button type="button" class="cl-sug-nuevo" onmousedown="event.preventDefault();clMostrarNuevoCliente()">+ Crear cliente "${esc(q)}"</button>`;
+  sug.innerHTML = html;
+  sug.classList.toggle("hidden", !html);
+}
+document.addEventListener("click", e => {
+  if(!e.target.closest || !e.target.closest(".cl-campo-cli")){ const s = document.getElementById("clSug"); if(s) s.classList.add("hidden"); }
+});
+function clLlenarDatalistContactos(){
+  const c = clClientes.find(x => x.id === clClienteId);
+  document.getElementById("clContactosList").innerHTML = clContactos(c).map(k => `<option value="${esc(k.nombre || "")}">`).join("");
+}
+function clElegirCliente(id){
+  const c = clClientes.find(x => x.id === id);
+  if(!c) return;
+  clClienteId = id;
+  document.getElementById("clCliente").value = c.fields[CLI.nombre] || "";
+  document.getElementById("clSug").classList.add("hidden");
+  document.getElementById("clNuevoCliente").classList.add("hidden");
+  const p = clContactos(c)[0] || {};
+  document.getElementById("clSolicitada").value = p.nombre || "";
+  document.getElementById("clTelefono").value   = p.telefono || "";
+  document.getElementById("clCorreo").value     = p.correo || "";
+  if(c.fields[CLI.agente]) document.getElementById("clAgente").value = c.fields[CLI.agente];
+  if(c.fields[CLI.condiciones]) document.getElementById("clCondiciones").value = c.fields[CLI.condiciones];
+  clLlenarDatalistContactos();
+}
+function clContactoElegido(){
+  const c = clClientes.find(x => x.id === clClienteId);
+  const nombre = document.getElementById("clSolicitada").value.trim();
+  const k = clContactos(c).find(x => (x.nombre || "").trim() === nombre);
+  if(k){
+    document.getElementById("clTelefono").value = k.telefono || "";
+    document.getElementById("clCorreo").value   = k.correo || "";
+  }
+}
+function clMostrarNuevoCliente(){
+  document.getElementById("clSug").classList.add("hidden");
+  document.getElementById("clNcNombre").value   = document.getElementById("clCliente").value.trim().toUpperCase();
+  document.getElementById("clNcRfc").value      = "";
+  document.getElementById("clNcContacto").value = document.getElementById("clSolicitada").value.trim();
+  document.getElementById("clNcTelefono").value = document.getElementById("clTelefono").value.trim();
+  document.getElementById("clNcCorreo").value   = document.getElementById("clCorreo").value.trim();
+  document.getElementById("clNuevoCliente").classList.remove("hidden");
+  document.getElementById("clNcContacto").focus();
+}
+async function clGuardarNuevoCliente(){
+  const nombre = document.getElementById("clNcNombre").value.replace(/\s+/g," ").trim().toUpperCase();
+  if(!nombre){ clStatus("Escribe el nombre del cliente.", "rojo"); return; }
+  const existe = clClientes.find(c => c.fields[CLI.nombre] === nombre);
+  if(existe){ clElegirCliente(existe.id); clStatus(`${nombre} ya existía; quedó seleccionado.`, "verde"); return; }
+  const contacto = { nombre: document.getElementById("clNcContacto").value.trim(), telefono: document.getElementById("clNcTelefono").value.trim(), correo: document.getElementById("clNcCorreo").value.trim() };
+  const fields = {
+    [CLI.nombre]: nombre,
+    [CLI.activo]: "Sí",
+    [CLI.fechaAlta]: new Date().toISOString(),
+    [CLI.contactos]: JSON.stringify((contacto.nombre || contacto.telefono || contacto.correo) ? [contacto] : []),
+    [CLI.condiciones]: document.getElementById("clCondiciones").value,
+  };
+  const rfc = document.getElementById("clNcRfc").value.trim().toUpperCase();
+  if(rfc) fields[CLI.rfc] = rfc;
+  const agente = document.getElementById("clAgente").value.trim();
+  if(agente) fields[CLI.agente] = agente;
+  clStatus("Guardando cliente...");
+  try{
+    const rec = await clGuardarRegistro(TABLA_CLIENTES, null, fields);
+    clClientes.push(rec);
+    clElegirCliente(rec.id);
+    clStatus(`Cliente ${nombre} guardado y seleccionado.`, "verde");
+  } catch(e){ clStatus("No se pudo guardar el cliente: " + e.message, "rojo"); }
+}
+
+/* ---------- guardar / transiciones ---------- */
+function clRecolectar(){
+  const renglones = clRenglones.map(r => ({
+    cant: parseFloat(r.cant) || 0,
+    unidad: (r.unidad || "").trim(),
+    descripcion: (r.descripcion || "").trim(),
+    precioUnitario: parseFloat(r.precioUnitario) || 0,
+    total: parseFloat(r.total) || 0,
+  })).filter(r => r.descripcion);
+  const { subtotal, iva, total, aplicaIVA } = clRecalcular();
+  let desc = document.getElementById("clDescCorta").value.trim();
+  if(!desc && renglones[0]) desc = renglones[0].descripcion.split("\n")[0].replace(/^[•\-\s]+/, "").slice(0, 70);
+  const fields = {
+    [CL.tipo]: document.getElementById("clTipo").value,
+    [CL.descripcionCorta]: desc,
+    [CL.clienteNombre]: clNombreCliente(clClienteId),
+    [CL.cliente]: clClienteId ? [clClienteId] : [],
+    [CL.equipos]: clEquipos.slice(),
+    [CL.solicitadaPor]: document.getElementById("clSolicitada").value.trim(),
+    [CL.telefono]: document.getElementById("clTelefono").value.trim(),
+    [CL.correo]: document.getElementById("clCorreo").value.trim(),
+    [CL.agente]: document.getElementById("clAgente").value.trim(),
+    [CL.fechaEntrega]: document.getElementById("clFechaEntrega").value.trim(),
+    [CL.condiciones]: document.getElementById("clCondiciones").value,
+    [CL.vigencia]: parseInt(document.getElementById("clVigencia").value, 10) || 15,
+    [CL.aplicaIVA]: aplicaIVA ? "Sí" : "No",
+    [CL.detalle]: JSON.stringify(renglones),
+    [CL.subtotal]: Math.round(subtotal * 100) / 100,
+    [CL.iva]: Math.round(iva * 100) / 100,
+    [CL.total]: Math.round(total * 100) / 100,
+    [CL.ultimaAct]: new Date().toISOString(),
+  };
+  return { renglones, fields };
+}
+// Guarda la cotización (crea folio si es nueva). extra = campos adicionales de la transición.
+async function clGuardar(extra, mensajeOk){
+  if(clGuardando) return false;
+  // Cliente escrito a mano sin elegir de la lista: si existe idéntico se liga solo.
+  if(!clClienteId){
+    const q = document.getElementById("clCliente").value.replace(/\s+/g," ").trim().toUpperCase();
+    const ex = clClientes.find(c => c.fields[CLI.nombre] === q && c.fields[CLI.activo] !== "No");
+    if(ex) clClienteId = ex.id;
+  }
+  const { renglones } = clRecolectar();
+  if(!renglones.length){ clStatus("Captura en la tabla de costos al menos un renglón con descripción y precio de venta.", "rojo"); return false; }
+  // Cliente nuevo escrito a mano: se da de alta solo (con el contacto de la cotización) para no frenar.
+  if(!clClienteId){
+    const nombre = document.getElementById("clCliente").value.replace(/\s+/g," ").trim().toUpperCase();
+    if(!nombre){ clStatus("Escribe el cliente.", "rojo"); document.getElementById("clCliente").focus(); return false; }
+    const contacto = { nombre: document.getElementById("clSolicitada").value.trim(), telefono: document.getElementById("clTelefono").value.trim(), correo: document.getElementById("clCorreo").value.trim() };
+    try{
+      clStatus("Dando de alta al cliente " + nombre + "…");
+      const nuevo = await clGuardarRegistro(TABLA_CLIENTES, null, {
+        [CLI.nombre]: nombre, [CLI.activo]: "Sí", [CLI.fechaAlta]: new Date().toISOString(),
+        [CLI.contactos]: JSON.stringify((contacto.nombre || contacto.telefono || contacto.correo) ? [contacto] : []),
+        [CLI.condiciones]: document.getElementById("clCondiciones").value,
+        ...(document.getElementById("clAgente").value.trim() ? { [CLI.agente]: document.getElementById("clAgente").value.trim() } : {}),
+      });
+      clClientes.push(nuevo);
+      clClienteId = nuevo.id;
+      document.getElementById("clCliente").value = nombre;
+    }catch(e){ clStatus("No se pudo dar de alta al cliente: " + e.message, "rojo"); return false; }
+  }
+  const { fields } = clRecolectar();
+  Object.assign(fields, extra || {});
+  clGuardando = true;
+  clStatus("Guardando...");
+  try{
+    if(!clId){
+      // Folio: se vuelve a leer la tabla justo antes para no repetir número si alguien más guardó.
+      const todos = await clFetchTodo(TABLA_COT_LIBRES);
+      const max = todos.reduce((m,r) => Math.max(m, clNumFolio(r.fields[CL.folio])), 0);
+      fields[CL.folio] = "COT-" + String(max + 1).padStart(3, "0");
+      fields[CL.fechaCreacion] = new Date().toISOString();
+      fields[CL.creadoPor] = clQuien();
+      if(!fields[CL.estado]) fields[CL.estado] = "Borrador";
+      clLista = todos;
+    }
+    const rec = await clGuardarRegistro(TABLA_COT_LIBRES, clId, fields);
+    clId = rec.id;
+    clEstado = rec.fields[CL.estado] || "Borrador";
+    clBitacoraArr = clJson(rec.fields[CL.bitacora], []);
+    clReemplazarEnLista(rec);
+    // Tabla de costos incrustada: liga/guarda con la cotización ya con folio.
+    if(costEmbebido && costModo === "libre"){
+      costFolio = rec.fields[CL.folio] || costFolio;
+      costOrdenFields = rec.fields;
+      if(!costOrdenId){ costOrdenId = clId; costPersistir(false); }
+    }
+    clCambios = false;
+    try{ localStorage.removeItem(CL_BORR_KEY); }catch(e){} // ya tiene folio: el respaldo local sobra
+    document.getElementById("clFolioTitulo").textContent = rec.fields[CL.folio] || "—";
+    document.getElementById("clProxSeg").value = rec.fields[CL.proxSeg] || "";
+    clActualizarEstadoUI();
+    clRenderTodo();
+    clStatus(mensajeOk || "Guardado.", "verde");
+    return true;
+  } catch(e){
+    clStatus("No se pudo guardar: " + e.message, "rojo");
+    return false;
+  } finally { clGuardando = false; }
+}
+function clEntradaBitacora(nota){ return { fecha: new Date().toISOString(), quien: clQuien(), nota }; }
+
+async function clMarcarEnviada(){
+  const rec = clId ? clLista.find(r => r.id === clId) : null;
+  const f = rec ? rec.fields : {};
+  const prox = document.getElementById("clProxSeg").value || f[CL.proxSeg] || clSumarDias(clHoyISO(), 3);
+  await clGuardar({
+    [CL.estado]: "Enviada",
+    [CL.fechaEnvio]: f[CL.fechaEnvio] || new Date().toISOString(),
+    [CL.proxSeg]: prox,
+    [CL.bitacora]: JSON.stringify([...clBitacoraArr, clEntradaBitacora("Marcada como enviada al cliente.")]),
+  }, `Marcada como enviada. Próximo seguimiento: ${clFmtFecha(prox)}.`);
+}
+function clMostrarCierre(modo){
+  clCierreModo = modo;
+  document.getElementById("clCierreTitulo").textContent = modo === "autorizar" ? "Marcar como autorizada" : "Marcar como perdida";
+  document.getElementById("clCierreAutorizar").classList.toggle("hidden", modo !== "autorizar");
+  document.getElementById("clCierrePerder").classList.toggle("hidden", modo !== "perder");
+  document.getElementById("clCierreConfirmar").style.background = modo === "autorizar" ? "#1b7a34" : "#991b1b";
+  document.getElementById("clCierre").classList.remove("hidden");
+  document.getElementById(modo === "autorizar" ? "clRefAut" : "clMotivoPerdida").focus();
+}
+async function clConfirmarCierre(){
+  const ahora = new Date().toISOString();
+  const rec = clId ? clLista.find(r => r.id === clId) : null;
+  const f = rec ? rec.fields : {};
+  let extra, msg;
+  if(clCierreModo === "autorizar"){
+    const ref = document.getElementById("clRefAut").value.trim();
+    extra = {
+      [CL.estado]: "Autorizada", [CL.fechaCierre]: ahora, [CL.refAut]: ref,
+      [CL.fechaEnvio]: f[CL.fechaEnvio] || ahora,
+      [CL.bitacora]: JSON.stringify([...clBitacoraArr, clEntradaBitacora("Autorizada" + (ref ? ". Ref: " + ref : "."))]),
+    };
+    msg = "Cotización autorizada.";
+  } else {
+    const motivo = document.getElementById("clMotivoPerdida").value;
+    if(!motivo){ clStatus("Elige el motivo por el que se perdió.", "rojo"); return; }
+    const nota = document.getElementById("clNotaPerdida").value.trim();
+    extra = {
+      [CL.estado]: "Perdida", [CL.fechaCierre]: ahora, [CL.motivoPerdida]: motivo, [CL.notaPerdida]: nota,
+      [CL.bitacora]: JSON.stringify([...clBitacoraArr, clEntradaBitacora(`Marcada como perdida. Motivo: ${motivo}${nota ? " — " + nota : ""}`)]),
+    };
+    msg = "Cotización marcada como perdida.";
+  }
+  const ok = await clGuardar(extra, msg);
+  if(ok) document.getElementById("clCierre").classList.add("hidden");
+}
+async function clReabrir(){
+  if(!clId) return;
+  clStatus("Reabriendo...");
+  try{
+    const rec = await clGuardarRegistro(TABLA_COT_LIBRES, clId, {
+      [CL.estado]: "Enviada", [CL.fechaCierre]: null, [CL.motivoPerdida]: null, [CL.notaPerdida]: "",
+      [CL.proxSeg]: clSumarDias(clHoyISO(), 3),
+      [CL.bitacora]: JSON.stringify([...clBitacoraArr, clEntradaBitacora("Reabierta: el cliente retomó la cotización.")]),
+      [CL.ultimaAct]: new Date().toISOString(),
+    });
+    clReemplazarEnLista(rec);
+    clEstado = "Enviada";
+    clBitacoraArr = clJson(rec.fields[CL.bitacora], []);
+    document.getElementById("clProxSeg").value = rec.fields[CL.proxSeg] || "";
+    clActualizarEstadoUI(); clRenderTodo();
+    clStatus("Reabierta como Enviada.", "verde");
+  } catch(e){ clStatus("No se pudo reabrir: " + e.message, "rojo"); }
+}
+async function clEliminar(){
+  if(!clId) return;
+  const folio = document.getElementById("clFolioTitulo").textContent;
+  if(clEstado === "Borrador"){
+    if(!confirm(`¿Eliminar el borrador ${folio}? También se borra su tabla de costos. No se puede deshacer.`)) return;
+  } else {
+    // Enviada/Autorizada/Perdida cuentan en indicadores: se pide escribir el folio para evitar accidentes.
+    const r = prompt(`${folio} está ${String(clEstado).toLowerCase()} y cuenta en los indicadores.\nSe borrará junto con su tabla de costos y se desligará de sus equipos. No se puede deshacer.\n\nPara confirmar escribe el folio (${folio}):`);
+    if(r === null) return;
+    if(r.trim().toUpperCase() !== folio.toUpperCase()){ clStatus("El folio no coincide; no se eliminó.", "rojo"); return; }
+  }
+  try{
+    const id = clId;
+    const borrar = (t, rid) => fetch(`/.netlify/functions/airtable?table=${t}&recordId=${rid}`, { method:"DELETE", headers:{ } });
+    // Tabla(s) de costos ligadas a esta cotización.
+    const costos = (await fetchCostosInternos()).filter(x => (x.fields[CI.cotLibre] || []).includes(id));
+    await Promise.all(costos.map(x => borrar(TABLA_COSTOS, x.id)));
+    const res = await borrar(TABLA_COT_LIBRES, id);
+    if(!res.ok) throw new Error("Airtable " + res.status);
+    try{ localStorage.removeItem("costos_borrador_" + id); }catch(e){}
+    costOrdenId = null; costSucio = false; // que no se vuelva a guardar nada de esta cotización
+    clLista = clLista.filter(r => r.id !== id);
+    clCerrar(true); clRenderTodo();
+  } catch(e){ clStatus("No se pudo eliminar: " + e.message, "rojo"); }
+}
+
+/* ---------- seguimiento ---------- */
+function clRenderBitacora(){
+  const ul = document.getElementById("clBitacora");
+  if(!clBitacoraArr.length){ ul.innerHTML = `<li style="color:var(--gris-texto)">Sin movimientos todavía.</li>`; return; }
+  ul.innerHTML = clBitacoraArr.slice().reverse().map(b =>
+    `<li><small>${esc(fmtFechaHoraCot(b.fecha))}${b.quien ? " · " + esc(b.quien) : ""}</small>${esc(b.nota)}</li>`).join("");
+}
+async function clAgregarNota(){
+  const input = document.getElementById("clNotaSeg");
+  const nota = input.value.trim();
+  if(!nota || !clId) return;
+  const nuevaBitacora = [...clBitacoraArr, clEntradaBitacora(nota)];
+  const fields = { [CL.bitacora]: JSON.stringify(nuevaBitacora), [CL.ultimaAct]: new Date().toISOString() };
+  const ps = document.getElementById("clProxSeg").value;
+  if(clEstado === "Enviada") fields[CL.proxSeg] = ps || null;
+  try{
+    const rec = await clGuardarRegistro(TABLA_COT_LIBRES, clId, fields);
+    clReemplazarEnLista(rec);
+    clBitacoraArr = nuevaBitacora;
+    input.value = "";
+    clRenderBitacora(); clRenderTodo();
+    clStatus(clEstado === "Enviada" && ps && ps <= clHoyISO() ?"Nota guardada. Recuerda mover la fecha de próximo seguimiento." : "Nota guardada.", "verde");
+  } catch(e){ clStatus("No se pudo guardar la nota: " + e.message, "rojo"); }
+}
+async function clGuardarProxSeg(){
+  if(!clId) return;
+  const ps = document.getElementById("clProxSeg").value || null;
+  try{
+    const rec = await clGuardarRegistro(TABLA_COT_LIBRES, clId, { [CL.proxSeg]: ps, [CL.ultimaAct]: new Date().toISOString() });
+    clReemplazarEnLista(rec);
+    clActualizarEstadoUI(); clRenderTodo();
+    clStatus(ps ? `Próximo seguimiento: ${clFmtFecha(ps)}.` : "Sin fecha de seguimiento.", "verde");
+  } catch(e){ clStatus("No se pudo guardar la fecha: " + e.message, "rojo"); }
+}
+
+/* ---------- vista previa PDF ---------- */
+async function clVistaPrevia(){
+  // La ventana se reserva ANTES del await (si no, el navegador bloquea el popup).
+  const w = window.open("", "_blank");
+  const bloqueada = clEstado === "Autorizada" || clEstado === "Perdida";
+  const ok = bloqueada ? !!clId : await clGuardar(null, "Guardado.");
+  if(!ok){ if(w) w.close(); return; }
+  if(w) w.location.href = `reportes.html?cotlibre=${encodeURIComponent(clId)}`;
+  else alert("El navegador bloqueó la ventana de vista previa. Permite ventanas emergentes para este sitio e intenta de nuevo.");
+}
+
+/* ---------- catálogo de clientes ---------- */
+let clCeId = null, clCeContactosArr = [];
+async function clAbrirClientes(){
+  if(!clPuede()) return;
+  document.getElementById("clCliEditor").classList.add("hidden");
+  document.getElementById("modalClientes").classList.remove("hidden");
+  document.getElementById("clCliTbody").innerHTML = `<tr class="empty-row"><td colspan="6">Cargando...</td></tr>`;
+  try{ clClientes = await clFetchTodo(TABLA_CLIENTES); }catch(e){}
+  clRenderClientes();
+}
+function clCerrarClientes(){ document.getElementById("modalClientes").classList.add("hidden"); }
+function clRenderClientes(){
+  const q = (document.getElementById("clCliBuscar").value || "").trim().toUpperCase();
+  const lista = clClientes.filter(c => c.fields[CLI.activo] !== "No" && (!q || (c.fields[CLI.nombre] || "").includes(q)))
+    .sort((a,b) => (a.fields[CLI.nombre] || "").localeCompare(b.fields[CLI.nombre] || ""));
+  const tbody = document.getElementById("clCliTbody");
+  if(!lista.length){ tbody.innerHTML = `<tr class="empty-row"><td colspan="6">${clClientes.length ? "Sin coincidencias." : "Todavía no hay clientes."}</td></tr>`; return; }
+  tbody.innerHTML = lista.map(c => {
+    const f = c.fields, p = clContactos(c)[0] || {};
+    const n = clLista.filter(r => (r.fields[CL.cliente] || []).includes(c.id)).length;
+    return `<tr class="cl-fila" onclick="clEditarCliente('${c.id}')">
+      <td><strong>${esc(f[CLI.nombre] || "")}</strong></td><td>${esc(p.nombre || "—")}</td><td>${esc(p.telefono || "—")}</td>
+      <td>${esc(f[CLI.agente] || "—")}</td><td>${esc(f[CLI.condiciones] || "—")}</td><td style="text-align:right">${n}</td></tr>`;
+  }).join("");
+}
+function clEditarCliente(id){
+  clCeId = id;
+  const c = id ? clClientes.find(x => x.id === id) : null;
+  const f = c ? c.fields : {};
+  document.getElementById("clCliEditorTitulo").textContent = c ? "Editar cliente" : "Nuevo cliente";
+  document.getElementById("clCeNombre").value      = f[CLI.nombre] || "";
+  document.getElementById("clCeRfc").value         = f[CLI.rfc] || "";
+  document.getElementById("clCeAgente").value      = f[CLI.agente] || "";
+  document.getElementById("clCeCondiciones").value = f[CLI.condiciones] || "";
+  document.getElementById("clCeNotas").value       = f[CLI.notas] || "";
+  document.getElementById("clCeStatus").textContent = "";
+  clCeContactosArr = c ? clContactos(c) : [];
+  if(!clCeContactosArr.length) clCeContactosArr.push({ nombre:"", telefono:"", correo:"" });
+  clCeRenderContactos();
+  const otros = clClientes.filter(x => x.id !== id && x.fields[CLI.activo] !== "No").sort((a,b) => (a.fields[CLI.nombre] || "").localeCompare(b.fields[CLI.nombre] || ""));
+  document.getElementById("clCeFusionar").innerHTML = `<option value="">— Elige el cliente correcto —</option>` + otros.map(x => `<option value="${x.id}">${esc(x.fields[CLI.nombre] || "")}</option>`).join("");
+  document.getElementById("clCeFusionWrap").classList.toggle("hidden", !c);
+  document.getElementById("clCeEliminar").classList.toggle("hidden", !c);
+  document.getElementById("clCliEditor").classList.remove("hidden");
+  document.getElementById("clCeNombre").focus();
+}
+function clCeRenderContactos(){
+  document.getElementById("clCeContactos").innerHTML = clCeContactosArr.map((k,i) => `
+    <tr>
+      <td><input type="text" value="${esc(k.nombre || "")}" oninput="clCeContactosArr[${i}].nombre=this.value" placeholder="Nombre"></td>
+      <td><input type="text" value="${esc(k.telefono || "")}" oninput="clCeContactosArr[${i}].telefono=this.value"></td>
+      <td><input type="text" value="${esc(k.correo || "")}" oninput="clCeContactosArr[${i}].correo=this.value"></td>
+      <td><button type="button" class="cot-del" onclick="clCeContactosArr.splice(${i},1);clCeRenderContactos()" title="Quitar">✕</button></td>
+    </tr>`).join("");
+}
+function clCeAgregarContacto(){ clCeContactosArr.push({ nombre:"", telefono:"", correo:"" }); clCeRenderContactos(); }
+function clCeStatus(txt, color){
+  const el = document.getElementById("clCeStatus");
+  el.style.color = color === "rojo" ? "var(--rojo)" : color === "verde" ? "var(--verde)" : "var(--gris-texto)";
+  el.textContent = txt;
+}
+async function clGuardarClienteEditor(){
+  const nombre = document.getElementById("clCeNombre").value.replace(/\s+/g," ").trim().toUpperCase();
+  if(!nombre){ clCeStatus("Escribe el nombre.", "rojo"); return; }
+  const dup = clClientes.find(c => c.id !== clCeId && c.fields[CLI.nombre] === nombre && c.fields[CLI.activo] !== "No");
+  if(dup){ clCeStatus(`Ya existe un cliente llamado ${nombre}.`, "rojo"); return; }
+  const contactos = clCeContactosArr.map(k => ({ nombre:(k.nombre||"").trim(), telefono:(k.telefono||"").trim(), correo:(k.correo||"").trim() })).filter(k => k.nombre || k.telefono || k.correo);
+  const fields = {
+    [CLI.nombre]: nombre,
+    [CLI.rfc]: document.getElementById("clCeRfc").value.trim().toUpperCase(),
+    [CLI.agente]: document.getElementById("clCeAgente").value.trim(),
+    [CLI.condiciones]: document.getElementById("clCeCondiciones").value || null,
+    [CLI.notas]: document.getElementById("clCeNotas").value.trim(),
+    [CLI.contactos]: JSON.stringify(contactos),
+  };
+  if(!clCeId){ fields[CLI.activo] = "Sí"; fields[CLI.fechaAlta] = new Date().toISOString(); }
+  clCeStatus("Guardando...");
+  try{
+    const rec = await clGuardarRegistro(TABLA_CLIENTES, clCeId, fields);
+    const i = clClientes.findIndex(c => c.id === rec.id);
+    if(i >= 0) clClientes[i] = rec; else clClientes.push(rec);
+    clCeId = rec.id;
+    clRenderClientes();
+    clCeStatus("Cliente guardado.", "verde");
+  } catch(e){ clCeStatus("No se pudo guardar: " + e.message, "rojo"); }
+}
+// Sin cotizaciones: se borra de Airtable. Con cotizaciones: no se borra (perderían el enlace
+// y la estadística por cliente); se oculta (activo=No) y las cotizaciones conservan su nombre.
+async function clEliminarCliente(){
+  const c = clClientes.find(x => x.id === clCeId);
+  if(!c) return;
+  const nombre = c.fields[CLI.nombre] || "";
+  try{
+    const todas = await clFetchTodo(TABLA_COT_LIBRES); // al día, por si alguien más cotizó
+    clLista = todas;
+    const n = todas.filter(r => (r.fields[CL.cliente] || []).includes(c.id)).length;
+    if(n){
+      if(!confirm(`${nombre} tiene ${n} cotización(es), por eso no se puede borrar.\n\n¿Ocultarlo de la lista de clientes? Sus cotizaciones se conservan.`)) return;
+      const rec = await clGuardarRegistro(TABLA_CLIENTES, c.id, { [CLI.activo]: "No" });
+      clClientes = clClientes.map(x => x.id === rec.id ? rec : x);
+    } else {
+      if(!confirm(`¿Eliminar definitivamente al cliente ${nombre}? No tiene cotizaciones. No se puede deshacer.`)) return;
+      const res = await fetch(`/.netlify/functions/airtable?table=${TABLA_CLIENTES}&recordId=${c.id}`, { method:"DELETE", headers:{ } });
+      if(!res.ok) throw new Error("Airtable " + res.status);
+      clClientes = clClientes.filter(x => x.id !== c.id);
+    }
+    if(clClienteId === c.id) clClienteId = null;
+    document.getElementById("clCliEditor").classList.add("hidden");
+    clRenderClientes(); clRenderTodo();
+  }catch(e){ clCeStatus("No se pudo eliminar: " + e.message, "rojo"); }
+}
+// Fusionar: las cotizaciones del duplicado pasan al cliente correcto y el duplicado se oculta
+// (activo = No). No se borra nada.
+async function clFusionarCliente(){
+  const destinoId = document.getElementById("clCeFusionar").value;
+  if(!clCeId || !destinoId){ clCeStatus("Elige con qué cliente fusionar.", "rojo"); return; }
+  const origen = clClientes.find(c => c.id === clCeId), destino = clClientes.find(c => c.id === destinoId);
+  const nombreO = origen.fields[CLI.nombre], nombreD = destino.fields[CLI.nombre];
+  const afectadas = clLista.filter(r => (r.fields[CL.cliente] || []).includes(clCeId));
+  if(!confirm(`¿Fusionar ${nombreO} dentro de ${nombreD}?\n\n${afectadas.length} cotización(es) pasarán a ${nombreD}, los contactos se copian y ${nombreO} queda oculto.`)) return;
+  clCeStatus("Fusionando...");
+  try{
+    for(const r of afectadas){
+      const rec = await clGuardarRegistro(TABLA_COT_LIBRES, r.id, { [CL.cliente]: [destinoId], [CL.clienteNombre]: nombreD });
+      clReemplazarEnLista(rec);
+    }
+    const contactosD = clContactos(destino);
+    clContactos(origen).forEach(k => { if(!contactosD.some(x => (x.nombre||"") === (k.nombre||"") && (x.telefono||"") === (k.telefono||""))) contactosD.push(k); });
+    const recD = await clGuardarRegistro(TABLA_CLIENTES, destinoId, { [CLI.contactos]: JSON.stringify(contactosD) });
+    const recO = await clGuardarRegistro(TABLA_CLIENTES, clCeId, { [CLI.activo]: "No", [CLI.notas]: `Fusionado en ${nombreD} el ${clFmtFecha(clHoyISO())}.` });
+    [recD, recO].forEach(rec => { const i = clClientes.findIndex(c => c.id === rec.id); if(i >= 0) clClientes[i] = rec; });
+    document.getElementById("clCliEditor").classList.add("hidden");
+    clRenderClientes(); clRenderTodo();
+  } catch(e){ clCeStatus("No se pudo fusionar: " + e.message, "rojo"); }
+}
+// Al abrir el dashboard: el número rojo en la pestaña avisa cuántas piden seguimiento.
+if(clPuede()) setTimeout(() => {
+  Promise.all([clFetchTodo(TABLA_COT_LIBRES), clFetchOrdenesCot()]).then(([l, o]) => {
+    if(!clLista.length && !clOrdenesCot.length){ clLista = l; clOrdenesCot = o; clRenderResumen(); }
+  }).catch(() => {});
+}, 2500);
 
 /* ============================================================
    TABLA DE COSTOS INTERNOS (solo Admin/Dirección) — costo → precio de
@@ -5004,8 +6486,37 @@ const CI = {
   ventaTotal:          "fldQPfJt9xbnHoEbT",
   utilidadTotal:       "fldMmtHv7GF04fE4H",
   ultimaActualizacion: "fldk1jeXEWqUVTFiu",
+  cotLibre:            "fldiUYpqHIDlxFDF9", // link a COTIZACIONES (tabla de costos de una COT-xxx)
 };
 const COST_OCULTAR = "__ocultar__";
+let costModo = "orden"; // "orden" (motor/equipo) | "libre" (cotización libre COT-xxx)
+
+// Cotización libre: la captura ES la tabla de costos (misma que motores), incrustada en la
+// ventana de la cotización. Los renglones para el cliente (solo precio de venta) se arman
+// solos con costConstruirRenglonesCliente(). El mismo #costForm se mueve entre la ventana
+// de costos (motores) y la cotización libre, así no hay ids duplicados ni código doble.
+let costEmbebido = false;
+function costMontar(enCotLibre){
+  const form = document.getElementById("costForm");
+  const destino = document.getElementById(enCotLibre ? "clCostosHost" : "costBody");
+  if(form.parentNode !== destino) destino.appendChild(form);
+  costEmbebido = !!enCotLibre;
+}
+function clIniciarCostosNueva(){
+  costMontar(true);
+  clearTimeout(costTimer);
+  costModo = "libre"; costOrdenId = null; costFolio = ""; costRegistroId = null; costOrdenFields = {};
+  costFilas = [{ id:1, tipo:"item", descripcion:"", margen:null, costo:null, precio:null, combinarCon:null }];
+  costNextId = 2; costSucio = false;
+  costEstado("", "gris");
+  document.getElementById("costForm").classList.remove("hidden");
+  costRender();
+}
+function clSyncDesdeCostos(){
+  if(!costEmbebido) return;
+  clRenglones = costConstruirRenglonesCliente();
+  clRecalcular();
+}
 
 let costOrdenId     = null;
 let costFolio       = "";
@@ -5043,18 +6554,28 @@ function costFilasPorDefecto(diagnosticoRaw){
   return filas;
 }
 
-async function abrirCostos(id, identificador){
+// embebido = true: dentro de la ventana de la cotización libre (sin abrir el modal de costos).
+async function abrirCostos(id, identificador, modo, embebido){
   if(!_sesion || (_sesion.rol !== "Admin" && _sesion.rol !== "Direccion")) return;
+  clearTimeout(costTimer);
+  costMontar(!!embebido);
+  costModo = modo === "libre" ? "libre" : "orden";
   costOrdenId = id;
   costFolio = identificador;
   costRegistroId = null;
-  document.getElementById("costFolioTitulo").textContent = identificador;
-  document.getElementById("costForm").classList.add("hidden");
-  document.getElementById("costCargando").classList.remove("hidden");
-  document.getElementById("costCargando").innerHTML = `<div class="spinner" style="margin:0 auto 16px"></div><p>Cargando tabla de costos...</p>`;
-  document.getElementById("costFooter").innerHTML = "";
   document.getElementById("costStatus").textContent = "";
-  document.getElementById("modalCostos").classList.remove("hidden");
+  if(embebido){
+    costFilas = []; costRender();
+    costEstado("Cargando tabla de costos…", "gris");
+    document.getElementById("costForm").classList.remove("hidden");
+  } else {
+    document.getElementById("costFolioTitulo").textContent = identificador;
+    document.getElementById("costForm").classList.add("hidden");
+    document.getElementById("costCargando").classList.remove("hidden");
+    document.getElementById("costCargando").innerHTML = `<div class="spinner" style="margin:0 auto 16px"></div><p>Cargando tabla de costos...</p>`;
+    document.getElementById("costFooter").innerHTML = "";
+    document.getElementById("modalCostos").classList.remove("hidden");
+  }
 
   try{
     // Trae TODOS los registros de COSTOS_INTERNOS y filtra en JS por el link real a esta
@@ -5064,25 +6585,39 @@ async function abrirCostos(id, identificador){
     // registro duplicado en vez de actualizar el existente (bug real encontrado 2026-07-28
     // al construir Control de Costos). Si hubiera duplicados viejos de antes del fix, se
     // toma el más reciente por ultimaActualizacion.
+    const esLibre = costModo === "libre";
+    const tablaOrigen = esLibre ? TABLA_COT_LIBRES : TABLE_ID;
     const [ordenRes, todosCostos] = await Promise.all([
-      fetch(`/.netlify/functions/airtable?table=${TABLE_ID}&recordId=${id}&returnFieldsByFieldId=true`, { headers:{} }),
+      fetch(`/.netlify/functions/airtable?table=${tablaOrigen}&recordId=${id}&returnFieldsByFieldId=true`, { headers:{ } }),
       fetchCostosInternos(),
     ]);
-    if(!ordenRes.ok) throw new Error("No se pudo cargar la orden.");
+    if(costOrdenId !== id) return; // se cerró/abrió otra mientras cargaba
+    if(!ordenRes.ok) throw new Error(esLibre ? "No se pudo cargar la cotización." : "No se pudo cargar la orden.");
     const orden = await ordenRes.json();
     costOrdenFields = orden.fields || {};
-    const diagnosticoRaw = costOrdenFields[COT.diagnosticoTexto];
+    const diagnosticoRaw = esLibre ? null : costOrdenFields[COT.diagnosticoTexto];
 
     // El link viene como arreglo de IDs en texto plano (["recXXX"]), NO como objetos
     // {id,name} — ese formato {id,name} solo lo agrega la herramienta MCP de Airtable
     // al leer, la API REST real (la que usa este fetch) da el string del id directo.
-    const candidatos = todosCostos.filter(r => (r.fields[CI.ordenServicio] || []).includes(id));
+    const campoLink = esLibre ? CI.cotLibre : CI.ordenServicio;
+    const candidatos = todosCostos.filter(r => (r.fields[campoLink] || []).includes(id));
     candidatos.sort((a,b) => new Date(b.fields[CI.ultimaActualizacion]||0) - new Date(a.fields[CI.ultimaActualizacion]||0));
     const registro = candidatos[0];
 
     if(registro){
       costRegistroId = registro.id;
       try{ costFilas = JSON.parse(registro.fields[CI.filasJson] || "[]"); }catch(e){ costFilas = []; }
+    } else if(esLibre){
+      // Primera vez: arranca con los renglones que ya tiene la cotización libre (su precio
+      // queda como precio de venta; solo falta capturar el costo para ver la utilidad).
+      let id2 = 1;
+      costFilas = clJson(costOrdenFields[CL.detalle], []).filter(r => (r.descripcion || "").trim()).map(r => {
+        const cant = parseFloat(r.cant) || 1, u = (r.unidad || "").trim();
+        const pref = cant !== 1 || (u && u !== "SERV") ? `(${cant}${u ? " " + u : ""}) ` : "";
+        const total = parseFloat(r.total) || 0;
+        return { id:id2++, tipo:"item", descripcion:pref + r.descripcion.trim(), margen:null, costo:null, precio: total || null, combinarCon:null };
+      });
     } else {
       costFilas = costFilasPorDefecto(diagnosticoRaw);
     }
@@ -5101,10 +6636,12 @@ async function abrirCostos(id, identificador){
     costNextId = costFilas.reduce((max,f) => Math.max(max, f.id||0), 0) + 1;
 
     costRender();
+    if(embebido) costEstado("", "gris");
     if(recuperado){
       costMarcarSucio();
       costEstado("↩ Se recuperaron cambios que no se habían guardado; guardando…", "gris");
     }
+    if(embebido) return;
     document.getElementById("costFooter").innerHTML = `
       <button class="btn-cancelar" onclick="cerrarCostos()">Cerrar</button>
       <button class="btn-imprimir" onclick="costGuardar()">Guardar tabla de costos</button>
@@ -5112,7 +6649,8 @@ async function abrirCostos(id, identificador){
     document.getElementById("costCargando").classList.add("hidden");
     document.getElementById("costForm").classList.remove("hidden");
   } catch(e){
-    document.getElementById("costCargando").innerHTML = `<p style="color:var(--rojo)">Error al cargar: ${esc(e.message)}</p>`;
+    if(embebido) costEstado("⚠ Error al cargar la tabla de costos: " + e.message, "rojo");
+    else document.getElementById("costCargando").innerHTML = `<p style="color:var(--rojo)">Error al cargar: ${esc(e.message)}</p>`;
   }
 }
 
@@ -5224,16 +6762,16 @@ function costRender(){
         <input data-row="${i}" data-field="descripcion" value="${esc(r.descripcion||"")}" oninput="costActualizar(${i},'descripcion',this.value)" placeholder="Descripción del servicio/material">
         <select style="margin-top:3px;font-size:0.72rem;color:var(--gris-texto);border:1px dashed var(--gris);background:var(--blanco);width:100%;padding:2px 4px" onchange="costActualizar(${i},'combinarCon',this.value)">
           <option value="" ${!r.combinarCon?"selected":""}>👁 Mostrar en cotización</option>
-          <option value="${COST_OCULTAR}" ${r.combinarCon===COST_OCULTAR?"selected":""}>🙈 Ocultar (repartir su precio entre los demás)</option>
+          <option value="${COST_OCULTAR}" ${r.combinarCon===COST_OCULTAR?"selected":""}>🙈 Ocultar (su precio se queda en su bloque)</option>
           <option disabled>──────────</option>
           ${opcionesCat ? `<optgroup label="Sumar a categoría">${opcionesCat}</optgroup>` : ""}
           ${opcionesItem ? `<optgroup label="Combinar con renglón">${opcionesItem}</optgroup>` : ""}
         </select>
       </td>
-      <td><input type="number" step="0.1" style="text-align:right" data-row="${i}" data-field="margen" value="${r.margen==null?'':r.margen}" onchange="costActualizar(${i},'margen',this.value)" placeholder="%"></td>
-      <td><input type="number" step="0.01" style="text-align:right" data-row="${i}" data-field="costo" value="${costo==null?'':costo}" onchange="costActualizar(${i},'costo',this.value)" placeholder="0.00"></td>
       <td><input type="number" step="0.01" style="text-align:right" data-row="${i}" data-field="precio" value="${precio==null?'':precio}" onchange="costActualizar(${i},'precio',this.value)" placeholder="0.00"></td>
+      <td><input type="number" step="0.01" style="text-align:right" data-row="${i}" data-field="costo" value="${costo==null?'':costo}" onchange="costActualizar(${i},'costo',this.value)" placeholder="0.00"></td>
       <td><input readonly style="text-align:right;${utilEstilo}" value="${utilidad==null?'':costFmt(utilidad)}"></td>
+      <td><input type="number" step="0.1" style="text-align:right" data-row="${i}" data-field="margen" value="${r.margen==null?'':r.margen}" onchange="costActualizar(${i},'margen',this.value)" placeholder="%"></td>
       <td><button type="button" class="cot-del" onclick="costEliminarFila(${i})">✕</button></td>
     </tr>`;
   }).join("");
@@ -5251,6 +6789,7 @@ function costRender(){
   document.getElementById("costStatMargen").textContent = `(${margenPct.toFixed(1)}% de margen)`;
 
   costRenderPreviewCliente();
+  clSyncDesdeCostos();
 }
 
 function costResolverDestino(r, visitados){
@@ -5263,8 +6802,8 @@ function costResolverDestino(r, visitados){
 }
 
 // Renglones que vería el cliente: "combinar" suma su precio al renglón destino;
-// "ocultar" reparte su precio EN PARTES IGUALES entre todos los renglones que sí
-// quedan visibles (ej. $100 entre 5 renglones = +$20 c/u). Si no quedara ningún
+// "ocultar" deja su precio en el bloque que tiene arriba; si no hay renglones
+// combinados, lo reparte EN PARTES IGUALES entre los visibles (ej. $100 entre 5 = +$20 c/u). Si no quedara ningún
 // renglón visible en qué repartir, se muestran los ocultos tal cual para no perder
 // el monto silenciosamente (caso raro, pero evita que desaparezca dinero).
 //
@@ -5302,9 +6841,17 @@ function costConstruirRenglonesCliente(){
       acumulado.set(r.id, { descripciones:new Set([(r.descripcion||"").trim()]), total:parseFloat(r.precio)||0, esCategoria:false, tituloCategoria:null });
       orden.push(r.id);
     });
-  } else if(montoOculto > 0 && orden.length > 0){
-    const porRenglon = montoOculto / orden.length;
-    orden.forEach(id => { acumulado.get(id).total += porRenglon; });
+  } else if(montoOculto > 0 && visiblesTodos.some(r => costResolverDestino(r) !== r)){
+    // Hay bloques: cada oculto se queda en el bloque del renglón visible que tiene
+    // arriba (o, si no hay ninguno arriba, en el primero de abajo).
+    const bloqueDe = f => f.tipo === "item" && f.combinarCon !== COST_OCULTAR && acumulado.get(costResolverDestino(f).id);
+    ocultos.forEach(r => {
+      const i = costFilas.indexOf(r);
+      const vecino = costFilas.slice(0, i).reverse().find(bloqueDe) || costFilas.slice(i + 1).find(bloqueDe);
+      bloqueDe(vecino).total += parseFloat(r.precio) || 0;
+    });
+  } else if(montoOculto > 0){
+    orden.forEach(id => { acumulado.get(id).total += montoOculto / orden.length; });
   }
 
   return orden.map(id => {
@@ -5350,7 +6897,12 @@ function costEstado(txt, color){
   el.textContent = txt;
 }
 function costMarcarSucio(){
-  if(!costOrdenId) return;
+  if(!costOrdenId){
+    // Cotización libre nueva sin guardar: los costos viven en memoria y se guardan junto
+    // con la cotización (clGuardar crea el folio y luego persiste esta tabla).
+    if(costEmbebido){ costSucio = true; clCambios = true; clGuardarBorradorLocal(); costEstado("Los costos se guardan al guardar la cotización (respaldo local activo).", "gris"); }
+    return;
+  }
   costSucio = true;
   try{ localStorage.setItem(costClaveLocal(), JSON.stringify({ filas:costFilas, ts:Date.now() })); }catch(e){}
   costEstado("Cambios sin guardar…", "gris");
@@ -5370,7 +6922,9 @@ async function costPersistir(sincronizar){
   return ok;
 }
 async function costPersistirUno(sincronizar){
-  const ordenId = costOrdenId, folio = costFolio;
+  const ordenId = costOrdenId, folio = costFolio, esLibre = costModo === "libre";
+  // En la cotización libre la tabla ES la captura: cada guardado actualiza también la cotización.
+  if(esLibre) sincronizar = true;
   const snapshot = JSON.stringify(costFilas);
   const filas = JSON.parse(snapshot);
   let sumCosto = 0, sumVenta = 0;
@@ -5394,7 +6948,7 @@ async function costPersistirUno(sincronizar){
       const res = await costFetch(TABLA_COSTOS, costRegistroId, "PATCH", { fields });
       if(!res.ok) throw new Error("Airtable rechazó el guardado de costos (" + res.status + ").");
     } else {
-      fields[CI.ordenServicio] = [ordenId];
+      fields[esLibre ? CI.cotLibre : CI.ordenServicio] = [ordenId];
       const res = await costFetch(TABLA_COSTOS, null, "POST", { fields });
       const data = await res.json();
       if(!res.ok || !data.id) throw new Error("Airtable rechazó el guardado de costos (" + res.status + ").");
@@ -5405,9 +6959,31 @@ async function costPersistirUno(sincronizar){
     // Resguardos: nunca toca una cotización Autorizada; no sincroniza si no hay ningún
     // precio de venta capturado (evita borrar una cotización armada a mano en "Cotizar").
     let sincronizado = false;
-    const estadoCotRaw = costOrdenFields[COT.estadoCotizacion];
+    const estadoCotRaw = costOrdenFields[esLibre ? CL.estado : COT.estadoCotizacion];
     const estadoCot = (estadoCotRaw && estadoCotRaw.name) || estadoCotRaw || null;
-    if(sincronizar && estadoCot !== "Autorizada"){
+    if(esLibre){
+      // Cotización libre: Autorizada o Perdida quedan como registro fiel, no se tocan.
+      if(sincronizar && estadoCot !== "Autorizada" && estadoCot !== "Perdida"){
+        const renglonesCliente = costConstruirRenglonesCliente();
+        if(renglonesCliente.length){
+          const sub = renglonesCliente.reduce((s,r) => s + r.total, 0);
+          const res = await costFetch(TABLA_COT_LIBRES, ordenId, "PATCH", { returnFieldsByFieldId:true, fields: {
+            [CL.detalle]:   JSON.stringify(renglonesCliente),
+            [CL.subtotal]:  Math.round(sub * 100) / 100,
+            [CL.iva]:       Math.round(sub * 0.16 * 100) / 100,
+            [CL.total]:     Math.round(sub * 1.16 * 100) / 100,
+            [CL.ultimaAct]: new Date().toISOString(),
+          }});
+          const rec = await res.json();
+          if(!res.ok) throw new Error("No se pudo actualizar la cotización libre (" + res.status + ").");
+          clReemplazarEnLista(rec);
+          // Si la ventana de esa cotización sigue abierta, se refrescan sus renglones al momento.
+          if(clId === ordenId){ clRenglones = renglonesCliente.map(r => ({ ...r })); clRenderRenglones(); clRecalcular(); }
+          clRenderTodo();
+          sincronizado = true;
+        }
+      }
+    } else if(sincronizar && estadoCot !== "Autorizada"){
       const renglonesCliente = costConstruirRenglonesCliente();
       if(renglonesCliente.length){
         const subtotalCli = renglonesCliente.reduce((s,r) => s + r.total, 0);
@@ -5436,6 +7012,7 @@ async function costPersistirUno(sincronizar){
     const hora = new Date().toLocaleTimeString("es-MX", { hour:"2-digit", minute:"2-digit" });
     if(!sincronizar) costEstado("✓ Guardado automático " + hora, "verde");
     else if(sincronizado) costEstado("✓ Guardado y sincronizado con la cotización (" + hora + ").", "verde");
+    else if(esLibre && (estadoCot === "Autorizada" || estadoCot === "Perdida")) costEstado("✓ Guardado (la cotización está " + estadoCot.toLowerCase() + ", sus renglones no se modificaron).", "verde");
     else if(estadoCot === "Autorizada") costEstado("✓ Guardado (la cotización ya fue autorizada por el cliente, no se modificó).", "verde");
     else costEstado("✓ Guardado. Agrega precio de venta a algún renglón para sincronizar con la cotización.", "verde");
     return true;
@@ -5496,11 +7073,14 @@ async function renderControlCostos(){
     const ordenLink = f[CI.ordenServicio] || [];
     const ordenId = ordenLink[0] || null; // arreglo de IDs en texto plano, no objetos {id,name}
     const orden = ordenId ? allOrdenes.find(o => o.id === ordenId) : null;
-    const identificador = f[CI.identificador] || (orden ? (orden.folio || orden.serie) : "—");
+    const cotLibreId = (f[CI.cotLibre] || [])[0] || null;
+    const cot = cotLibreId ? clLista.find(c => c.id === cotLibreId) : null;
+    const identificador = f[CI.identificador] || (orden ? (orden.folio || orden.serie) : (cot ? cot.fields[CL.folio] : "—"));
     return {
       ordenId,
+      cotLibreId,
       identificador,
-      cliente:   orden ? orden.cliente : "—",
+      cliente:   orden ? orden.cliente : (cot ? (cot.fields[CL.clienteNombre] || "—") : "—"),
       costo:     f[CI.costoTotal] || 0,
       venta:     f[CI.ventaTotal] || 0,
       utilidad:  f[CI.utilidadTotal] || 0,
@@ -5525,12 +7105,13 @@ async function renderControlCostos(){
     return `<tr>
       <td class="td-serie">${esc(x.identificador)}</td>
       <td class="td-cliente" title="${esc(x.cliente)}">${esc(x.cliente) || "—"}</td>
-      <td style="text-align:right">${fmtMoneda(x.costo)}</td>
       <td style="text-align:right">${fmtMoneda(x.venta)}</td>
+      <td style="text-align:right">${fmtMoneda(x.costo)}</td>
       <td style="text-align:right;color:${utilColor};font-weight:700">${fmtMoneda(x.utilidad)}</td>
       <td style="text-align:right">${margen.toFixed(1)}%</td>
       <td style="font-size:0.75rem;color:var(--gris-texto)">${x.fecha ? fmtFechaHoraCot(x.fecha) : "—"}</td>
-      <td>${x.ordenId ? `<button class="btn-ver" onclick="abrirCostos('${x.ordenId}','${esc(x.identificador)}')">Ver</button>` : ""}</td>
+      <td>${x.ordenId ? `<button class="btn-ver" onclick="abrirCostos('${x.ordenId}','${esc(x.identificador)}')">Ver</button>`
+           : x.cotLibreId ? `<button class="btn-ver" onclick="abrirCostos('${x.cotLibreId}','${esc(x.identificador)}','libre')">Ver</button>` : ""}</td>
     </tr>`;
   }).join("");
 }
@@ -8251,10 +9832,12 @@ function aplicarRestriccionesRol(){
     if(tabValidacion) tabValidacion.style.display = "none";
     const tabCostos = document.getElementById("tab-costos");
     if(tabCostos) tabCostos.style.display = "none";
-    const tabDesempeno = document.getElementById("tab-desempeno");
-    if(tabDesempeno) tabDesempeno.style.display = "none";
+    const tabCotizaciones = document.getElementById("tab-cotizaciones");
+    if(tabCotizaciones) tabCotizaciones.style.display = "none";
     const tabArchivados = document.getElementById("tab-archivados");
     if(tabArchivados) tabArchivados.style.display = "none";
+    const tabDesempeno = document.getElementById("tab-desempeno");
+    if(tabDesempeno) tabDesempeno.style.display = "none";
     const btnPre = document.getElementById("btnPreRegistro");
     if(btnPre) btnPre.style.display = "none";
     const btnImprimirKPIs = document.getElementById("btnImprimirKPIs");
