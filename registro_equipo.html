@@ -67,12 +67,13 @@ tr:hover td{background:var(--azul-bg)}
 /* Etiqueta imprimible */
 #etiquetaImprimir{display:none}
 @media print{
-  body *{visibility:hidden}
-  #etiquetaImprimir, #etiquetaImprimir *{visibility:visible}
-  #etiquetaImprimir{display:block;position:absolute;top:0;left:0;width:100%;text-align:center;padding:20px}
-  #etiquetaImprimir img{width:180px;height:180px}
-  #etiquetaImprimir .etq-serie{font-size:16px;font-weight:700;margin-top:8px}
-  #etiquetaImprimir .etq-info{font-size:12px;margin-top:4px}
+  @page{size:104mm 79mm;margin:0}
+  html,body{margin:0;padding:0;background:#fff}
+  body > *:not(#etiquetaImprimir){display:none !important}
+  #etiquetaImprimir{display:flex;flex-direction:column;align-items:center;justify-content:center;width:104mm;height:79mm;box-sizing:border-box;padding:3mm;overflow:hidden;color:#000;text-align:center}
+  #etiquetaImprimir img{width:52mm;height:52mm}
+  #etiquetaImprimir .etq-serie{font-size:15pt;font-weight:800;line-height:1.1;margin-top:2mm}
+  #etiquetaImprimir .etq-info{font-size:9pt;line-height:1.2;margin-top:1mm}
 }
 </style>
 </head>

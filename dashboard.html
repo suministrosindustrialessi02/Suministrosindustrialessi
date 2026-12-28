@@ -1381,15 +1381,15 @@ footer strong{ color: var(--azul); }
 #qrModalDatos b{ color:var(--azul); }
 #qrModalLink{ font-size:0.7rem; color:var(--gris-texto); word-break:break-all; margin-top:8px; max-width:280px; }
 #etiquetaImprimirDash{ display:none; }
-/* Etiqueta imprimible 95x75 mm (Zebra ZT411): logo, QR, datos del equipo y leyenda */
-#etiquetaImprimirDash .etq-card{ width:95mm; height:75mm; box-sizing:border-box; display:flex; flex-direction:column; border:0.4mm solid #0c1e35; border-radius:2mm; overflow:hidden; background:#fff; font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:#0c1e35; text-align:left; }
+/* Etiqueta imprimible 104x79 mm (Zebra ZT411): logo, QR, datos del equipo y leyenda */
+#etiquetaImprimirDash .etq-card{ width:104mm; height:79mm; box-sizing:border-box; display:flex; flex-direction:column; border:0.4mm solid #0c1e35; border-radius:2mm; overflow:hidden; background:#fff; font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:#0c1e35; text-align:left; }
 #etiquetaImprimirDash .etq-head{ background:#0c1e35; color:#fff; padding:2.5mm 4mm; display:flex; align-items:center; gap:3mm; border-bottom:1.2mm solid #1d5496; flex:0 0 auto; }
 #etiquetaImprimirDash .etq-head img{ height:10mm; width:auto; border-radius:1mm; background:#fff; padding:0.5mm; }
 #etiquetaImprimirDash .etq-marca{ font-size:8.5pt; font-weight:800; letter-spacing:0.4pt; text-transform:uppercase; line-height:1.15; }
 #etiquetaImprimirDash .etq-marca small{ display:block; font-size:6.5pt; font-weight:400; letter-spacing:0; opacity:0.75; text-transform:none; }
 #etiquetaImprimirDash .etq-body{ display:flex; gap:4mm; padding:3mm 4mm; align-items:center; flex:1 1 auto; min-height:0; }
-#etiquetaImprimirDash .etq-qr{ flex:0 0 40mm; text-align:center; }
-#etiquetaImprimirDash .etq-qr img{ width:40mm; height:40mm; display:block; }
+#etiquetaImprimirDash .etq-qr{ flex:0 0 48mm; text-align:center; }
+#etiquetaImprimirDash .etq-qr img{ width:48mm; height:48mm; display:block; }
 #etiquetaImprimirDash .etq-datos{ flex:1; min-width:0; }
 #etiquetaImprimirDash .etq-serie-lbl{ font-size:6pt; font-weight:700; color:#485568; text-transform:uppercase; letter-spacing:0.5pt; }
 #etiquetaImprimirDash .etq-serie{ font-size:15pt; font-weight:800; line-height:1.15; word-break:break-word; margin-bottom:1.5mm; }
@@ -1399,10 +1399,10 @@ footer strong{ color: var(--azul); }
 #etiquetaImprimirDash .etq-grid span{ display:block; font-size:5.5pt; font-weight:700; color:#485568; text-transform:uppercase; letter-spacing:0.4pt; }
 #etiquetaImprimirDash .etq-foot{ flex:0 0 auto; background:#e8f0fb; text-align:center; font-size:7.5pt; font-weight:700; color:#1d5496; padding:2mm 3mm; }
 @media print{
-  @page{ size:95mm 75mm; margin:0; }
+  @page{ size:104mm 79mm; margin:0; }
   html, body{ height:auto !important; margin:0 !important; padding:0 !important; overflow:visible !important; background:#fff !important; }
   body > *:not(#etiquetaImprimirDash){ display:none !important; }
-  #etiquetaImprimirDash{ display:block; width:95mm; height:75mm; padding:0; overflow:hidden; page-break-inside:avoid; break-inside:avoid; }
+  #etiquetaImprimirDash{ display:block; width:104mm; height:79mm; padding:0; overflow:hidden; page-break-inside:avoid; break-inside:avoid; }
   #etiquetaImprimirDash, #etiquetaImprimirDash *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
 }
 
@@ -6634,9 +6634,15 @@ async function abrirCostos(id, identificador, modo, embebido){
     }catch(e){}
     costSucio = false;
     costNextId = costFilas.reduce((max,f) => Math.max(max, f.id||0), 0) + 1;
+    costCatalogo = costArmarCatalogo(todosCostos, costRegistroId);
+    const llenados = costAutollenarTodo(!registro);
 
     costRender();
     if(embebido) costEstado("", "gris");
+    if(llenados && !recuperado){
+      costMarcarSucio();
+      costEstado(`⚡ Se llenaron ${llenados} costo(s) con antecedentes; revísalos.`, "gris");
+    }
     if(recuperado){
       costMarcarSucio();
       costEstado("↩ Se recuperaron cambios que no se habían guardado; guardando…", "gris");
@@ -6678,17 +6684,19 @@ function costActualizar(i, campo, valor){
   const r = costFilas[i];
   if(campo === "costo" || campo === "margen" || campo === "precio"){
     r[campo] = valor === "" ? null : parseFloat(valor);
+    delete r.auto; r.sinAuto = true;
     costRecalcularFila(r, campo);
   } else if(campo === "combinarCon"){
     r[campo] = valor === "" ? null : (valor === COST_OCULTAR ? COST_OCULTAR : parseInt(valor, 10));
   } else {
     r[campo] = valor;
+    if(campo === "descripcion" && r.tipo === "item") costProgramarAutollenado(r.id);
   }
   costMarcarSucio();
   costRender();
 }
 
-function costAgregarItem(){ costFilas.push({ id:costNextId++, tipo:"item", descripcion:"", margen:null, costo:null, precio:null, combinarCon:null }); costMarcarSucio(); costRender(); }
+function costAgregarItem(){ costFilas.push({ id:costNextId++, tipo:"item", descripcion:"", margen:null, costo:null, precio:null, combinarCon:null }); costMarcarSucio(); costRender(); const n = document.querySelector(`#costFilasBody [data-row="${costFilas.length - 1}"][data-field="descripcion"]`); if(n) n.focus(); }
 function costAgregarCategoria(){ costFilas.push({ id:costNextId++, tipo:"cat", descripcion:"" }); costMarcarSucio(); costRender(); }
 function costAgregarNota(){ costFilas.push({ id:costNextId++, tipo:"nota", fecha:"", texto:"" }); costMarcarSucio(); costRender(); }
 function costEliminarFila(i){
@@ -6759,7 +6767,7 @@ function costRender(){
 
     return `<tr style="${r.combinarCon ? "opacity:0.6" : ""}">
       <td>
-        <input data-row="${i}" data-field="descripcion" value="${esc(r.descripcion||"")}" oninput="costActualizar(${i},'descripcion',this.value)" placeholder="Descripción del servicio/material">
+        <input data-row="${i}" data-field="descripcion" value="${esc(r.descripcion||"")}" oninput="costActualizar(${i},'descripcion',this.value);costListaAbrir(${i})" onkeydown="costListaTecla(event)" onblur="setTimeout(()=>{ if(costLista && document.activeElement !== costListaInput()) costListaCerrar(); },150)" autocomplete="off" placeholder="Servicio o material (ej. 2 6204)">
         <select style="margin-top:3px;font-size:0.72rem;color:var(--gris-texto);border:1px dashed var(--gris);background:var(--blanco);width:100%;padding:2px 4px" onchange="costActualizar(${i},'combinarCon',this.value)">
           <option value="" ${!r.combinarCon?"selected":""}>👁 Mostrar en cotización</option>
           <option value="${COST_OCULTAR}" ${r.combinarCon===COST_OCULTAR?"selected":""}>🙈 Ocultar (su precio se queda en su bloque)</option>
@@ -6767,6 +6775,7 @@ function costRender(){
           ${opcionesCat ? `<optgroup label="Sumar a categoría">${opcionesCat}</optgroup>` : ""}
           ${opcionesItem ? `<optgroup label="Combinar con renglón">${opcionesItem}</optgroup>` : ""}
         </select>
+        ${costNotaPrecio(r, i)}
       </td>
       <td><input type="number" step="0.01" style="text-align:right" data-row="${i}" data-field="precio" value="${precio==null?'':precio}" onchange="costActualizar(${i},'precio',this.value)" placeholder="0.00"></td>
       <td><input type="number" step="0.01" style="text-align:right" data-row="${i}" data-field="costo" value="${costo==null?'':costo}" onchange="costActualizar(${i},'costo',this.value)" placeholder="0.00"></td>
@@ -6777,6 +6786,7 @@ function costRender(){
   }).join("");
 
   costRestaurarFoco(tbody, foco);
+  costListaPintar();
 
   const sumUtilidad = sumVenta - sumCosto;
   document.getElementById("costSumCosto").textContent    = costFmt(sumCosto)    || "$0.00";
@@ -6875,6 +6885,300 @@ function costRenderPreviewCliente(){
   cont.innerHTML = `<table class="cot-tbl"><thead><tr><th style="width:50px">Cant</th><th style="width:60px">Unidad</th><th>Descripción</th><th style="width:100px">Total</th></tr></thead><tbody>
     ${renglones.map(r => `<tr><td style="text-align:center">${r.cant}</td><td style="text-align:center">${esc(r.unidad)}</td><td style="white-space:pre-line">${esc(r.descripcion)}</td><td style="text-align:right">${costFmt(r.total)}</td></tr>`).join("")}
   </tbody></table>`;
+}
+
+/* ---- Antecedentes de precios: materiales y servicios ya cotizados (se llenan solos) ----
+   La lista de precios son las mismas tablas de costos guardadas: no hay captura aparte.
+   Solo se llena solo cuando la descripción coincide (mismo material, medida/número y unidad);
+   lo parecido se sugiere con botón "Usar". Nunca pisa un costo escrito a mano. */
+// PRECIOS-INICIO
+const COST_CATALOGO_DESDE = "2026-09-01"; // lo anterior eran pruebas ($100 / $1,000)
+const COST_DIAS_VIEJO = 90;
+const COST_INCLUIR_SERVICIOS = false; // por ahora solo materiales (revisión, mano de obra, etc. fuera)
+const COST_UNIDADES = { "":["pz",1], pz:["pz",1], pza:["pz",1], pzas:["pz",1], pieza:["pz",1], piezas:["pz",1], pcs:["pz",1], pc:["pz",1],
+  l:["l",1], lt:["l",1], lts:["l",1], litro:["l",1], litros:["l",1], ml:["l",0.001], m:["m",1], mt:["m",1], mts:["m",1], metro:["m",1], metros:["m",1], cm:["m",0.01],
+  kg:["kg",1], g:["kg",0.001], gr:["kg",0.001], grs:["kg",0.001], kit:["kit",1], kits:["kit",1], caja:["caja",1], cajas:["caja",1],
+  lote:["lote",1], juego:["juego",1], juegos:["juego",1], hoja:["hoja",1], hojas:["hoja",1], rollo:["rollo",1], rollos:["rollo",1] };
+const COST_CONSUMIBLES = /^(tinner|thinner|pintura|aceite|grasa|lija|cinta|dielectrol|termofit|manga|barniz|silicon|soldadura|solvente)/;
+const COST_MATERIALES = /^(rodamiento|balero|reten|sello|oring|empaque|tornillo|tornilleria|pija|taquete|broca|cable|zapata|capacitor|ventilador|bomba|kit|caja|balata|banda|cople|cuna|chaveta|seguro|anillo|buje|valvula|filtro|terminal|conector)/;
+
+function costSinAcentos(s){ return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+
+// "(2 Pz) Rodamiento 6304-2RS — Comprar" → {clave, qty:2, familia:"rodamiento", auto:true}
+function costAnalizarMaterial(descripcion){
+  let s = costSinAcentos(descripcion).trim(), qty = 1, unidad = "", conCantidad = false, m;
+  if((m = s.match(/^\(\s*(\d*\.?\d+)\s*([^)]*)\)\s*/)) || (m = s.match(/^(\d+)\s*(piezas?|pzas?|pz|pcs)\b\.?\s*/))){
+    conCantidad = true;
+    qty = parseFloat(m[1]);
+    const palabra = m[2].replace(/\./g, "").trim();
+    s = s.slice(m[0].length);
+    if(COST_UNIDADES[palabra]) unidad = palabra;
+    else s = palabra + " " + s; // "(2 Oring de goma) Medida..." trae el material dentro del paréntesis
+  }
+  const [base, factor] = COST_UNIDADES[unidad];
+  qty = (qty || 1) * factor;
+  s = s.replace(/\bbaleros?\b|\brod\.|\brodam\./g, "rodamiento"); // mismo material, distinto nombre
+  // Quita instrucciones internas ("— Comprar"), pero conserva lo que identifica ("— Taza").
+  s = s.replace(/\s+[—–-]\s+[^—–]*(comprar|llevara|muestra|avisar|igualar|pendiente|solicitar|usar)[^—–]*$/, "");
+  s = s.replace(/\([^()\d]*\)/g, " ").replace(/\bo[\s-]ring/g, "oring");
+  const num = (s.match(/\d{3,}/) || [""])[0]; // antes de pegar el sufijo (6202-2RS → 6202)
+  s = s.replace(/(\d{4,5})[\s-]*(2rs[a-z0-9]*|2z[a-z]*|zz[a-z0-9]*|rs[a-z]*|ddu|du|z)\b/g, "$1$2");
+  s = s.replace(/(\d)\s*[x×*\/]\s*(?=\d)/g, "$1x").replace(/(\d)\s+(mm|cm)\b/g, "$1$2");
+  s = s.replace(/\bmano de obra\b/g, "mo");
+  const palabras = s.split(/[^a-z0-9.]+/).map(p => p.replace(/^\.+(?!\d)|\.+$/g, ""))
+    .filter(p => p && !/^(de|del|el|la|con|para|y|un|una|tipo|marca)$/.test(p))
+    .map(p => (p.length > 4 && !/\d/.test(p) && p.endsWith("s")) ? p.replace(/(?<=[^aeiou])es$|s$/, "") : p);
+  if(!palabras.length) return null;
+  const familia = palabras[0];
+  if(!conCantidad && !COST_MATERIALES.test(familia) && !COST_CONSUMIBLES.test(familia)){
+    if(!COST_INCLUIR_SERVICIOS) return null;
+    // Servicio: "Servicio de desensamble de equipo" y "Desensamble de equipo" son lo mismo.
+    const propias = Array.from(new Set(palabras.filter(p => p !== "servicio"))).sort();
+    return propias.length ? { clave:"serv|" + propias.join(" "), qty:1, unidad:"serv", familia:"serv", num:"", auto:true, servicio:true } : null;
+  }
+  const identificable = /\d/.test(palabras.join(" ")) || COST_CONSUMIBLES.test(familia);
+  return { clave: base + "|" + Array.from(new Set(palabras)).sort().join(" "), qty, unidad: base, familia, num,
+           auto: identificable && base !== "lote" };
+}
+
+// Arma los antecedentes. Material: el precio más reciente. Servicio: el típico (el de en medio),
+// porque varía según el equipo y el último puede ser un caso especial.
+function costArmarCatalogo(registros, excluirId){
+  const grupos = new Map();
+  registros.filter(r => r.id !== excluirId).forEach(r => {
+    const f = r.fields || {}, fecha = f[CI.ultimaActualizacion] || "";
+    if(fecha.slice(0, 10) < COST_CATALOGO_DESDE) return;
+    let filas = [];
+    try{ filas = JSON.parse(f[CI.filasJson] || "[]"); }catch(e){}
+    filas.forEach(x => {
+      // Lo que se llenó solo no cuenta como antecedente nuevo (si no, un precio viejo "rejuvenece").
+      const costo = parseFloat(x.costo) > 0 ? parseFloat(x.costo) : null;
+      const precio = parseFloat(x.precio) > 0 ? parseFloat(x.precio) : null;
+      if(x.tipo !== "item" || x.auto || (costo == null && precio == null)) return;
+      const a = costAnalizarMaterial(x.descripcion);
+      if(!a || !(a.qty > 0)) return;
+      if(!grupos.has(a.clave)) grupos.set(a.clave, []);
+      grupos.get(a.clave).push({ clave:a.clave, familia:a.familia, num:a.num, unidad:a.unidad, servicio:!!a.servicio,
+        unitario: costo == null ? null : costo / a.qty, venta: precio == null ? null : precio / a.qty,
+        margen: x.margen == null || x.margen === "" ? null : parseFloat(x.margen), folio: f[CI.identificador] || "", fecha, descripcion: x.descripcion });
+    });
+  });
+  const cat = new Map();
+  grupos.forEach((lista, clave) => {
+    const valor = p => p.venta != null ? p.venta : p.unitario;
+    const porValor = lista.slice().sort((a, b) => valor(a) - valor(b) || b.fecha.localeCompare(a.fecha));
+    const reciente = lista.reduce((a, b) => b.fecha > a.fecha ? b : a);
+    const elegido = { ...(lista[0].servicio ? porValor[Math.floor((porValor.length - 1) / 2)] : reciente) };
+    // El costo puede venir de otro caso si el típico no lo tiene capturado.
+    if(elegido.servicio && elegido.unitario == null){
+      const costos = lista.filter(p => p.unitario != null).map(p => p.unitario).sort((a, b) => a - b);
+      const c = costos[Math.floor((costos.length - 1) / 2)];
+      if(c != null && c <= valor(elegido)) elegido.unitario = c;
+    }
+    cat.set(clave, { ...elegido, min:valor(porValor[0]), max:valor(porValor[porValor.length - 1]), veces:lista.length });
+  });
+  return cat;
+}
+
+const costVacio = v => v == null || v === "";
+function costQuitarLlenado(r){
+  if(!r.auto) return;
+  if(r.auto.pusoCosto){ r.costo = null; r.margen = null; }
+  if(r.auto.pusoPrecio){ r.precio = null; r.margen = null; }
+  delete r.auto;
+}
+function costAplicarPrecio(r, p, a){
+  const redondear = n => Math.round(n * 100) / 100;
+  costQuitarLlenado(r);
+  let pusoCosto = false, pusoPrecio = false;
+  if(p.unitario != null){ r.costo = redondear(p.unitario * a.qty); pusoCosto = true; }
+  if(costVacio(r.precio)){
+    if(pusoCosto && p.margen > 0 && !p.servicio){ r.margen = p.margen; r.precio = redondear(r.costo * (1 + p.margen / 100)); pusoPrecio = true; }
+    else if(p.venta != null){ r.precio = redondear(p.venta * a.qty); pusoPrecio = true; }
+  }
+  if(!costVacio(r.precio) && parseFloat(r.costo) > 0) r.margen = redondear((r.precio - r.costo) / r.costo * 100);
+  r.auto = { clave:a.clave, qty:a.qty, unidad:p.unidad, unitario:p.unitario, venta:p.venta, folio:p.folio, fecha:p.fecha, min:p.min, max:p.max, veces:p.veces, pusoCosto, pusoPrecio };
+}
+
+// Devuelve true si cambió el renglón.
+function costAutollenarFila(r, catalogo){
+  if(r.tipo !== "item") return false;
+  const a = costAnalizarMaterial(r.descripcion);
+  let cambio = false;
+  // Cambió la descripción de un renglón llenado solo: ese antecedente ya no le corresponde.
+  if(r.auto && (!a || a.clave !== r.auto.clave)){ costQuitarLlenado(r); cambio = true; }
+  if(!a || !a.auto || r.sinAuto) return cambio;
+  if(r.auto){ if(r.auto.qty === a.qty) return cambio; }
+  else if(!costVacio(r.costo)) return cambio;
+  const p = catalogo.get(a.clave);
+  if(!p || (!r.auto && p.unitario == null && !costVacio(r.precio))) return cambio;
+  costAplicarPrecio(r, p, a);
+  return true;
+}
+
+function costSugerencias(r, catalogo){
+  const a = costAnalizarMaterial(r.descripcion);
+  if(!a || !costVacio(r.costo)) return [];
+  const exacto = catalogo.get(a.clave);
+  if(exacto) return exacto.unitario == null && !costVacio(r.precio) ? [] : [exacto];
+  if(!a.num) return [];
+  return Array.from(catalogo.values()).filter(p => p.familia === a.familia && p.num === a.num && p.unidad === a.unidad)
+    .sort((x, y) => y.fecha.localeCompare(x.fecha)).slice(0, 2);
+}
+// Separa la cantidad de lo que se busca: "(2 Pz) 6204" o "2 6204" → ["(2 Pz) ", "6204"].
+function costPartirCantidad(texto){
+  let m = String(texto || "").match(/^\s*(\([^)]*\)|\d+\s*(?:piezas?|pzas?|pz|pcs)\b\.?)\s*/i);
+  if(m) return [m[1] + " ", texto.slice(m[0].length), true];
+  m = String(texto || "").match(/^\s*(\d{1,3})\s+(?!mm\b|cm\b|x\b)(?=\S)/i);
+  if(m) return [`(${m[1]} Pz) `, texto.slice(m[0].length), false];
+  return ["", String(texto || ""), false];
+}
+function costNombreLimpio(descripcion){
+  return costPartirCantidad(descripcion)[1].replace(/\s+[—–-]\s+[^—–]*(comprar|llevar[aá]|muestra|avisar|igualar|pendiente|solicitar|usar)[^—–]*$/i, "").trim();
+}
+// Materiales ya costeados que contienen todo lo escrito (en cualquier orden).
+function costBuscarMateriales(texto, catalogo){
+  const norm = s => costSinAcentos(s).replace(/\bbaleros?\b/g, "rodamiento");
+  const q = norm(costPartirCantidad(texto)[1]).split(/\s+/).filter(Boolean);
+  if(q.join("").length < 2) return [];
+  return Array.from(catalogo.values()).filter(p => {
+    const n = norm(p.descripcion), pajar = n + " " + n.replace(/[\s-]/g, "");
+    return q.every(x => pajar.includes(x) || pajar.includes(x.replace(/-/g, "")));
+  }).sort((a, b) => b.veces - a.veces || b.fecha.localeCompare(a.fecha)).slice(0, 7);
+}
+// PRECIOS-FIN
+
+let costCatalogo = new Map(), costCatalogoCargando = null, costAutoTimers = {};
+async function costAsegurarCatalogo(){
+  if(costCatalogo.size) return;
+  costCatalogoCargando = costCatalogoCargando || fetchCostosInternos().then(x => { costCatalogo = costArmarCatalogo(x, costRegistroId); }).finally(() => { costCatalogoCargando = null; });
+  try{ await costCatalogoCargando; }catch(e){}
+}
+
+/* ---- Lista de materiales ya costeados al escribir en el renglón ---- */
+let costLista = null; // { id, sel, items }
+function costListaCaja(){
+  let c = document.getElementById("costListaCaja");
+  if(c) return c;
+  c = document.createElement("div");
+  c.id = "costListaCaja";
+  c.style.cssText = "position:fixed;z-index:100000;background:#fff;border:1px solid #cfd7e3;border-radius:8px;box-shadow:0 8px 24px rgba(16,24,40,.18);overflow-y:auto;max-height:260px;font-size:0.82rem;display:none";
+  c.addEventListener("mousedown", e => { e.preventDefault(); const op = e.target.closest("[data-op]"); if(op) costListaElegir(+op.dataset.op); });
+  document.body.appendChild(c);
+  document.addEventListener("scroll", e => { if(e.target !== c) costListaPintar(); }, true);
+  window.addEventListener("resize", () => costListaPintar());
+  return c;
+}
+function costListaInput(){
+  if(!costLista) return null;
+  const i = costFilas.findIndex(f => f.id === costLista.id);
+  return i < 0 ? null : document.querySelector(`#costFilasBody [data-row="${i}"][data-field="descripcion"]`);
+}
+function costListaCerrar(){ costLista = null; const c = document.getElementById("costListaCaja"); if(c) c.style.display = "none"; }
+function costListaPintar(){
+  if(!costLista) return;
+  const input = costListaInput();
+  if(!input || document.activeElement !== input || !costLista.items.length){ costListaCerrar(); return; }
+  const c = costListaCaja(), r = input.getBoundingClientRect();
+  c.innerHTML = costLista.items.map((p, n) => {
+    const dias = Math.floor((Date.now() - new Date(p.fecha).getTime()) / 86400000);
+    return `<div data-op="${n}" style="padding:7px 10px;cursor:pointer;display:flex;gap:10px;justify-content:space-between;${n === costLista.sel ? "background:#e8eefb" : ""}">
+      <span>${esc(costNombreLimpio(p.descripcion))}</span>
+      <span style="white-space:nowrap"><strong>${costFmt(p.venta != null ? p.venta : p.unitario)}</strong> <span style="color:${dias > COST_DIAS_VIEJO ? "var(--rojo)" : "var(--gris-texto)"}">${p.venta != null ? "venta" : "costo"}${p.servicio ? "" : " " + p.unidad} · ${new Date(p.fecha).toLocaleDateString("es-MX", { day:"2-digit", month:"short" })}</span></span>
+    </div>`;
+  }).join("");
+  c.style.display = "block";
+  c.style.left = r.left + "px"; c.style.width = r.width + "px";
+  const abajo = window.innerHeight - r.bottom;
+  c.style.top = (abajo < 200 && r.top > abajo ? Math.max(4, r.top - c.offsetHeight - 2) : r.bottom + 2) + "px";
+}
+async function costListaAbrir(i){
+  const r = costFilas[i];
+  if(!r) return;
+  const id = r.id;
+  await costAsegurarCatalogo();
+  const f = costFilas.find(x => x.id === id);
+  if(!f) return;
+  costLista = { id, sel:0, items:costBuscarMateriales(f.descripcion, costCatalogo) };
+  // Si ya está escrito completo no hay nada que ofrecer.
+  if(costLista.items.length === 1 && costNombreLimpio(costLista.items[0].descripcion) === costNombreLimpio(f.descripcion) && !(costVacio(f.costo) && costVacio(f.precio))) costLista.items = [];
+  costListaPintar();
+}
+function costListaElegir(n){
+  const p = costLista && costLista.items[n];
+  const r = costLista && costFilas.find(f => f.id === costLista.id);
+  if(!p || !r) return;
+  let [cantidad, , conParentesis] = costPartirCantidad(r.descripcion);
+  const nombre = costNombreLimpio(p.descripcion);
+  let a = cantidad && costAnalizarMaterial(cantidad + nombre);
+  // Sin cantidad, o con una unidad que no corresponde (piezas de algo que se cotizó por litro).
+  if(p.servicio) cantidad = "";
+  else if(!a || a.unidad !== p.unidad){
+    const num = (cantidad.match(/\d*\.?\d+/) || ["1"])[0];
+    cantidad = `(${num} ${{ pz:"Pz", l:"L", m:"m", kg:"kg" }[p.unidad] || p.unidad}) `;
+  }
+  r.descripcion = cantidad + nombre;
+  a = costAnalizarMaterial(r.descripcion);
+  clearTimeout(costAutoTimers[r.id]);
+  delete r.sinAuto;
+  if(a){ costAplicarPrecio(r, p, a); if(a.clave !== p.clave){ delete r.auto; r.sinAuto = true; } }
+  costListaCerrar();
+  costMarcarSucio();
+  costRender();
+}
+function costListaTecla(e){
+  if(!costLista || !costLista.items.length) return;
+  const n = costLista.items.length;
+  if(e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); costLista.sel = (costLista.sel + (e.key === "ArrowDown" ? 1 : n - 1)) % n; costListaPintar(); }
+  else if(e.key === "Enter"){ e.preventDefault(); costListaElegir(costLista.sel); }
+  else if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); costListaCerrar(); }
+}
+// En cotizaciones ya enviadas o cerradas no se llena nada solo (cambiaría lo que ya vio el cliente).
+function costPuedeAutollenar(){
+  const raw = costOrdenFields[costModo === "libre" ? CL.estado : COT.estadoCotizacion];
+  const estado = (raw && raw.name) || raw || "";
+  return !["Enviada", "Autorizada", "Perdida", "Rechazada"].includes(estado);
+}
+function costAutollenarTodo(tablaNueva){
+  if(!costPuedeAutollenar()) return 0;
+  return costFilas.filter(r => {
+    const a = !tablaNueva && !r.auto && costAnalizarMaterial(r.descripcion);
+    return !(a && a.servicio) && costAutollenarFila(r, costCatalogo);
+  }).length;
+}
+function costProgramarAutollenado(id){
+  clearTimeout(costAutoTimers[id]);
+  costAutoTimers[id] = setTimeout(async () => {
+    if(!costCatalogo.size){
+      costCatalogoCargando = costCatalogoCargando || fetchCostosInternos().then(x => { costCatalogo = costArmarCatalogo(x, costRegistroId); }).finally(() => { costCatalogoCargando = null; });
+      try{ await costCatalogoCargando; }catch(e){ return; }
+    }
+    const r = costFilas.find(f => f.id === id);
+    if(!r) return;
+    if(costPuedeAutollenar() && costAutollenarFila(r, costCatalogo)) costMarcarSucio();
+    costRender();
+  }, 900);
+}
+function costUsarPrecio(i, clave){
+  const r = costFilas[i], p = costCatalogo.get(clave), a = r && costAnalizarMaterial(r.descripcion);
+  if(!p || !a) return;
+  costAplicarPrecio(r, p, a);
+  // Elegido a mano: queda como costo del renglón y ya no se recalcula ni se borra solo.
+  delete r.auto; r.sinAuto = true;
+  costMarcarSucio(); costRender();
+}
+function costTextoAntecedente(p){
+  const dias = Math.floor((Date.now() - new Date(p.fecha).getTime()) / 86400000);
+  const dia = new Date(p.fecha).toLocaleDateString("es-MX", { day:"2-digit", month:"short", year:"2-digit" });
+  const por = p.unidad === "serv" ? "" : " por " + p.unidad;
+  const montos = [p.unitario != null ? `costo ${costFmt(p.unitario)}` : "", p.venta != null ? `precio ${costFmt(p.venta)}` : ""].filter(Boolean).join(", ");
+  const varia = p.veces > 1 && p.max > p.min ? ` · ha ido de ${costFmt(p.min)} a ${costFmt(p.max)} (${p.veces} veces)` : "";
+  return `${montos}${por} · ${esc(p.folio)} · ${dia}${varia}${dias > COST_DIAS_VIEJO ? ` · <strong style="color:var(--rojo)">⚠ de hace ${dias} días</strong>` : ""}`;
+}
+function costNotaPrecio(r, i){
+  if(r.auto) return `<div style="font-size:0.72rem;margin-top:3px;color:var(--azul)">⚡ Llenado con antecedente: ${costTextoAntecedente(r.auto)}</div>`;
+  return costSugerencias(r, costCatalogo).map(p => `<div style="font-size:0.72rem;margin-top:3px;color:var(--gris-texto)">💡 ${esc(p.descripcion)}: ${costTextoAntecedente(p)}
+    <button type="button" data-clave="${esc(p.clave)}" onclick="costUsarPrecio(${i},this.dataset.clave)" style="font-size:0.72rem;cursor:pointer">Usar</button></div>`).join("");
 }
 
 // ---- Guardado de la tabla de costos: autoguardado + copia local + sin duplicados ----
@@ -8876,6 +9180,8 @@ function imprimirKPIs(){
     return card;
   }
   function agregarMetaCal(panel, idx){
+    var titulo = panel.querySelector(".cal-title");
+    if(titulo) titulo.textContent = titulo.textContent.replace(/^[^A-Za-zÁÉÍÓÚáéíóúÑñ]+/, "");
     var dir = DIRECCION_CAL[idx];
     if(dir){
       var head = panel.querySelector(".cal-head");
@@ -8886,167 +9192,157 @@ function imprimirKPIs(){
 
   var claveCards  = clonarTarjetas(kpiClave).map(agregarMetaKpi);
   var nuevosCards = clonarTarjetas(kpiNuevos).map(agregarMetaKpi);
-  var calPanels   = clonarTarjetas(calidad).map(function(p){ return agrandarSvgs(p, 1.5); }).map(agregarMetaCal);
+  var calPanels   = clonarTarjetas(calidad).map(function(p){ return agrandarSvgs(p, 1.05); }).map(agregarMetaCal);
 
-  function miniHeader(seccion){
-    return '<div class="hoja-header"><img src="'+logoSrc+'" alt="SI">'
-      + '<div class="hoja-header-tit"><b>Suministros Industriales SI</b><span>Centro de Servicio</span></div>'
-      + '<div class="hoja-header-sec">'+seccion+'</div>'
-      + '<div class="hoja-header-fecha">'+fechaTxt+'</div></div>';
+  var TOTAL_HOJAS = 6;
+  function hoja(num, titulo, cuerpo){
+    return '<div class="hoja"><div class="hoja-inner">'
+      + '<div class="hoja-header">'
+      +   '<div><h2>'+titulo+'</h2><span>Centro de Servicio &middot; '+fechaTxt+'</span></div>'
+      +   '<div class="hoja-header-marca"><img src="'+logoSrc+'" alt="SI"><span>'+num+' / '+TOTAL_HOJAS+'</span></div>'
+      + '</div>' + cuerpo + '</div></div>';
   }
+  function tarjetas(lista){ return '<div class="kpi-stack">'+htmlDe(lista)+'</div>'; }
 
   var paginas = [
     '<div class="hoja portada">'
-      + '<img class="portada-logo" src="'+logoSrc+'" alt="Suministros Industriales SI">'
-      + '<h1>Suministros Industriales SI</h1>'
-      + '<p class="portada-sub">Indicadores de calidad y desempeño &mdash; Centro de Servicio</p>'
-      + '<p class="portada-fecha">'+fechaTxt+'</p>'
-    + '</div>',
-    '<div class="hoja"><div class="hoja-inner">'+miniHeader("Indicadores clave (1/2)")+'<div class="kpi-stack">'+htmlDe(claveCards.slice(0,3))+'</div></div></div>',
-    '<div class="hoja"><div class="hoja-inner">'+miniHeader("Indicadores clave (2/2)")+'<div class="kpi-stack">'+htmlDe(claveCards.slice(3,6))+'</div></div></div>',
-    '<div class="hoja"><div class="hoja-inner">'+miniHeader("Nuevos indicadores (1/2)")+'<div class="kpi-stack">'+htmlDe(nuevosCards.slice(0,4))+'</div></div></div>',
-    '<div class="hoja"><div class="hoja-inner">'+miniHeader("Nuevos indicadores (2/2)")+'<div class="kpi-stack">'+htmlDe(nuevosCards.slice(4,7))+'</div></div></div>',
-    '<div class="hoja hoja-final"><div class="hoja-inner">'+miniHeader("Calidad y cumplimiento")+'<div class="calidad-grid-print">'+htmlDe(calPanels)+'</div></div></div>'
+      + '<div class="portada-lado"><div class="portada-chip"><img src="'+logoSrc+'" alt="Suministros Industriales SI"></div>'
+      +   '<div class="portada-lado-sub">Centro de Servicio</div></div>'
+      + '<div class="portada-cuerpo">'
+      +   '<p class="portada-ante">Suministros Industriales SI</p>'
+      +   '<h1>Indicadores de calidad<br>y desempe&ntilde;o</h1>'
+      +   '<span class="portada-fecha">'+fechaTxt+'</span>'
+      + '</div></div>',
+    hoja(2, "Indicadores clave (1/2)",  tarjetas(claveCards.slice(0,3))),
+    hoja(3, "Indicadores clave (2/2)",  tarjetas(claveCards.slice(3,6))),
+    hoja(4, "Nuevos indicadores (1/2)", tarjetas(nuevosCards.slice(0,4))),
+    hoja(5, "Nuevos indicadores (2/2)", tarjetas(nuevosCards.slice(4,7))),
+    hoja(6, "Calidad y cumplimiento", '<div class="calidad-grid-print">'+htmlDe(calPanels)+'</div>')
   ];
 
   var ventana = window.open("", "_blank");
   ventana.document.write(`<!DOCTYPE html><html lang="es"><head>
     <meta charset="UTF-8"><title>Indicadores — Centro de Servicio SI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
       :root{
-        --navy:#0c1e35; --azul:#12325a; --azul-claro:#1d5496; --azul-medio:#2563a8; --azul-acento:#3b82c4;
-        --azul-bg:#e8f0fb; --blanco:#ffffff; --fondo:#eef1f6; --gris:#dde3ec; --gris-texto:#485568; --gris-oscuro:#3d4a5c;
-        --verde:#0e7a3c; --rojo:#991b1b; --grad-marca: linear-gradient(90deg,#f2741a 0%,#a0228e 52%,#1d5496 100%);
+        --navy:#0c1e35; --azul:#12325a; --azul-claro:#1d5496; --azul-medio:#2563a8;
+        --gris:#dde3ec; --gris-texto:#5b6778; --gris-oscuro:#1a2433; --fondo:#f1f4f8;
+        --verde:#0e7a3c; --rojo:#991b1b;
+        --rd-fondo:#f4f6fa; --rd-borde:#e3e8ef; --rd-texto:#1a2433; --rd-texto-2:#5b6778; --rd-texto-3:#7c8798; --rd-hover:#eef1f5;
       }
       *{ box-sizing:border-box; margin:0; padding:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-      html, body{ background:#e5e7eb; }
-      body{ font-family: Arial, sans-serif; color:#1f2937; }
+      html, body{ background:#d9dee6; }
+      body{ font-family:'Inter',"Segoe UI",system-ui,Roboto,Arial,sans-serif; color:var(--rd-texto); }
 
-      /* ===== PÁGINAS (horizontal / landscape) ===== */
-      /* Alto FIJO (no min-height): así cada bloque siempre imprime en exactamente
-         una hoja — si el contenido creciera de más, se recorta en vez de generar
-         una 7ª página, para garantizar siempre 6 páginas en el PDF/impresión. */
-      .hoja{
-        background:#fff; width:11in; height:8.5in; margin:0 auto 18px; overflow:hidden;
-        page-break-after:always; break-after:page;
-      }
+      /* Alto FIJO: cada hoja imprime siempre en exactamente una página (6 en total) */
+      .hoja{ background:var(--rd-fondo); width:11in; height:8.5in; margin:0 auto 18px; overflow:hidden; page-break-after:always; break-after:page; }
       .hoja:last-child{ page-break-after:auto; break-after:auto; margin-bottom:0; }
-      .hoja-inner{ padding:0.5in 0.6in; height:7.5in; box-sizing:border-box; display:flex; flex-direction:column; overflow:hidden; }
+      .hoja-inner{ padding:0.42in 0.5in; height:8.5in; display:flex; flex-direction:column; overflow:hidden; }
 
       /* ===== PORTADA ===== */
-      .portada{ display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:14px; }
-      .portada-logo{ height:130px; width:auto; margin-bottom:14px; }
-      .portada h1{ font-size:2.4rem; color:var(--navy); }
-      .portada-sub{ font-size:1.35rem; color:var(--gris-texto); font-weight:600; }
-      .portada-fecha{ font-size:1.15rem; color:var(--gris-texto); margin-top:34px; padding-top:18px; border-top:2px solid var(--gris); }
+      .portada{ display:grid; grid-template-columns:3.1in 1fr; background:#fff; }
+      .portada-lado{ background:var(--azul); color:#c9d6ea; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px; }
+      .portada-chip{ background:#fff; border-radius:16px; padding:18px 20px; }
+      .portada-chip img{ display:block; width:2in; height:auto; }
+      .portada-lado-sub{ font-size:0.85rem; font-weight:600; letter-spacing:.12em; text-transform:uppercase; }
+      .portada-cuerpo{ display:flex; flex-direction:column; justify-content:center; align-items:flex-start; padding:0 0.75in; }
+      .portada-ante{ font-size:1rem; font-weight:600; color:var(--azul-medio); margin-bottom:10px; }
+      .portada h1{ font-size:3rem; font-weight:600; letter-spacing:-.025em; line-height:1.12; }
+      .portada-fecha{ margin-top:22px; font-size:1.05rem; font-weight:600; background:var(--rd-hover); border-radius:99px; padding:8px 18px; }
 
-      /* ===== MINI-HEADER DE CADA HOJA ===== */
-      .hoja-header{ display:flex; align-items:center; gap:14px; border-bottom:3px solid var(--navy); padding-bottom:10px; margin-bottom:18px; flex-shrink:0; }
-      .hoja-header img{ height:34px; width:auto; }
-      .hoja-header-tit{ display:flex; flex-direction:column; line-height:1.2; }
-      .hoja-header-tit b{ font-size:0.9rem; color:var(--navy); }
-      .hoja-header-tit span{ font-size:0.74rem; color:var(--gris-texto); }
-      .hoja-header-sec{ margin-left:auto; font-size:1rem; font-weight:800; color:var(--navy); text-transform:uppercase; letter-spacing:0.5px; }
-      .hoja-header-fecha{ font-size:0.78rem; color:var(--gris-texto); margin-left:20px; white-space:nowrap; }
+      /* ===== ENCABEZADO DE CADA HOJA ===== */
+      .hoja-header{ display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:16px; flex-shrink:0; }
+      .hoja-header h2{ font-size:1.65rem; font-weight:600; letter-spacing:-.02em; }
+      .hoja-header span{ font-size:0.85rem; color:var(--rd-texto-3); }
+      .hoja-header-marca{ display:flex; align-items:center; gap:14px; }
+      .hoja-header-marca img{ height:34px; width:auto; background:#fff; border:1px solid var(--rd-borde); border-radius:8px; padding:4px 8px; }
 
-      /* ===== KPI — tarjetas grandes en grid de 2 columnas =====
-         En horizontal sobra ancho y falta alto, así que las tarjetas se acomodan
-         en 2 columnas (en vez de apiladas) para aprovechar el ancho de la hoja.
-         min-height:0 en el grid y en la tarjeta es necesario: sin eso, una fila
-         "1fr" no se encoge por debajo del contenido mínimo y desborda la página
-         (mismo problema ya resuelto en .calidad-grid-print). */
+      /* ===== TARJETAS KPI ===== (min-height:0 para que las filas 1fr no desborden la hoja) */
       .kpi-stack{ flex:1; min-height:0; display:grid; grid-template-columns:repeat(2,1fr); grid-auto-rows:1fr; gap:14px; }
-      .kpi-card{
-        position:relative; min-height:0; background:var(--blanco); border-radius:16px; padding:16px 24px;
-        border:1px solid #e5e9f0; box-shadow:0 2px 10px rgba(12,30,53,0.06);
-        display:flex; flex-direction:column; justify-content:center; gap:8px; overflow:hidden;
-      }
+      .kpi-card{ position:relative; min-height:0; background:#fff; border:1px solid var(--rd-borde); border-radius:14px; padding:18px 26px; display:flex; flex-direction:column; justify-content:center; gap:9px; overflow:hidden; }
       .kpi-card.kpi-span2{ grid-column:1 / -1; }
-      .kpi-card::after{
-        content:""; position:absolute; right:-30px; top:-30px; width:110px; height:110px; border-radius:50%;
-        background: color-mix(in srgb, var(--kpi-color,#2563a8) 9%, transparent); pointer-events:none;
-      }
-      .kpi-head{ display:flex; align-items:center; flex-wrap:wrap; gap:16px; position:relative; z-index:1; }
-      /* Badge "▲/▼ Meta" — hacia dónde queremos que se mueva el número. Se
-         empuja al extremo derecho de kpi-head/cal-head con margin-left:auto,
-         usando el mismo color de acento de la tarjeta (--kpi-color en KPIs,
-         --cal-accent en paneles de calidad) para no meter un color nuevo. */
-      .kpi-meta{
-        margin-left:auto; display:flex; align-items:center; gap:4px; flex-shrink:0;
-        font-size:0.72rem; font-weight:800; letter-spacing:0.3px; white-space:nowrap;
-        padding:3px 10px; border-radius:20px;
-        background: color-mix(in srgb, var(--kpi-color, var(--cal-accent, #2563a8)) 14%, white);
-        color: var(--kpi-color, var(--cal-accent, #2563a8));
-        border:1px solid color-mix(in srgb, var(--kpi-color, var(--cal-accent, #2563a8)) 35%, transparent);
-      }
-      .kpi-ico{
-        width:56px; height:56px; border-radius:16px; flex-shrink:0; display:flex; align-items:center; justify-content:center;
-        background: linear-gradient(135deg, var(--kpi-color,#2563a8), color-mix(in srgb, var(--kpi-color,#2563a8) 68%, #000));
-      }
-      .kpi-ico svg{ width:28px; height:28px; stroke:#fff; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-      .kpi-ico svg.fill{ fill:#fff; stroke:none; }
-      .kpi-tag{ font-size:1rem; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; color:var(--gris-texto); line-height:1.2; }
-      .kpi-number{ font-size:3.1rem; font-weight:800; color:var(--navy); line-height:1; letter-spacing:-1px; position:relative; z-index:1; }
-      .kpi-label{ font-size:1.05rem; font-weight:700; color:var(--gris-oscuro); position:relative; z-index:1; }
-      .kpi-sub{ font-size:0.92rem; color:var(--gris-texto); line-height:1.3; position:relative; z-index:1; }
+      .kpi-head{ display:flex; align-items:center; gap:13px; }
+      .kpi-ico{ width:48px; height:48px; border-radius:12px; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:color-mix(in srgb, var(--kpi-color,#2563a8) 12%, #fff); }
+      .kpi-ico svg{ width:25px; height:25px; stroke:var(--kpi-color,#2563a8); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+      .kpi-ico svg.fill{ fill:var(--kpi-color,#2563a8); stroke:none; }
+      .kpi-tag{ font-size:1.1rem; font-weight:500; color:var(--rd-texto-2); line-height:1.2; }
+      .kpi-number{ font-size:4rem; font-weight:600; letter-spacing:-.03em; line-height:1; }
+      .kpi-label{ font-size:1.15rem; font-weight:600; }
+      .kpi-sub{ font-size:0.95rem; color:var(--rd-texto-3); line-height:1.3; }
+      .kpi-meta{ margin-left:auto; flex-shrink:0; white-space:nowrap; font-size:0.78rem; font-weight:600; padding:4px 12px; border-radius:99px;
+        background:color-mix(in srgb, var(--kpi-color, var(--cal-accent, #2563a8)) 12%, #fff);
+        color:var(--kpi-color, var(--cal-accent, #2563a8)); }
 
-      /* ===== CALIDAD Y CUMPLIMIENTO — última hoja, 2x2 a toda página =====
-         min-height:0 en .cal-panel es necesario: sin eso, un grid con filas "1fr"
-         nunca se encoge por debajo del contenido mínimo de cada tarjeta y la hoja
-         se desbordaba (7ª página fantasma). Con min-height:0 + overflow:hidden en
-         el panel, cada tarjeta se ajusta siempre al alto disponible de su celda. */
+      /* Mini gráficas de las tarjetas (barra y anillo) */
+      .rd-viz{ margin-top:6px; }
+      .rd-bar{ position:relative; height:10px; border-radius:99px; background:var(--rd-hover); }
+      .rd-bar-fill{ height:100%; border-radius:99px; }
+      .rd-meta{ position:absolute; left:50%; top:-4px; width:2px; height:18px; background:var(--rd-texto-2); border-radius:2px; }
+      .rd-viz-txt{ font-size:0.88rem; color:var(--rd-texto-3); margin-top:7px; }
+      .rd-verde{ background:var(--verde); stroke:var(--verde); }
+      .rd-ambar{ background:#d08a00; stroke:#d08a00; }
+      .rd-rojo{ background:#c0392b; stroke:#c0392b; }
+      .kpi-card.rd-con-anillo{ padding-right:150px; }
+      .rd-ring{ position:absolute; right:28px; bottom:28px; width:104px; height:104px; }
+      .rd-ring svg{ width:100%; height:100%; transform:rotate(-90deg); }
+      .rd-ring circle{ fill:none; stroke-width:4; }
+      .rd-ring .rd-ring-bg{ stroke:var(--rd-hover); }
+      .rd-ring .rd-ring-fg{ stroke-linecap:round; background:none; }
+
+      /* ===== CALIDAD Y CUMPLIMIENTO — 2x2 ===== */
       .calidad-grid-print{ flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:14px; }
-      .cal-panel{
-        height:100%; min-height:0; box-sizing:border-box; background:var(--blanco); border-radius:16px; padding:12px 18px 14px;
-        border:1px solid #e5e9f0; border-top:5px solid var(--cal-accent); box-shadow:0 2px 10px rgba(12,30,53,0.06);
-        display:flex; flex-direction:column; overflow:hidden;
-      }
-      .cal-head{ display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:6px; margin-bottom:2px; }
-      .cal-title{ font-size:1rem; font-weight:800; color:var(--gris-oscuro); }
-      .cal-sub{ font-size:0.86rem; color:var(--gris-texto); margin-bottom:7px; }
+      .cal-panel{ height:100%; min-height:0; background:#fff; border:1px solid var(--rd-borde); border-radius:14px; padding:14px 18px; display:flex; flex-direction:column; overflow:hidden; }
+      .cal-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:2px; }
+      .cal-title{ font-size:1rem; font-weight:600; display:flex; align-items:center; gap:8px; }
+      .cal-title::before{ content:""; width:9px; height:9px; border-radius:50%; background:var(--cal-accent); }
+      .cal-sub{ font-size:0.82rem; color:var(--rd-texto-3); margin-bottom:7px; }
       .cal-row{ display:flex; gap:20px; align-items:center; }
-      .cal-legend{ display:flex; flex-direction:column; gap:7px; font-size:0.98rem; }
+      .cal-legend{ display:flex; flex-direction:column; gap:7px; font-size:0.94rem; }
       .cal-legend .li{ display:flex; align-items:center; gap:9px; }
-      .cal-legend .dot{ width:12px; height:12px; border-radius:4px; flex-shrink:0; }
-      .cal-legend .lbl{ color:var(--gris-texto); flex:1; }
-      .cal-legend .val{ font-weight:800; color:var(--gris-oscuro); }
-      .cal-stat-line{ margin-top:6px; font-size:0.92rem; color:var(--gris-texto); background:var(--fondo); padding:6px 10px; border-radius:9px; }
-      .cal-stat-pair{ display:flex; gap:13px; }
-      .cal-stat-tile{ flex:1; background:var(--fondo); border-radius:12px; padding:9px 12px; }
-      .cal-stat-tile .n{ font-size:1.8rem; font-weight:800; line-height:1; }
-      .cal-stat-tile .l{ font-size:0.8rem; font-weight:700; color:var(--gris-texto); text-transform:uppercase; letter-spacing:0.3px; margin-top:4px; }
-      .cal-stat-tile .p{ font-size:0.85rem; color:var(--gris-texto); margin-top:2px; }
-      .cal-trend-label{ font-size:0.8rem; font-weight:700; color:var(--gris-texto); text-transform:uppercase; letter-spacing:0.3px; margin-top:7px; }
+      .cal-legend .dot{ width:11px; height:11px; border-radius:50%; flex-shrink:0; }
+      .cal-legend .lbl{ color:var(--rd-texto-2); flex:1; }
+      .cal-legend .val{ font-weight:600; }
+      .cal-stat-line{ margin-top:6px; font-size:0.88rem; color:var(--rd-texto-2); background:var(--rd-fondo); padding:6px 10px; border-radius:8px; }
+      .cal-stat-pair{ display:flex; gap:12px; }
+      .cal-stat-tile{ flex:1; background:var(--rd-fondo); border-radius:10px; padding:8px 12px; }
+      .cal-stat-tile .n{ font-size:1.7rem; font-weight:600; line-height:1; }
+      .cal-stat-tile .l{ font-size:0.8rem; font-weight:600; margin-top:4px; }
+      .cal-stat-tile .p{ font-size:0.78rem; color:var(--rd-texto-3); margin-top:2px; }
+      .cal-trend-label{ font-size:0.78rem; font-weight:600; color:var(--rd-texto-2); margin-top:7px; }
       .cal-trend{ display:flex; align-items:flex-end; gap:4px; height:40px; margin-top:5px; }
       .cal-trend-bar{ flex:1; border-radius:3px 3px 0 0; min-height:2px; }
       .cal-trend-labels{ display:flex; gap:4px; margin-top:3px; }
-      .cal-trend-labels span{ flex:1; text-align:center; font-size:0.68rem; color:var(--gris-texto); }
+      .cal-trend-labels span{ flex:1; text-align:center; font-size:0.68rem; color:var(--rd-texto-3); }
       .cal-detail-list{ margin-top:6px; display:flex; flex-direction:column; gap:5px; overflow:hidden; }
-      .cal-detail-item{ font-size:0.85rem; padding:6px 9px; background:var(--fondo); border-radius:9px; border-left:4px solid var(--cal-accent); }
-      .cal-detail-item .f{ font-weight:700; color:var(--gris-oscuro); }
-      .cal-detail-item .m{ color:var(--gris-texto); margin-top:2px; }
+      .cal-detail-item{ font-size:0.82rem; padding:5px 9px; background:var(--rd-fondo); border-radius:8px; }
+      .cal-detail-item .f{ font-weight:600; }
+      .cal-detail-item .m{ color:var(--rd-texto-2); margin-top:2px; }
       .cal-gauge-wrap{ display:flex; align-items:center; gap:20px; }
-      .cal-gauge-num{ font-size:2.1rem; font-weight:800; }
-      .cal-divlist{ margin-top:6px; display:flex; flex-direction:column; gap:5px; overflow:hidden; }
-      .cal-divrow{ display:grid; grid-template-columns:72px 1fr 54px; align-items:center; gap:9px; font-size:0.92rem; }
-      .cal-divrow .folio{ font-weight:700; color:var(--gris-oscuro); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-      .cal-divtrack{ position:relative; height:17px; background:var(--gris); border-radius:5px; overflow:hidden; }
+      .cal-gauge-num{ font-size:2.1rem; font-weight:600; }
+      .cal-divlist{ margin-top:5px; display:flex; flex-direction:column; gap:3px; overflow:hidden; }
+      .cal-divrow{ display:grid; grid-template-columns:72px 1fr 54px; align-items:center; gap:9px; font-size:0.82rem; line-height:1.15; }
+      .cal-divrow .folio{ font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .cal-divtrack{ position:relative; height:11px; background:var(--rd-hover); border-radius:99px; overflow:hidden; }
       .cal-divzero{ position:absolute; left:50%; top:0; bottom:0; width:1px; background:rgba(0,0,0,0.15); }
-      .cal-divbar{ position:absolute; top:2px; bottom:2px; border-radius:4px; }
-      .cal-divval{ text-align:right; font-weight:700; }
-      .cal-empty{ font-size:0.98rem; color:var(--gris-texto); padding:10px 0; }
+      .cal-divbar{ position:absolute; top:2px; bottom:2px; border-radius:99px; }
+      .cal-divval{ text-align:right; font-weight:600; }
+      .cal-empty{ font-size:0.94rem; color:var(--rd-texto-3); padding:10px 0; }
 
       @media print{
         @page{ size: letter landscape; margin: 0; }
         html, body{ background:#fff; }
-        .hoja{ margin:0; width:auto; min-height:0; }
+        .hoja{ margin:0; }
       }
     </style></head><body>
     ${paginas.join("")}
     </body></html>`);
   ventana.document.close();
   ventana.focus();
-  setTimeout(() => ventana.print(), 400);
+  let impreso = false;
+  const imprimir = () => { if(!impreso){ impreso = true; ventana.print(); } };
+  ventana.addEventListener("load", () => setTimeout(imprimir, 400));
+  setTimeout(imprimir, 2500);
 }
 
 // Hoja de logística de la semana (próximos 7 días) para dejar en el taller — mismo
