@@ -3753,7 +3753,7 @@ function datosFila(o, esAdmin){
       <button class="btn-ver" onclick="verDetalleGeneral('${o.id}','${esc(identificador)}')">Ver detalle</button>
       <button class="btn-corr" style="background:#0e7a3c" onclick="generarQROrden('${o.id}','${esc(identificador)}')">🏷️ QR</button>
       ${!o.reporteGeneralCompletado && !["endiagnostico","noautorizado"].includes(normEstado(o.estado))
-        ? `<a class="btn-corr" style="background:#1d5496;text-decoration:none;display:inline-block" href="formulario_general.html?folio=${encodeURIComponent(o.folio)}">&#9997; Continuar</a>`
+        ? `<a class="btn-corr" style="background:#1d5496;text-decoration:none;display:inline-block" href="formulario_general.html?folio=${encodeURIComponent(o.folio)}&orden=${o.id}">&#9997; Continuar</a>`
         : ''}
       ${normEstado(o.estado)==="terminado"
         ? `<button class="btn-corr" style="background:#1b7a34" onclick="abrirModalEntrega('${o.id}','${esc(identificador)}')">&#128230; Entregar</button>`
@@ -7317,15 +7317,8 @@ async function cancelarPreRegistro(id, folio){
     await fetch(`/.netlify/functions/airtable?table=${TABLE_ID}&recordId=${id}`, {
       method: "DELETE", headers:{}
     });
-    // Borrar también el registro de BORRADORES asociado (por folio)
-    const formula = encodeURIComponent(`{${BF_SERIE}}="${folio}"`);
-    const bfRes = await fetch(`/.netlify/functions/airtable?table=${TABLA_BORRADORES}&filterByFormula=${formula}&returnFieldsByFieldId=true`, { headers:{} });
-    if(bfRes.ok){
-      const bfData = await bfRes.json();
-      for(const r of (bfData.records||[])){
-        await fetch(`/.netlify/functions/airtable?table=${TABLA_BORRADORES}&recordId=${r.id}`, { method:"DELETE", headers:{} }).catch(()=>{});
-      }
-    }
+    // Borrar también el registro de BORRADORES de esta orden
+    await borrarBorradoresDeOrden(id, folio);
     await cargarOrdenesYBorradores();
   } catch(e){ alert("No se pudo cancelar el pre-registro."); }
 }
@@ -7406,6 +7399,20 @@ function imprimirEtiquetaQR(){
   window.print();
 }
 
+/* Borra solo los borradores de ESTA orden. Uno sin orden anotada se borra únicamente si
+   ninguna otra orden comparte la serie/folio (antes se llevaba los del duplicado). */
+async function borrarBorradoresDeOrden(id, clave){
+  if(!clave) return;
+  const res = await fetch(`/.netlify/functions/airtable?table=${TABLA_BORRADORES}&filterByFormula=${encodeURIComponent(`OR({${BF_SERIE}}="${clave}",{fldMA3Ig8BrtbGNEH}="${id}")`)}&returnFieldsByFieldId=true`, { headers:{} });
+  if(!res.ok) return;
+  const compartida = allOrdenes.some(o => o.id !== id && (o.serie === clave || o.folio === clave));
+  for(const r of ((await res.json()).records || [])){
+    const dueno = r.fields["fldMA3Ig8BrtbGNEH"];
+    if(dueno === id || (!dueno && !compartida))
+      await fetch(`/.netlify/functions/airtable?table=${TABLA_BORRADORES}&recordId=${r.id}`, { method:"DELETE", headers:{} }).catch(()=>{});
+  }
+}
+
 /* ============================================================
    ELIMINAR ORDEN (Admin) — borra la orden y en cascada todo lo
    ligado a ella (checklist, pintura, evidencia, reportes general,
@@ -7433,7 +7440,7 @@ async function eliminarOrdenCascada(id, identificador){
     await borrarLigados(TABLA_PINTURA,   `FIND("${id}", ARRAYJOIN({${F_PT_ORDEN_LINK}}))`);
     await borrarLigados(TABLA_EVIDENCIA, `FIND("${id}", ARRAYJOIN({${F_EV_ORDEN_LINK}}))`);
     await borrarLigados(TABLA_REPORTES_GENERAL, `FIND("${id}", ARRAYJOIN({${F_RG_ORDEN_LINK}}))`);
-    if(clave) await borrarLigados(TABLA_BORRADORES, `{${BF_SERIE}}="${clave}"`);
+    await borrarBorradoresDeOrden(id, clave);
 
     await fetch(`/.netlify/functions/airtable?table=${TABLE_ID}&recordId=${id}`, {
       method: "DELETE", headers:{}

@@ -1070,6 +1070,11 @@ let _borradorPendiente = null;
 let _autoSaveInterval = null;
 let _borradorYaRestaurado = false;
 let _bfRecordId = null; // ID del registro en TABLA_BORRADORES de Airtable
+let _serieLigada = "";        // serie a la que pertenece lo capturado en pantalla
+let _bfFusionado = null;      // borrador de Airtable ya comparado antes de escribirle encima
+let _bfSinFusion = false;     // el técnico eligió "Empezar de nuevo"
+let _autoLlenados = [];       // campos llenados solos desde la orden
+let _revisandoSerie = false;
 
 /* ============================================================
    FASE 4 (continuidad multidispositivo) — SUBIDA PROGRESIVA DE FOTOS
@@ -1229,7 +1234,9 @@ async function avanzar(desde){
 
   // Pantalla 0 → crear/buscar orden
   if(desde === 0){
+    if(await revisarCambioDeSerie()) return;
     const serie = document.getElementById("numSerie").value.trim();
+    _serieLigada = serie.toUpperCase();
     const statusEl = document.getElementById("ordenStatus");
     statusEl.classList.remove("hidden","error","success");
     statusEl.textContent = "🔄 Buscando / creando orden de servicio...";
@@ -1607,8 +1614,9 @@ async function continuarBorrador(serie){
   const datos = await buscarEnDB(serie);
   if(!datos) return;
   _borradorYaRestaurado = true;
+  _serieLigada = serie.toUpperCase();
   _borradorPendiente = { datos };
-  restaurarBorradorCompleto(datos);
+  restaurarBorradorCompleto(await prepararBorradorLocal(datos, serie));
 }
 
 function iniciarNuevoMotor(){
@@ -1636,6 +1644,7 @@ function actualizarProgresoBorradorAT(){
 async function _ejecutarSyncBorradorAT(){
   const serie = document.getElementById("numSerie").value.trim().toUpperCase();
   if(!serie) return;
+  if(serie !== _serieLigada || _borradorPendiente) return;
 
   // Sin orden real en ORDENES no se crea registro en BORRADORES. Antes el debounce se
   // disparaba mientras el técnico todavía tecleaba la serie y cada prefijo dejaba un
@@ -1757,14 +1766,38 @@ async function _ejecutarSyncBorradorAT(){
   try{
     if(!_bfRecordId){
       _bfRecordId = await resolverBorradorMaestro(ordenRecordId, serie);
+      if(_bfRecordId === undefined){ _bfRecordId = null; throw new Error("sin conexión"); } // no crear duplicado
     }
 
+    // Antes de escribir encima de un borrador existente, se rescatan las respuestas que tenga de más
+    if(_bfRecordId && _bfFusionado !== _bfRecordId && !_bfSinFusion){
+      const r = await fetch(`/.netlify/functions/airtable?table=${TABLA_BORRADORES}&recordId=${_bfRecordId}&returnFieldsByFieldId=true`);
+      if(!r.ok) throw new Error("no se pudo leer el borrador");
+      let previo = {};
+      try{ previo = JSON.parse((await r.json()).fields?.[BF.datosJson] || "{}"); }catch(e){}
+      let cambio = false;
+      Object.entries(previo.checklistRespuestas || {}).forEach(([k, v]) => {
+        if(v && v.resultado && !respuestasChecklist[k]?.resultado){
+          respuestasChecklist[k] = { ...v, fotos: respuestasChecklist[k]?.fotos || [] };
+          cambio = true;
+        }
+      });
+      _bfFusionado = _bfRecordId;
+      if(cambio){
+        repintarChecklistDesdeDatos(); restaurarUIChecklist();
+        _syncRepetirMaestro = true;
+        return; // el finally vuelve a correr ya con todo junto
+      }
+    }
+    campos[BF.datosJson] = JSON.stringify({ ...JSON.parse(campos[BF.datosJson]), _ts: Date.now() });
+
     if(_bfRecordId){
-      await fetch(`/.netlify/functions/airtable?table=${TABLA_BORRADORES}&recordId=${_bfRecordId}`, {
+      const rp = await fetch(`/.netlify/functions/airtable?table=${TABLA_BORRADORES}&recordId=${_bfRecordId}`, {
         method: "PATCH",
         headers:{ "Content-Type":"application/json" },
         body: JSON.stringify({ fields: campos })
       });
+      if(!rp.ok) throw new Error("no se pudo guardar el borrador");
     } else {
       const crea = await fetch(`/.netlify/functions/airtable?table=${TABLA_BORRADORES}`, {
         method: "POST",
@@ -1796,6 +1829,8 @@ async function _ejecutarSyncBorradorAT(){
    del mismo motor (un motor puede volver al C.S. varias veces con la misma serie). */
 async function resolverBorradorMaestro(ordenRecId, serie){
   try{
+    const ping = await fetch(`/.netlify/functions/airtable?table=${TABLA_BORRADORES}&pageSize=1`);
+    if(!ping.ok) return undefined;
     if(ordenRecId){
       const porOrden = await traerBorradoresMaestro(`{${BF.ordenRecordId}}="${ordenRecId}"`);
       if(porOrden.length) return ordenarBorradoresPorFrescuraMaestro(porOrden)[0].id;
@@ -1805,7 +1840,7 @@ async function resolverBorradorMaestro(ordenRecId, serie){
       porSerie.filter(r => !r.fields?.[BF.ordenRecordId])
     );
     return legacy.length ? legacy[0].id : null;
-  } catch(e){ return null; }
+  } catch(e){ return undefined; } // undefined = no se pudo consultar; null = no hay borrador
 }
 
 async function traerBorradoresMaestro(formulaCruda){
@@ -1967,6 +2002,86 @@ async function eliminarBorradorLista(serie){
 
 
 /* ============================================================
+   CANDADO DE SERIE (2026-12-28, C2609291102 quedó con datos del 1117)
+   Lo capturado pertenece a UNA serie: nunca se guarda bajo otra.
+   ============================================================ */
+function hayCapturaMaestro(){
+  return Object.values(respuestasChecklist).some(v => v && (v.resultado || v.descripcion || (v.fotos || []).length))
+    || [fotosRecepcion, fotosDanosRecepcion, fotosPlacaRecepcion, fotosAdherencia, fotosTrabajoTerminado, fotosEmbalajeFinal].some(a => a.length)
+    || ["condicionEmbalaje","estadoFisicoMotor","observacionesRecepcion","m1"].some(id => document.getElementById(id)?.value)
+    || !!(recepcionEnviada || checklistYaEnviado || pinturaEnviada);
+}
+
+// Devuelve true si el llamador debe detenerse (se regresó la serie o se va a recargar).
+async function revisarCambioDeSerie(){
+  if(_revisandoSerie) return true;
+  const campo = document.getElementById("numSerie");
+  const nueva = campo.value.trim().toUpperCase();
+  if(!_serieLigada || !nueva || nueva === _serieLigada) return false;
+
+  if(!hayCapturaMaestro()){
+    // Nada capturado: se sueltan los ligados del equipo anterior y se sigue en la misma pantalla
+    ordenRecordId = null; _bfRecordId = null; _bfFusionado = null; _bfSinFusion = false;
+    ckRecordIdGlobal = null; evidenciaRecordIdGlobal = null; _ultimoSyncMaestro = null;
+    _colaFotosBorradorMaestro = []; _borradorPendiente = null; _borradorYaRestaurado = false;
+    _autoLlenados.forEach(id => { const el = document.getElementById(id); if(el) el.value = ""; });
+    _autoLlenados = []; _serieLigada = "";
+    return false;
+  }
+
+  _revisandoSerie = true;
+  const anterior = _serieLigada;
+  campo.value = anterior; // mientras se decide, el guardado sigue siendo del equipo anterior
+  if(!confirm(`Tienes avance capturado del motor ${anterior}.\n\nACEPTAR = es OTRO motor: se guarda el avance de ${anterior} y se abre ${nueva} en limpio.\nCANCELAR = seguir con ${anterior}.`)){
+    _revisandoSerie = false;
+    return true;
+  }
+  await guardarBorrador();
+  clearTimeout(_atSyncTimer);
+  await _ejecutarSyncBorradorAT();
+  for(let i = 0; i < 100 && (_syncEnVueloMaestro || _procesandoColaFotosMaestro); i++)
+    await new Promise(r => setTimeout(r, 200));
+  _serieLigada = "__saliendo__";
+  location.href = `formulario_maestro.html?nueva=${encodeURIComponent(nueva)}`;
+  return true;
+}
+
+/* Une el borrador de este equipo con el del sistema SIN perder nada: lo que falta en uno se
+   toma del otro; si los dos tienen dato, gana el más reciente (o el de este equipo). */
+function combinarBorradores(local, nube){
+  if(!nube) return local;
+  if(!local) return nube;
+  if(local.ordenRecordId && nube.ordenRecordId && local.ordenRecordId !== nube.ordenRecordId) return local;
+  const vacio = v => v === undefined || v === null || v === "" || v === false ||
+    (Array.isArray(v) && !v.length) || (typeof v === "object" && Object.values(v).every(vacio));
+  const unir = (base, otro) => {
+    const out = { ...(otro || {}) };
+    Object.entries(base || {}).forEach(([k, v]) => { if(!vacio(v) || out[k] === undefined) out[k] = v; });
+    return out;
+  };
+  const nubeGana = (nube._ts || 0) > (local._ts || 0);
+  const base = nubeGana ? nube : local, otro = nubeGana ? local : nube;
+  const out = unir(base, otro);
+  out.recepcion = unir(base.recepcion, otro.recepcion);
+  const a = base.checklistRespuestas || {}, b = otro.checklistRespuestas || {};
+  out.checklistRespuestas = {};
+  new Set([...Object.keys(a), ...Object.keys(b)]).forEach(k => {
+    const x = a[k], y = b[k];
+    if(!x || !y){ out.checklistRespuestas[k] = x || y; return; }
+    out.checklistRespuestas[k] = (!x.resultado && y.resultado) ? unir(y, x) : unir(x, y);
+  });
+  out.etapasDesc = [0,1].map(i => (base.etapasDesc || [])[i] || (otro.etapasDesc || [])[i] || "");
+  return out;
+}
+
+async function prepararBorradorLocal(datos, serie){
+  if(datos.ordenRecordId) ordenRecordId = datos.ordenRecordId;
+  try{ datos = combinarBorradores(datos, await datosDesdeBorradorNube(serie)); }catch(e){}
+  await completarDesdeTablasReales(datos, serie);
+  return datos;
+}
+
+/* ============================================================
    VERIFICACIÓN LIVE DEL N° DE SERIE
    ============================================================ */
 function actualizarHeaderSerie(serie){
@@ -1977,10 +2092,12 @@ function actualizarHeaderSerie(serie){
 }
 
 async function verificarOrdenLive(){
+  if(await revisarCambioDeSerie()) return;
   const serie = document.getElementById("numSerie").value.trim();
   const statusEl = document.getElementById("ordenStatus");
   actualizarHeaderSerie(serie);
   if(!serie){ statusEl.classList.add("hidden"); return; }
+  _serieLigada = serie.toUpperCase();
 
   localStorage.setItem("maestro_ultima_serie", serie);
   statusEl.classList.remove("hidden","error","success");
@@ -2011,7 +2128,15 @@ async function verificarOrdenLive(){
     if(!resp.ok){ statusEl.classList.add("hidden"); return; }
     const data = await resp.json();
     if(data.records && data.records.length > 0){
-      const rec = data.records[0];
+      const estadoDe = r => { const e = r.fields[ORDENES_FIELDS.estado]; return String((e && e.name) || e || "").toLowerCase(); };
+      const activa = data.records.find(r => !/terminado|entregado/.test(estadoDe(r)));
+      const rec = activa || data.records[0];
+      // Serie tecleada a mano de un equipo en curso: antes de guardar nada se trae su avance del sistema
+      if(activa && !_borradorYaRestaurado && !hayCapturaMaestro()){
+        ordenRecordId = activa.id;
+        statusEl.textContent = "🔄 Recuperando avance guardado...";
+        if(await restaurarDesdeAirtableMaestro(serie)){ _borradorYaRestaurado = true; return; }
+      }
       // Recordar el ID de la orden desde YA. Antes solo se resolvía al enviar Recepción,
       // así que todo lo que pasara antes (incluido el borrador que se empieza a sincronizar)
       // se guardaba sin saber a qué orden pertenecía.
@@ -2020,14 +2145,16 @@ async function verificarOrdenLive(){
       const estadoRaw = rec.fields[ORDENES_FIELDS.estado];
       const estado = (estadoRaw && typeof estadoRaw === "object" ? estadoRaw.name : estadoRaw) || "";
       const normE = estado.toLowerCase();
-      if(cliente && !document.getElementById("cliente").value)
+      if(cliente && !document.getElementById("cliente").value){
         document.getElementById("cliente").value = cliente;
+        _autoLlenados.push("cliente");
+      }
       // Autocompletar también HP/Frame/Volts/SPEC si la orden ya los trae (ej. viene de un
       // diagnóstico previo autorizado) — mismo criterio que cliente, solo si el técnico no
       // escribió ya algo ahí.
       const autoLlenar = (id, valor) => {
         const el = document.getElementById(id);
-        if(el && !el.value && valor !== undefined && valor !== null && valor !== "") el.value = valor;
+        if(el && !el.value && valor !== undefined && valor !== null && valor !== ""){ el.value = valor; _autoLlenados.push(id); }
       };
       autoLlenar("motorHP", rec.fields[ORDENES_FIELDS.hp]);
       autoLlenar("motorFrame", rec.fields[ORDENES_FIELDS.frame]);
@@ -2110,6 +2237,7 @@ async function guardarBorrador(){
   if(!_db) return;
   const serie = document.getElementById("numSerie").value.trim();
   if(!serie) return;
+  if(serie.toUpperCase() !== _serieLigada || _borradorPendiente) return;
 
   let completas = 0;
   // Pantalla 0 — Datos Generales
@@ -2236,6 +2364,7 @@ async function guardarBorrador(){
 
 async function restaurarBorradorCompleto(datos){
   document.getElementById("modalBorrador").classList.add("hidden");
+  _serieLigada = String(datos.numSerie || "").trim().toUpperCase();
 
   const setVal = (id, val) => { const el = document.getElementById(id); if(el && val !== undefined) el.value = val; };
   setVal("numSerie",           datos.numSerie);
@@ -2465,7 +2594,8 @@ async function restaurarFotosBorradorMaestro(rec){
   return resultado;
 }
 
-async function restaurarDesdeAirtableMaestro(serie){
+// Lee el borrador guardado en el sistema (con sus fotos) sin pintar nada. null = no hay.
+async function datosDesdeBorradorNube(serie){
   try{
     const serieUp = serie.toUpperCase();
 
@@ -2517,7 +2647,7 @@ async function restaurarDesdeAirtableMaestro(serie){
     // Gana el que traiga MÁS avance real, no simplemente el más reciente: un sync tardío
     // puede haber escrito un snapshot casi vacío encima de uno bueno.
     candidatos.sort((a, b) => riquezaBorradorMaestro(b.parsed) - riquezaBorradorMaestro(a.parsed));
-    if(!candidatos.length) return false;
+    if(!candidatos.length) return null;
     const rec = candidatos[0].cand;
     const bd  = candidatos[0].parsed;
 
@@ -2528,6 +2658,9 @@ async function restaurarDesdeAirtableMaestro(serie){
     const checklistConFotos = {};
     Object.entries(bd.checklistRespuestas || {}).forEach(([k, v]) => {
       checklistConFotos[k] = { ...v, fotos: fotosRestauradas.checklistPorIndice[k] || [] };
+    });
+    Object.entries(fotosRestauradas.checklistPorIndice).forEach(([k, fotos]) => {
+      if(!checklistConFotos[k]) checklistConFotos[k] = { resultado:"", descripcion:"", fotos };
     });
 
     const datos = {
@@ -2560,7 +2693,17 @@ async function restaurarDesdeAirtableMaestro(serie){
       checklistOmitido: !!bd.checklistOmitido,
       pinturaEnviada: !!bd.pinturaEnviada,
       etapasDesc: bd.etapasDesc || [],
+      _ts: bd._ts || 0,
     };
+    return datos;
+  } catch(e){ return null; }
+}
+
+async function restaurarDesdeAirtableMaestro(serie){
+  try{
+    const serieUp = serie.toUpperCase();
+    const datos = await datosDesdeBorradorNube(serie);
+    if(!datos) return false;
 
     // El borrador de Airtable también puede venir pobre respecto a lo que ya está
     // guardado de verdad — se le rellenan los huecos desde las tablas reales.
@@ -3020,9 +3163,11 @@ function pesoRegistro(rec){
   return n;
 }
 
-function cargarBorrador(){
+async function cargarBorrador(){
   if(!_borradorPendiente) return;
-  restaurarBorradorCompleto(_borradorPendiente.datos);
+  document.getElementById("modalBorrador").classList.add("hidden");
+  const datos = _borradorPendiente.datos;
+  restaurarBorradorCompleto(await prepararBorradorLocal(datos, datos.serie || datos.numSerie));
 }
 
 let _etapasDescPendiente = [];
@@ -3030,6 +3175,7 @@ let _etapasDescPendiente = [];
 function descartarBorrador(){
   document.getElementById("modalBorrador").classList.add("hidden");
   _borradorPendiente = null;
+  _bfSinFusion = true;
 }
 
 /* ============================================================
@@ -5104,9 +5250,9 @@ window.addEventListener("DOMContentLoaded", async () => {
       // respecto a lo que de verdad hay en Airtable — y con la bandera en falso, el
       // formulario vuelve a hacer POST y crea un registro DUPLICADO. Se cotejan contra
       // las tablas reales antes de pintar nada.
-      await completarDesdeTablasReales(datos, serieDesdeUrl);
+      _serieLigada = serieDesdeUrl.trim().toUpperCase();
       _borradorPendiente = { datos };
-      restaurarBorradorCompleto(datos);
+      restaurarBorradorCompleto(await prepararBorradorLocal(datos, serieDesdeUrl));
     } else {
       // No hay borrador local en este dispositivo — antes de rendirse, intentar
       // reconstruir desde lo que la Fase 3 ya sincronizó a BORRADORES en Airtable.
@@ -5120,6 +5266,11 @@ window.addEventListener("DOMContentLoaded", async () => {
         if(!recuperadoDeTablas) verificarOrdenLive();
       }
     }
+  } else if(new URLSearchParams(window.location.search).get("nueva")){
+    // Viene del candado de serie: equipo distinto, formulario en limpio
+    document.getElementById("numSerie").value = new URLSearchParams(window.location.search).get("nueva");
+    history.replaceState(null, "", "formulario_maestro.html");
+    await verificarOrdenLive();
   } else {
     // Mostrar todos los borradores activos (puede haber varios motores en progreso)
     // Escape hatch: ?sinborradores=1 abre el formulario sin leer los borradores locales

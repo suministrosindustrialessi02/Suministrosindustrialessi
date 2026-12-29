@@ -797,7 +797,7 @@ function filaOrden(o){
   const esGeneral = o.tipoServicio === "General";
   const equipo = esGeneral ? (o.tipoEquipo || "Equipo") : "Motor Sulzer";
   const link = esGeneral
-    ? `formulario_general.html?folio=${encodeURIComponent(o.folio)}`
+    ? `formulario_general.html?folio=${encodeURIComponent(o.folio)}&orden=${o.id}`
     : `formulario_maestro.html?serie=${encodeURIComponent(o.serie)}`;
   const estadoChip = o.estadoNorm === "en diagnostico"
     ? `<span class="orden-badge diag">En diagnóstico</span>`

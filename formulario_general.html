@@ -1027,11 +1027,12 @@ async function generarDiagnostico(){
       ordenFields[OF.validadoPor] = "";
       ordenFields[OF.fechaValidacion] = null;
     }
-    await fetch(`/.netlify/functions/airtable?table=${TABLA_ORDENES}&recordId=${ordenRecordId}`, {
+    const rDiag = await fetch(`/.netlify/functions/airtable?table=${TABLA_ORDENES}&recordId=${ordenRecordId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ fields: ordenFields })
     });
+    if(!rDiag.ok) throw new Error("No se guardó el diagnóstico. Revisa la conexión y vuelve a intentar.");
     const descMap = {};
     if(fotosDiagnostico.length > 0) await subirFotosA(ordenRecordId, OF.fotosDiagnostico, fotosDiagnostico, descMap);
     if(fotosObservaciones.length > 0) await subirFotosA(ordenRecordId, OF.fotosObservaciones, fotosObservaciones, descMap);
@@ -1044,7 +1045,13 @@ async function generarDiagnostico(){
         body: JSON.stringify({ fields: { [OF.fotosDescripciones]: JSON.stringify(descMap) } })
       });
     }
-  } catch(e){}
+  } catch(e){
+    if(w) w.close();
+    alert("⚠️ " + e.message);
+    btn.disabled = false;
+    btn.textContent = "🖨 Generar diagnóstico y enviar a autorización →";
+    return;
+  }
 
   const folio = document.getElementById("folio").value || "";
   registrarParticipacion(ordenRecordId, folio, "General", "Diagnóstico");
@@ -1102,9 +1109,13 @@ async function verificarAutorizacionAhora(){
   }
 }
 
+let _avanzando = false;
 async function avanzar(desde){
   if(desde === 0){
-    const ok = await confirmarDatosGenerales();
+    if(_avanzando) return; // doble toque en "Siguiente" creaba dos órdenes con el mismo folio
+    _avanzando = true;
+    let ok = false;
+    try{ ok = await confirmarDatosGenerales(); } finally { _avanzando = false; }
     if(!ok) return;
   }
   // Nota: antes aquí se ponía estado="En proceso" apenas se salía de Pantalla 1 —
@@ -1186,7 +1197,8 @@ async function confirmarDatosGenerales(){
     const url = `/.netlify/functions/airtable?table=${TABLA_ORDENES}&filterByFormula=${formula}&returnFieldsByFieldId=true`;
     const resp = await fetch(url, { headers:{} });
     const data = await resp.json();
-    const existente = (data.records || [])[0];
+    if(!resp.ok || !Array.isArray(data.records)) throw new Error("no se pudo revisar el folio; vuelve a intentar");
+    const existente = data.records.find(r => r.id === ordenRecordId) || data.records[0];
 
     if(existente){
       // Candado MOT-127 (2026-11-30): el folio automático se repitió y 3 motores distintos
@@ -1332,7 +1344,7 @@ async function buscarEquipoRegistrado(){
     // "Continuar formulario" (?folio=), que restaura borrador/diagnóstico y aterriza en
     // la Bitácora.
     if((estado === "En proceso" || estado === "En corrección" || f[OF.diagnosticoTexto]) && f[OF.folio]){
-      window.location.href = `formulario_general.html?folio=${encodeURIComponent(f[OF.folio])}`;
+      window.location.href = `formulario_general.html?folio=${encodeURIComponent(f[OF.folio])}&orden=${rec.id}`;
       return;
     }
 
@@ -2430,8 +2442,37 @@ async function completarDesdeOrden(datos, ordenRec){
   return datos;
 }
 
+/* Lo que falta en el borrador de este equipo se toma del que está en el sistema.
+   Lo que el equipo sí tiene, se respeta. */
+function combinarBorradorGeneral(local, nube){
+  if(!nube) return local;
+  const vacio = v => v === undefined || v === null || v === "" ||
+    (Array.isArray(v) && v.every(vacio)) || (typeof v === "object" && !v.dataUrl && Object.values(v).every(vacio));
+  const out = { ...local };
+  Object.entries(nube).forEach(([k, v]) => { if(vacio(out[k]) && !vacio(v)) out[k] = v; });
+  out.pantallaActual = Math.max(local.pantallaActual || 0, nube.pantallaActual || 0);
+  return out;
+}
+
 async function restaurarDesdeAirtableGeneral(folioUrl, ordenRecordIdConocido, ordenRec){
-  if(!ordenRecordIdConocido) return false; // sin orden real en ORDENES no hay a qué ligar el reporte final
+  const datos = await datosDesdeNubeGeneral(folioUrl, ordenRecordIdConocido, ordenRec);
+  if(!datos) return false;
+  // El borrador de Airtable también puede venir incompleto respecto al diagnóstico ya
+  // autorizado — se le rellenan los huecos desde ORDENES antes de pintarlo.
+  await completarDesdeOrden(datos, ordenRec);
+  // Orden ya autorizada: nunca se retoma antes de la Bitácora (ver init, mismo criterio).
+  const estadoOrdenRaw = ordenRec && ordenRec.fields[OF.estado];
+  const estadoOrdenAT = (estadoOrdenRaw && estadoOrdenRaw.name) || estadoOrdenRaw || "";
+  if((estadoOrdenAT === "En proceso" || estadoOrdenAT === "En corrección") && (datos.pantallaActual || 0) < 4){
+    datos.pantallaActual = 4;
+  }
+  restaurarBorradorGeneral(datos);
+  alert("Se recuperaron los datos guardados de este equipo (no estaban en este dispositivo, pero sí en el sistema), incluyendo las fotos que ya se habían subido.\n\nOJO: si tomaste alguna foto justo antes de cambiar de dispositivo y todavía no alcanzó a subirse, esa sí hay que volver a agregarla.");
+  return true;
+}
+
+async function datosDesdeNubeGeneral(folioUrl, ordenRecordIdConocido, ordenRec){
+  if(!ordenRecordIdConocido) return null; // sin orden real en ORDENES no hay a qué ligar el reporte final
   try{
     // Se buscan por los DOS caminos y se juntan: por ordenRecordId (la llave confiable,
     // borradores nuevos) y por folio (borradores viejos de antes de que existiera esa
@@ -2469,7 +2510,7 @@ async function restaurarDesdeAirtableGeneral(folioUrl, ordenRecordIdConocido, or
     const pool = deEstaOrden.length ? deEstaOrden : candidatos;
     pool.sort((a, b) => riquezaBorrador(b.parsed) - riquezaBorrador(a.parsed));
     const elegido = pool[0];
-    if(!elegido) return false;
+    if(!elegido) return null;
     const rec = elegido.cand;
     const bd = elegido.parsed;
 
@@ -2536,21 +2577,8 @@ async function restaurarDesdeAirtableGeneral(folioUrl, ordenRecordIdConocido, or
       fotosFinal: fotosRestauradas.final || [], videoNota: bd.videoNota || "",
     };
 
-    // El borrador de Airtable también puede venir incompleto respecto al diagnóstico ya
-    // autorizado — se le rellenan los huecos desde ORDENES antes de pintarlo.
-    await completarDesdeOrden(datos, ordenRec);
-
-    // Orden ya autorizada: nunca se retoma antes de la Bitácora (ver init, mismo criterio).
-    const estadoOrdenRaw = ordenRec && ordenRec.fields[OF.estado];
-    const estadoOrdenAT = (estadoOrdenRaw && estadoOrdenRaw.name) || estadoOrdenRaw || "";
-    if((estadoOrdenAT === "En proceso" || estadoOrdenAT === "En corrección") && (datos.pantallaActual || 0) < 4){
-      datos.pantallaActual = 4;
-    }
-
-    restaurarBorradorGeneral(datos);
-    alert("Se recuperaron los datos guardados de este equipo (no estaban en este dispositivo, pero sí en el sistema), incluyendo las fotos que ya se habían subido.\n\nOJO: si tomaste alguna foto justo antes de cambiar de dispositivo y todavía no alcanzó a subirse, esa sí hay que volver a agregarla.");
-    return true;
-  } catch(e){ return false; }
+    return datos;
+  } catch(e){ return null; }
 }
 
 /* ============================================================
@@ -3095,6 +3123,7 @@ async function fetchConReintento(url, opciones, intentos = 3, esperaMs = 1500){
 // reintenta después de una falla a medias, las fotos ya subidas se saltan en vez de
 // volver a subirse (evita duplicar fotos en el mismo registro).
 async function subirFotosA(recordId, fieldId, fotos, descMap){
+  let fallidas = 0;
   for(const f of fotos){
     if(f._subida) continue;
     const resp = await fetchConReintento(`/.netlify/functions/airtable-upload?recordId=${recordId}&fieldId=${fieldId}`, {
@@ -3106,6 +3135,7 @@ async function subirFotosA(recordId, fieldId, fotos, descMap){
         file: f.dataUrl.split(",")[1]
       })
     });
+    if(!resp || !resp.ok){ fallidas++; continue; } // no se marca: se reintenta en el siguiente envío
     f._subida = true;
     if(descMap && f.descripcion && f.descripcion.trim()){
       try{
@@ -3116,6 +3146,7 @@ async function subirFotosA(recordId, fieldId, fotos, descMap){
       }catch(e){}
     }
   }
+  if(fallidas) throw new Error(`${fallidas} foto(s) no se subieron. No cierres esta pantalla: revisa la conexión y vuelve a tocar el botón.`);
 }
 
 async function enviarReporteGeneral(){
@@ -3327,7 +3358,15 @@ mostrarPantalla(0);
       const url = `/.netlify/functions/airtable?table=${TABLA_ORDENES}&filterByFormula=${formula}&returnFieldsByFieldId=true`;
       const resp = await fetch(url, { headers:{} });
       const data = await resp.json();
-      ordenRec = (data.records || [])[0] || null;
+      const lista = data.records || [];
+      const ordenUrl = new URLSearchParams(window.location.search).get("orden");
+      ordenRec = lista.find(r => r.id === ordenUrl) || null;
+      if(!ordenRec){
+        const abierta = r => { const e = r.fields[OF.estado]; return !["Terminado","Entregado"].includes((e && e.name) || e); };
+        const conDiag = r => r.fields[OF.diagnosticoTexto] ? 1 : 0;
+        ordenRec = lista.filter(abierta).sort((a, b) => conDiag(b) - conDiag(a))[0] || lista[0] || null;
+        if(lista.length > 1) alert(`⚠️ Hay ${lista.length} órdenes con el folio ${folioUrl}. Avisa al administrador y confirma que los datos que ves son de tu equipo.`);
+      }
       if(ordenRec){
         ordenRecordId = ordenRec.id;
         const estadoRaw = ordenRec.fields[OF.estado];
@@ -3386,6 +3425,8 @@ mostrarPantalla(0);
     if(datos && ((datos.folio && String(datos.folio).trim() !== folioUrl) ||
                  (ordenRec && datos.ordenRecordId && datos.ordenRecordId !== ordenRec.id))){
       console.warn("Borrador local descartado: no corresponde a", folioUrl);
+      // Se aparta una copia antes de que el autoguardado use el mismo folio
+      try{ await guardarEnDBGeneral({ ...datos, folio: `${folioUrl}#${datos.ordenRecordId || Date.now()}` }); }catch(e){}
       datos = null;
     }
     if(datos && ordenRec) datos.ordenRecordId = ordenRec.id;
@@ -3396,6 +3437,7 @@ mostrarPantalla(0);
       // blanco, o porque es anterior al diagnóstico) el técnico veía las pantallas
       // vacías aunque el diagnóstico SÍ estuviera guardado en ORDENES. Ahora se le
       // rellenan los huecos desde la fuente de verdad antes de pintarlo.
+      try{ datos = combinarBorradorGeneral(datos, await datosDesdeNubeGeneral(folioUrl, ordenRecordId, ordenRec)); }catch(e){}
       await completarDesdeOrden(datos, ordenRec);
       // Orden YA autorizada: el borrador local puede haber quedado guardado antes de
       // generar el diagnóstico (pantalla 1-3, p. ej. si se cerró/crasheó el navegador del
