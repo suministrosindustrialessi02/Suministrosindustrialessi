@@ -663,6 +663,7 @@ const FP = {
   ordenServicio:    "fldEPLjcyH5i50UDj",
   comentarios:      "fldfusnL1nW7i6Yfu",
   sistemaEsperado:  "fldIrwjcazhLjOmvm",
+  descripcionPintura: "fldq1d9sqmXk9Mqc2",
 };
 
 // Rangos de espesor esperado por sistema de pintura (ISO 12944), en mils.
@@ -1191,10 +1192,10 @@ function headerTablaHtml(d, titulo){
       <td class="lbl">N° REVISIONES:</td><td>${esc(d.numRev)}</td>
       <td class="lbl">NORMA:</td><td>${esc(d.norma)}</td>
     </tr>
-    ${d.servicio && d.servicio !== "—" ? `
+    ${(d.servicio && d.servicio !== "—") || d.pinturaAplicada ? `
     <tr>
       <td class="lbl">SERVICIO SOLICITADO:</td>
-      <td colspan="5">${esc(d.servicio)}</td>
+      <td colspan="5">${esc(d.servicio)}${d.pinturaAplicada ? "<br>" + esc(d.pinturaAplicada).replace(/\n/g,"<br>") : ""}</td>
     </tr>` : ""}
     ${filaRealizadoPor()}
   </table>`;
@@ -1249,6 +1250,7 @@ function printCSS(){
     .adh-tbl th{ background:#0c1e35 !important; color:#fff !important; font-weight:bold; }
     .adh-tbl .lbl{ background:#c8d8ee !important; font-weight:bold; color:#000 !important; }
     .adh-chk{ text-align:center; font-size:12pt; font-weight:bold; color:#000; }
+    .adh-chk.adh-ok{ color:#2e7d32; background:#e8f5e9; }
 
     /* CHECKLIST */
     .ck-info-tbl{ width:100%; border-collapse:collapse; margin-bottom:10px; }
@@ -1749,6 +1751,7 @@ function generarPintura(){
   const m = mNum.map(v => v || "—");
   const comentarios= fv(G.pintura, FP.comentarios)|| "";
   const sistemaEsp = fv(G.pintura, FP.sistemaEsperado) || "";
+  d.pinturaAplicada = fv(G.pintura, FP.descripcionPintura) || "";
 
   const valoresValidos = mNum.filter(v => v > 0);
   const minMedido = valoresValidos.length ? Math.min(...valoresValidos) : null;
@@ -1852,7 +1855,7 @@ function generarAdherencia(){
     const cumple = ["5A","4A","3A"].includes(e.val);
     return `<tr>
       <td>${esc(e.lbl)}</td>
-      <td class="adh-chk">${sel && cumple  ? "✓" : ""}</td>
+      <td class="adh-chk${sel && cumple ? " adh-ok" : ""}">${sel && cumple  ? "✓" : ""}</td>
       <td class="adh-chk">${sel && !cumple ? "✓" : ""}</td>
     </tr>`;
   }).join("");
