@@ -153,6 +153,19 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
     const sesion = { usuario, nombre, rol, ordenAsociada, equiposAsociados, ts: Date.now() };
     localStorage.setItem("si_session", JSON.stringify(sesion));
 
+    // Quien llegó escaneando un QR de herramientas regresa a esa misma área
+    const herr = new URLSearchParams(window.location.search).get("herr");
+    if(herr !== null && ["Admin","Direccion","Tecnico"].includes(rol)){
+      window.location.href = "herramientas.html" + (herr.startsWith("?") ? herr : "");
+      return;
+    }
+
+    // Quien llegó del QR de Misceláneos regresa a esa página
+    if(new URLSearchParams(window.location.search).get("misc") !== null && ["Admin","Direccion","Tecnico"].includes(rol)){
+      window.location.href = "miscelaneos.html";
+      return;
+    }
+
     if(rol === "Tecnico"){
       window.location.href = "plan_diario.html";
     } else if(rol === "Admin" || rol === "Direccion"){

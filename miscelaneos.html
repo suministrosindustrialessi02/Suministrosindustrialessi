@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Inventario Misceláneos — Centro de Servicio</title>
+<style>
+:root{--navy:#0c1e35;--azul:#12325a;--azul-medio:#2563a8;--azul-bg:#e8f0fb;--gris:#dde3ec;--gris-texto:#485568;--tenue:#657085;
+--rojo:#991b1b;--rojo-bg:#fde8e8;--sombra:0 1px 4px rgba(12,30,53,.07),0 4px 12px rgba(12,30,53,.05);--grad:linear-gradient(90deg,#f2741a 0%,#a0228e 52%,#1d5496 100%)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.45 "Segoe UI",-apple-system,Roboto,Helvetica,Arial,sans-serif;background:#eaeff6;color:#3d4a5c;min-height:100vh}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--azul-medio);outline-offset:2px}
+header{background:var(--navy);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header img{height:42px;background:#fff;border-radius:8px;padding:5px 8px}
+header div{flex:1;min-width:150px}h1{font-size:17px;line-height:1.2}header p{font-size:13px;color:#b8c3d3}
+header a,header button{color:#fff;background:none;border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:8px 12px;font-size:14px;font-weight:600;text-decoration:none}
+nav{background:var(--azul);display:flex;overflow-x:auto;border-bottom:3px solid;border-image:var(--grad) 1}
+nav button,nav a{flex:none;min-height:46px;padding:0 16px;border:0;background:none;color:#c3cfdf;font-weight:600;text-decoration:none;display:flex;align-items:center}
+nav .activa{color:#fff;box-shadow:inset 0 -3px #fff}
+main{max-width:860px;margin:0 auto;padding:16px 12px 32px}
+.barra{display:flex;gap:8px;flex-wrap:wrap}
+.barra input{flex:1;min-width:200px}
+input,select{width:100%;min-height:46px;padding:8px 12px;border:1px solid #b9c4d3;border-radius:8px;background:#fff;font-size:16px}
+input[readonly]{background:#eef1f6}
+.btn{min-height:46px;padding:8px 18px;border:1px solid #b9c4d3;border-radius:8px;background:#fff;color:var(--azul);font-weight:600}
+.pri{background:var(--azul);border-color:var(--azul);color:#fff}.btn:disabled{opacity:.6;cursor:wait}
+h2{font-size:18px;color:var(--navy);margin:24px 0 8px}h3{font-size:15px;color:var(--gris-texto);margin:12px 0 6px}
+h3 span{font-weight:400;color:var(--tenue)}
+.panel{background:#fff;border:1px solid var(--gris);border-radius:10px;box-shadow:var(--sombra);overflow:hidden}
+.pieza,.mov{display:flex;align-items:center;gap:14px;width:100%;padding:11px 14px;border:0;border-bottom:1px solid #e6eaf1;background:#fff;text-align:left}
+.panel>:last-child{border-bottom:0}.pieza:hover{background:var(--azul-bg)}
+.pieza:focus-visible{outline-offset:-2px}
+.txt{flex:1;min-width:0;overflow-wrap:anywhere}.txt b{display:block;color:var(--navy);font-size:16px}.txt small{display:block;font-size:13.5px;color:var(--tenue)}
+.num{flex:none;min-width:58px;text-align:right;font-size:22px;font-weight:700;color:var(--navy);line-height:1.1;font-variant-numeric:tabular-nums}
+.num small{display:block;font-size:12.5px;font-weight:400;color:var(--tenue)}
+.cero .num{color:var(--rojo);font-size:15px}
+.caja{margin-bottom:10px;border-left:4px solid var(--azul-medio)}
+.tapa{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:11px 14px;border:0;background:#fff;color:var(--azul-medio);text-align:left}
+.tapa:hover{background:var(--azul-bg)}.tapa:focus-visible{outline-offset:-2px}.tapa svg{flex:none}
+.tapa[aria-expanded=true]{background:var(--azul-bg);border-bottom:1px solid var(--gris)}
+.flecha{flex:none;width:10px;height:10px;margin-right:4px;border:solid var(--azul);border-width:0 2px 2px 0;transform:rotate(45deg)}
+[aria-expanded=true] .flecha{transform:rotate(225deg)}
+.pie-caja{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;background:#f6f8fb}
+.vacio{padding:14px;color:var(--tenue)}
+footer{text-align:center;font-size:13px;color:var(--tenue);padding:0 16px 24px}footer.mal{color:var(--rojo);font-weight:600}
+dialog{margin:auto;border:0;border-radius:12px;padding:20px;width:min(94vw,440px);max-height:92vh;overflow-y:auto;box-shadow:0 20px 50px rgba(12,30,53,.3)}
+dialog::backdrop{background:rgba(12,30,53,.6)}
+dialog h2{margin:0;overflow-wrap:anywhere}dialog p{color:var(--gris-texto);margin-top:2px}
+dialog label{display:block;margin-top:12px;font-size:14px;font-weight:600;color:var(--gris-texto)}dialog label input,dialog label select{margin-top:4px;font-weight:400}
+.op{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.error{color:var(--rojo);margin-top:10px;font-weight:600}
+@media (max-width:560px){.barra input{flex-basis:100%}.barra .btn{flex:1}}
+</style>
+</head>
+<body>
+<header>
+<img src="logo_SI.jpg" alt="Suministros Industriales">
+<div><h1>Inventario · Misceláneos</h1><p id="quien">Centro de Servicio</p></div>
+<a id="volver" hidden>Volver al sistema</a><button type="button" id="sesion"></button>
+</header>
+<nav id="menu"></nav>
+<main id="vista"></main>
+<footer id="pie">Conectando…</footer>
+<dialog id="dlg"><form id="form" novalidate></form></dialog>
+<script>
+// La existencia no se guarda: se calcula sumando los movimientos de Airtable. Cada acción es un solo
+// registro nuevo, así dos personas pueden mover piezas a la vez sin encimarse.
+const API="/.netlify/functions/airtable";
+//<existencias> generar_herramientas.js copia este bloque a herramientas.html: si cambia, hay que volver a generarla
+const TABLA="tblMBCFnAeRZBoxhT",CACHE="miscelaneos_movs";
+const F={pieza:"fldyGjfw9UWHpApJ7",tipo:"fldO3fTvNtt9LfgjY",cant:"fld3yHIfG7slMboRA",de:"fldmMFCQUVOqmXOPv",a:"fldQ7dGculVAE9r1c",para:"fld1FG8oqYLNWWRjJ",quien:"fld2F537X94e47Nad",datos:"fldIoYav6mxFojpp8"};
+const norm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const pegado=t=>norm(t).replace(/[^a-z0-9]/g,""); // "6305-2Z" y "6305 2z" son lo mismo
+const llave=l=>l.piso+"|"+norm(l.caja);
+const lugar=l=>"Piso "+l.piso+", "+(l.caja?"caja "+l.caja:"suelto");
+const uni=(n,u)=>u==="juego"?(n===1?"juego":"juegos"):(n===1?"pieza":"piezas");
+// Airtable da la hora sin fracciones: en el mismo segundo desempata "o", cuántos movimientos había al registrarlo
+const movsDe=regs=>regs.map(r=>{try{return {...JSON.parse(r.fields[F.datos]),id:r.id,f:r.createdTime,quien:r.fields[F.quien]||""}}catch(e){return null}}).filter(Boolean).sort((a,b)=>a.f.localeCompare(b.f)||(a.o||0)-(b.o||0));
+// Una caja existe desde que se crea o se guarda algo en ella. Moverla, renombrarla o quitarla es un solo
+// movimiento {t:"caja",de,a} que se lleva todo lo que trae (sin "a" se quita y lo que tenga queda suelto en ese piso).
+function existencias(movs){
+  const piezas=new Map(),cajas=piezas.cajas=new Map();
+  const ver=l=>{if(l&&l.caja&&!cajas.has(llave(l)))cajas.set(llave(l),l)};
+  for(const m of movs)if(m.t==="alta")piezas.set(m.id,{id:m.id,n:m.n,p:m.p,u:m.u,st:new Map(),ult:null,movs:[]});
+  for(const m of movs){
+    if(m.t==="caja"){
+      if(!m.de){ver(m.a);continue}
+      const k=llave(m.de),a=m.a||{piso:m.de.piso,caja:""},ka=llave(a);
+      cajas.delete(k);if(m.a)cajas.set(ka,m.a);
+      for(const x of piezas.values()){
+        const s=x.st.get(k);if(!s)continue;
+        x.st.delete(k);const y=x.st.get(ka);
+        x.st.set(ka,{l:a,c:s.c+(y?y.c:0)});
+        if(x.ult===k)x.ult=ka;
+        x.movs.push(m);
+      }
+      continue;
+    }
+    const x=piezas.get(m.t==="alta"?m.id:m.item);if(!x)continue;
+    x.movs.push(m);
+    if(m.t==="borrar"){x.baja=true;x.st.clear()}
+    if(x.baja)continue; // borrada: sale de la lista, pero su historial se conserva
+    const suma=(l,c)=>{ver(l);const k=llave(l),r=x.st.get(k)||{l:cajas.get(k)||l,c:0};r.c+=c;x.st.set(k,r);x.ult=k};
+    if(m.t==="corregir"){x.n=m.n;x.p=m.p;x.u=m.u;suma(m.a,m.cant)}
+    else{if(m.de)suma(m.de,-m.cant);if(m.a)suma(m.a,m.cant)}
+  }
+  return piezas;
+}
+// Renglones visibles: un lugar en cero solo se muestra si ya no queda en ningún otro (Agotado)
+function renglonesDe(piezas){
+  const r=[];
+  for(const x of piezas.values()){
+    if(x.baja)continue;
+    const hay=[...x.st.values()].filter(s=>s.c!==0);
+    for(const s of hay.length?hay:[x.st.get(x.ult)])r.push({x,l:s.l,c:s.c});
+  }
+  return r.sort((a,b)=>(a.x.p||a.x.n).localeCompare(b.x.p||b.x.n,"es",{numeric:true}));
+}
+function coincide(r,texto){
+  const q=norm(texto),qp=pegado(texto);
+  return !q||norm([r.x.n,r.x.p,r.l.caja].join(" ")).includes(q)||(!!qp&&pegado(r.x.p).includes(qp));
+}
+//</existencias>
+const NOMBRE={alta:"Alta",agregar:"Entrada",sacar:"Salida",mover:"Cambio de lugar",corregir:"Corrección",borrar:"Pieza borrada"};
+const nombreMov=m=>m.t!=="caja"?NOMBRE[m.t]:!m.de?"Caja nueva":!m.a?"Caja quitada":m.de.piso!==m.a.piso?"Cambio de piso de la caja":"Cambio de nombre de la caja";
+const SES=(()=>{try{return JSON.parse(localStorage.getItem("si_session"))}catch(e){return null}})();
+const PUEDE=!!SES&&["Admin","Direccion","Tecnico"].includes(SES.rol),ADMIN=PUEDE; // el Técnico lleva el inventario: mismos permisos que Admin y Dirección
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let movs=[],piezas=existencias([]),vista="inv",busca="",guardando=false,carga="Cargando el inventario…"; // carga: qué decir mientras no haya datos
+try{movs=JSON.parse(localStorage.getItem(CACHE))||[]}catch(e){}
+
+const calcular=()=>{piezas=existencias(movs)};
+const renglones=()=>renglonesDe(piezas);
+const cajas=()=>[...piezas.cajas.values()].sort((a,b)=>a.piso-b.piso||a.caja.localeCompare(b.caja,"es",{numeric:true}));
+const abiertas=new Set(); // cajas desplegadas en la lista
+async function sincronizar(){
+  let regs=[],offset;
+  do{
+    const q=new URLSearchParams({table:TABLA,returnFieldsByFieldId:"true"});if(offset)q.set("offset",offset);
+    const r=await fetch(API+"?"+q);if(!r.ok)throw new Error("Airtable respondió "+r.status);
+    const j=await r.json();regs=regs.concat(j.records);offset=j.offset;
+  }while(offset);
+  movs=movsDe(regs);carga="";
+  calcular();
+  try{localStorage.setItem(CACHE,JSON.stringify(movs))}catch(e){}
+  pie("Actualizado a las "+new Date().toTimeString().slice(0,5));
+}
+function pie(t,mal){$("pie").textContent=t;$("pie").classList.toggle("mal",!!mal)}
+const SIN_RED="Sin conexión: se muestra lo último cargado en este equipo y no se puede registrar.";
+async function refrescar(){
+  if(guardando)return;
+  try{await sincronizar()}catch(e){if(carga)carga="No se pudo cargar el inventario. Revisa la conexión y recarga la página.";pie(SIN_RED+" ("+e.message+")",true)}
+  if(!$("dlg").open)pintar();
+}
+async function registrar(m){
+  const x=piezas.get(m.item)||m,{cant}=m;
+  const fields={[F.pieza]:[m.p||x.p,m.n||x.n].filter(Boolean).join(" · "),[F.tipo]:nombreMov(m),[F.cant]:cant,[F.de]:m.de?lugar(m.de):"",[F.a]:m.a?lugar(m.a):"",[F.para]:m.para||"",[F.quien]:SES.nombre,[F.datos]:JSON.stringify({...m,o:movs.length})};
+  const r=await fetch(API+"?table="+TABLA,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields})});
+  if(!r.ok)throw new Error("Airtable respondió "+r.status);
+}
+
+function pintar(){
+  $("menu").innerHTML=(PUEDE?'<a href="herramientas.html">Todo el inventario</a>':"")+`<button data-v="inv" class="${vista==="inv"?"activa":""}">Misceláneos</button>`+(PUEDE?`<button data-v="mov" class="${vista==="mov"?"activa":""}">Movimientos</button>`:"");
+  if(vista==="mov")return pintarMovs();
+  if(!$("busca")){
+    $("vista").innerHTML=`<div class="barra"><input id="busca" type="search" placeholder="Buscar pieza, número o caja" aria-label="Buscar pieza, número o caja" autocomplete="off">${PUEDE?'<button class="btn pri" id="nueva">Agregar pieza</button><button class="btn" id="nuevacaja">Agregar caja</button>':""}</div><div id="lista"></div>`;
+    $("busca").value=busca;$("busca").oninput=e=>{busca=e.target.value;lista()};
+    if(PUEDE){$("nueva").onclick=()=>pedirNueva();$("nuevacaja").onclick=pedirCaja}
+  }
+  lista();
+}
+const filaPieza=r=>`<button class="pieza ${r.c===0?"cero":""}" data-id="${r.x.id}" data-l="${esc(llave(r.l))}"><span class="txt"><b>${esc(r.x.p||r.x.n)}</b>${r.x.p?`<small>${esc(r.x.n)}</small>`:""}</span><span class="num">${r.c===0?"Agotado":r.c+`<small>${uni(r.c,r.x.u)}</small>`}</span></button>`;
+const resumen=fs=>fs.length?fs.length+(fs.length===1?" concepto":" conceptos")+" · "+fs.reduce((s,r)=>s+r.c,0)+" en total":"Vacía";
+function lista(){
+  if(carga&&!movs.length)return $("lista").innerHTML=`<div class="panel vacio" style="margin-top:16px">${carga}</div>`;
+  const q=norm(busca),rs=renglones().filter(r=>coincide(r,busca));
+  let h="";
+  for(const p of [1,2,3]){
+    const del=rs.filter(r=>r.l.piso===p),sueltas=del.filter(r=>!r.l.caja);
+    const cs=cajas().filter(c=>c.piso===p).map(l=>({l,k:llave(l),fs:del.filter(r=>llave(r.l)===llave(l))})).filter(c=>!q||c.fs.length||norm(c.l.caja).includes(q));
+    if(q&&!del.length&&!cs.length)continue;
+    h+=`<h2>Piso ${p}</h2>`;
+    if(!del.length&&!cs.length)h+='<div class="panel vacio">Sin contenido registrado</div>';
+    for(const {l,k,fs} of cs){
+      const ab=!!q||abiertas.has(k); // al buscar se abren solas
+      h+=`<div class="panel caja"><button class="tapa" data-caja="${esc(k)}" aria-expanded="${ab}"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg><span class="txt"><b>Caja ${esc(l.caja)}</b><small>${resumen(fs)}</small></span><span class="flecha" aria-hidden="true"></span></button>`
+        +(ab?fs.map(filaPieza).join("")+(PUEDE?`<div class="pie-caja"><button class="btn" data-cj="meter" data-k="${esc(k)}">Agregar pieza aquí</button><button class="btn" data-cj="mover" data-k="${esc(k)}">Mover caja</button>${ADMIN?`<button class="btn" data-cj="nombre" data-k="${esc(k)}">Cambiar nombre</button><button class="btn" data-cj="quitar" data-k="${esc(k)}">Quitar caja</button>`:""}</div>`:""):"")+"</div>";
+    }
+    if(sueltas.length)h+=`<h3>Suelto en el piso ${p} <span>· ${resumen(sueltas)}</span></h3><div class="panel">${sueltas.map(filaPieza).join("")}</div>`;
+  }
+  $("lista").innerHTML=h||'<div class="panel vacio" style="margin-top:16px">No se encontró nada con esa búsqueda</div>';
+}
+function filaMov(m){
+  const x=m.t==="caja"?{n:"Caja "+(m.a||m.de).caja}:piezas.get(m.t==="alta"?m.id:m.item)||{},signo=m.t==="sacar"||m.t==="borrar"?"−":m.t==="mover"||m.cant<0?"":"+";
+  const donde=m.t==="caja"?(!m.de||!m.a?"Piso "+(m.a||m.de).piso:m.de.piso!==m.a.piso?"Piso "+m.de.piso+" → Piso "+m.a.piso:m.de.caja+" → "+m.a.caja):m.t==="mover"?lugar(m.de)+" → "+lugar(m.a):lugar(m.de||m.a);
+  const f=new Date(m.f).toLocaleString("es-MX",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+  return `<div class="mov"><span class="txt"><b>${esc(x.p||x.n)}</b><small>${nombreMov(m)} · ${esc(donde)}</small>${m.para?`<small>Para: ${esc(m.para)}</small>`:""}<small>${esc(m.quien)} · ${f}</small></span><span class="num">${m.cant===0?"":signo+m.cant}</span></div>`;
+}
+function pintarMovs(){
+  const l=movs.slice().reverse();
+  $("vista").innerHTML='<h2 style="margin-top:4px">Últimos movimientos</h2><div class="panel">'+(l.slice(0,200).map(filaMov).join("")||'<div class="vacio">Aún no hay movimientos</div>')+"</div>";
+}
+
+// ---- Ventanas ----
+const D=$("dlg"),FO=$("form");let alGuardar=null;
+const cerrar=()=>{if(!guardando)D.close()};
+const botones=t=>`<div class="error" id="err" role="alert"></div><div class="op"><button type="button" class="btn" data-x>Cancelar</button><button class="btn pri" id="ok">${t}</button></div>`;
+const campo=(id,t,attr="")=>`<label>${t}<input id="${id}" autocomplete="off" ${attr}></label>`;
+const cantidad=(t,v,min=1)=>campo("cant",t,`type="number" inputmode="numeric" step="1" min="${min}" value="${v}"`);
+const selPiso=(id,sin)=>`<select id="${id}">${[1,2,3].filter(p=>p!==sin).map(p=>`<option value="${p}">Piso ${p}</option>`).join("")}</select>`;
+// Un solo renglón para elegir: una caja que ya existe, suelto en un piso o una caja nueva
+function campoLugar(actual,elegido){
+  const op=(v,t,l)=>actual&&llave(l)===llave(actual)?"":`<option value="${esc(v)}" ${elegido&&llave(l)===llave(elegido)?"selected":""}>${esc(t)}</option>`;
+  return `<label>¿Dónde va?<select id="lug"><option value="">Elige el lugar</option><optgroup label="Dentro de una caja">${cajas().map(l=>op("c"+llave(l),"Caja "+l.caja+" (piso "+l.piso+")",l)).join("")}<option value="n">Caja nueva…</option></optgroup><optgroup label="Suelto, sin caja">${[1,2,3].map(p=>op("s"+p,"Suelto en el piso "+p,{piso:p,caja:""})).join("")}</optgroup></select></label><div class="dos" id="lugnueva" hidden>${campo("caja","Nombre de la caja",'maxlength="40"')}<label>¿En qué piso?${selPiso("piso")}</label></div>`;
+}
+FO.addEventListener("change",e=>{if(e.target.id==="lug")$("lugnueva").hidden=e.target.value!=="n"});
+const campoUni=u=>`<label>Se cuenta por<select id="uni"><option value="pza">Pieza</option><option value="juego" ${u==="juego"?"selected":""}>Juego</option></select></label>`;
+function abrir(html,fn){
+  alGuardar=fn;FO.innerHTML=html;
+  if(!D.open)D.showModal();
+}
+function leerCant(min=1){
+  const v=$("cant").value.trim();
+  if(!/^\d+$/.test(v)||+v<min)throw Error(min?"Escribe una cantidad entera de 1 o más.":"Escribe una cantidad entera de 0 o más.");
+  return +v;
+}
+function nombreCaja(menos){ // no se repite en ningún piso, para que "la caja Rodamientos" sea una sola
+  const caja=$("caja").value.trim().replace(/^caja\s+/i,"").replace(/\s+/g," ");
+  if(!caja)throw Error("Escribe el nombre de la caja.");
+  const ya=cajas().find(l=>norm(l.caja)===norm(caja)&&llave(l)!==menos);
+  if(ya)throw Error(`Ya existe la caja ${ya.caja}, en el piso ${ya.piso}.`);
+  return caja;
+}
+function cajaViva(k){
+  const l=piezas.cajas.get(k);if(!l)throw Error("Esa caja ya se movió o se quitó. Cierra y vuelve a intentar.");
+  return l;
+}
+function leerLugar(){
+  const v=$("lug").value;
+  if(!v)throw Error("Elige dónde va.");
+  if(v==="n")return {piso:+$("piso").value,caja:nombreCaja()};
+  return v[0]==="s"?{piso:+v.slice(1),caja:""}:cajaViva(v.slice(1));
+}
+const existencia=(id,l)=>{const x=piezas.get(id),s=x&&x.st.get(llave(l));return s?s.c:0};
+function alcanza(id,l,c){const h=existencia(id,l);if(c>h)throw Error(h>0?`Solo hay ${h} en ese lugar.`:"Ya no hay en ese lugar.")}
+
+function abrirPieza(id,k){
+  const x=piezas.get(id),s=x&&x.st.get(k);if(!s)return;
+  const {l,c}=s,tit=`<h2>${esc(x.p||x.n)}</h2>${x.p?`<p>${esc(x.n)}</p>`:""}<p>${esc(lugar(l))} · ${c===0?"Agotado":c+" "+uni(c,x.u)}</p>`;
+  if(!PUEDE)return abrir(tit+`<p style="margin-top:14px">Para sacar, agregar o mover hay que entrar con tu usuario.</p><div class="op"><button type="button" class="btn" data-x>Cerrar</button><button type="button" class="btn pri" id="entrar">Entrar</button></div>`),$("entrar").onclick=irALogin;
+  abrir(tit+`<div class="op">${c>0?'<button type="button" class="btn pri" data-a="sacar">Sacar</button>':""}<button type="button" class="btn" data-a="agregar">Agregar</button>${c>0?'<button type="button" class="btn" data-a="mover">Mover</button>':""}${ADMIN?'<button type="button" class="btn" data-a="corregir">Corregir</button><button type="button" class="btn" data-a="borrar">Borrar</button>':""}<button type="button" class="btn" data-a="hist">Ver historial</button><button type="button" class="btn" data-x>Cerrar</button></div>`);
+  const A={
+    sacar(){
+      abrir(tit+cantidad("¿Cuántas sacas?",1)+`<label>¿Para qué?<select id="uso"><option value="orden">Una orden de servicio</option><option value="otro">Otro uso</option></select></label>`+campo("para",'<span id="et">Folio de la orden</span>')+botones("Registrar salida"),()=>{
+        const cant=leerCant(),para=$("para").value.trim(),orden=$("uso").value==="orden";
+        if(!para)throw Error(orden?"Escribe el folio de la orden.":"Escribe para qué se usa.");
+        alcanza(id,l,cant);
+        return {t:"sacar",item:id,cant,de:l,para:orden?"Orden "+para.toUpperCase():para};
+      });
+      $("uso").onchange=e=>$("et").textContent=e.target.value==="orden"?"Folio de la orden":"Para qué se usa";
+    },
+    agregar(){abrir(tit+cantidad("¿Cuántas agregas?",1)+botones("Registrar entrada"),()=>{if(l.caja)cajaViva(k);return {t:"agregar",item:id,cant:leerCant(),a:l}})},
+    mover(){
+      abrir(tit+cantidad("¿Cuántas mueves?",c)+campoLugar(l)+botones("Mover"),()=>{
+        const cant=leerCant(),a=leerLugar();
+        alcanza(id,l,cant);
+        return {t:"mover",item:id,cant,de:l,a};
+      });
+    },
+    corregir(){
+      abrir(tit+campo("parte","Número de parte",`value="${esc(x.p)}"`)+campo("desc","Descripción",`value="${esc(x.n)}"`)+campoUni(x.u)+cantidad("Cantidad real en este lugar",c,0)+campo("para","Motivo de la corrección")+botones("Guardar corrección"),()=>{
+        const real=leerCant(0),n=$("desc").value.trim(),p=$("parte").value.trim(),u=$("uni").value,para=$("para").value.trim();
+        if(!n)throw Error("Escribe la descripción.");
+        if(!para)throw Error("Escribe el motivo de la corrección.");
+        if(l.caja)cajaViva(k);
+        const h=existencia(id,l);
+        if(h!==c)throw Error(`Alguien movió esta pieza: ahora hay ${h}. Cierra y vuelve a abrirla.`);
+        if(real===c&&n===x.n&&p===x.p&&u===x.u)throw Error("No cambiaste nada.");
+        return {t:"corregir",item:id,cant:real-c,a:l,n,p,u,para};
+      });
+    },
+    borrar(){
+      const n=[...x.st.values()].reduce((t,y)=>t+y.c,0);
+      const donde=[...x.st.values()].filter(y=>y.c!==0).map(y=>y.c+" en "+lugar(y.l)).join("; ");
+      abrir(tit+`<p style="margin-top:14px">${n?`Se borra completa, con todo lo que tiene registrado (${esc(donde)}).`:"Se quita de la lista."} Su historial se conserva en Movimientos. Si solo se usó, mejor regístralo con Sacar.</p>`+campo("para","Motivo")+botones("Borrar pieza"),()=>{
+        const para=$("para").value.trim(),y=piezas.get(id);
+        if(!para)throw Error("Escribe el motivo.");
+        const hay=y?[...y.st.values()].reduce((t,z)=>t+z.c,0):0;
+        if(hay!==n)throw Error(`Alguien movió esta pieza: ahora hay ${hay}. Cierra y vuelve a abrirla.`);
+        return {t:"borrar",item:id,cant:n,de:l,para};
+      });
+    },
+    hist(){abrir(tit+'<div class="panel" style="margin-top:14px">'+x.movs.slice().reverse().map(filaMov).join("")+'</div><div class="op"><button type="button" class="btn" data-x>Cerrar</button></div>')}
+  };
+  FO.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>A[b.dataset.a]());
+}
+function pedirNueva(en){
+  abrir("<h2>Agregar pieza nueva</h2>"+campo("parte","Número de parte (si tiene)")+campo("desc","Descripción")+`<div class="dos">${cantidad("Cantidad",1)}${campoUni()}</div>`+campoLugar(null,en)+botones("Agregar"),()=>{
+    const p=$("parte").value.trim(),n=$("desc").value.trim(),cant=leerCant();
+    if(!n)throw Error("Escribe la descripción.");
+    const ya=[...piezas.values()].find(x=>!x.baja&&(p?pegado(x.p)===pegado(p):!x.p&&norm(x.n)===norm(n)));
+    if(ya)throw Error(`Esa pieza ya está registrada en ${lugar(ya.st.get(ya.ult).l)}. Búscala y usa Agregar; si va en otro lugar, después usa Mover.`);
+    return {t:"alta",n,p,u:$("uni").value,cant,a:leerLugar()};
+  });
+}
+function pedirCaja(){
+  abrir("<h2>Agregar caja</h2>"+campo("caja","Nombre de la caja",'maxlength="40"')+`<label>¿En qué piso?${selPiso("piso")}</label>`+botones("Agregar caja"),()=>{
+    const a={piso:+$("piso").value,caja:nombreCaja()};
+    return {t:"caja",cant:0,n:"Caja "+a.caja,de:null,a};
+  });
+}
+function accionCaja(que,k){
+  const l=piezas.cajas.get(k);if(!l||!PUEDE)return;
+  const fs=renglones().filter(r=>llave(r.l)===k),tit=`<h2>Caja ${esc(l.caja)}</h2><p>Piso ${l.piso} · ${resumen(fs)}</p>`;
+  const mov=a=>({t:"caja",cant:0,n:"Caja "+l.caja,de:cajaViva(k),a});
+  if(que==="meter")return pedirNueva(l);
+  if(que==="mover")return abrir(tit+`<label>¿A qué piso?${selPiso("piso",l.piso)}</label><p style="margin-top:10px">Se mueve la caja con todo lo que trae.</p>`+botones("Mover caja"),()=>mov({piso:+$("piso").value,caja:l.caja}));
+  if(!ADMIN)return;
+  if(que==="nombre")return abrir(tit+campo("caja","Nombre de la caja",`maxlength="40" value="${esc(l.caja)}"`)+botones("Guardar nombre"),()=>{
+    const caja=nombreCaja(k);if(caja===l.caja)throw Error("No cambiaste nada.");
+    return mov({piso:l.piso,caja});
+  });
+  abrir(tit+'<p style="margin-top:14px">Solo se puede quitar una caja sin existencias. Lo que esté agotado quedará como suelto.</p>'+botones("Quitar caja"),()=>{
+    if(renglones().some(r=>llave(r.l)===k&&r.c!==0))throw Error("Todavía tiene piezas. Primero muévelas o sácalas.");
+    return mov(null);
+  });
+}
+// Lo que se va a guardar; si mientras tanto alguien borró la pieza, no se registra nada sobre ella
+function revisar(){
+  const m=alGuardar();
+  if(m.item&&(!piezas.has(m.item)||piezas.get(m.item).baja))throw Error("Alguien borró esta pieza. Cierra esta ventana.");
+  return m;
+}
+FO.onsubmit=async e=>{
+  e.preventDefault();if(guardando||!alGuardar)return;
+  const err=t=>{$("err").textContent=t},ok=$("ok"),txt=ok.textContent;
+  try{revisar()}catch(x){return err(x.message)}
+  guardando=true;ok.disabled=true;ok.textContent="Guardando…";err("");
+  let enviado=false;
+  try{
+    await sincronizar();
+    let m;try{m=revisar()}catch(x){return err(x.message)} // se revisa otra vez con lo más reciente
+    enviado=true;await registrar(m);
+    if(m.a&&m.a.caja)abiertas.add(llave(m.a)); // que se vea dónde quedó
+    D.close();
+    try{await sincronizar()}catch(x){pie("Se guardó, pero no se pudo actualizar la lista. Recarga la página.",true)}
+  }catch(x){
+    err(enviado?"No se pudo confirmar si se guardó. Revisa Movimientos antes de repetirlo.":"No se guardó: no hay conexión. Intenta de nuevo.");
+  }finally{guardando=false;ok.disabled=false;ok.textContent=txt;pintar()}
+};
+D.addEventListener("cancel",e=>{if(guardando)e.preventDefault()});
+FO.addEventListener("click",e=>{if(e.target.closest("[data-x]"))cerrar()});
+$("vista").addEventListener("click",e=>{const b=e.target.closest(".pieza");if(b)return abrirPieza(b.dataset.id,b.dataset.l);
+  const c=e.target.closest("[data-cj]");if(c)return accionCaja(c.dataset.cj,c.dataset.k);
+  const tapa=e.target.closest(".tapa");if(!tapa||busca.trim())return;
+  const k=tapa.dataset.caja;abiertas.has(k)?abiertas.delete(k):abiertas.add(k);
+  lista();[...document.querySelectorAll(".tapa")].find(x=>x.dataset.caja===k).focus();
+});
+$("menu").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b){vista=b.dataset.v;$("vista").innerHTML="";pintar()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&location.protocol!=="file:")refrescar()});
+
+function irALogin(){location.href="login.html?misc=1"}
+$("sesion").textContent=PUEDE?"Salir":"Entrar";
+$("sesion").onclick=()=>{if(PUEDE){localStorage.removeItem("si_session");location.reload()}else irALogin()};
+if(PUEDE){
+  $("quien").textContent=SES.nombre;
+  $("volver").hidden=false;
+  // en la computadora de desarrollo el diseño publicado vive en los archivos _nuevo
+  $("volver").href=(SES.rol==="Tecnico"?"plan_diario":"dashboard")+(["localhost","127.0.0.1"].includes(location.hostname)?"_nuevo":"")+".html";
+}
+// Abierta con doble clic no puede leer Airtable: se pasa sola a la dirección local, o dice cómo abrirla
+const LOCAL="http://localhost:8820/miscelaneos.html";
+function abiertaComoArchivo(){
+  $("menu").hidden=true;$("sesion").hidden=true;$("volver").hidden=true;pie("");
+  $("vista").innerHTML=`<div class="panel" style="padding:20px"><h2 style="margin:0 0 8px">Así no se puede ver el inventario</h2><p>La página se abrió directo del archivo. Ciérrala y abre <b>Abrir miscelaneos.bat</b>, en la carpeta INVENTARIO_CS.</p><p style="margin-top:12px"><a href="${LOCAL}">Si ya lo abriste, entra aquí</a></p></div>`;
+  fetch(LOCAL,{mode:"no-cors"}).then(()=>location.replace(LOCAL)).catch(()=>{});
+}
+if(location.protocol==="file:")abiertaComoArchivo();else{
+  calcular();pintar();
+  // desde "Todo el inventario" llega con la pieza elegida: se abre ya con lo más reciente
+  refrescar().then(()=>{
+    const u=new URLSearchParams(location.search);if(!u.get("p"))return;
+    history.replaceState(null,"",location.pathname);
+    abrirPieza(u.get("p"),u.get("l"));
+  });
+}
+</script>
+</body>
+</html>

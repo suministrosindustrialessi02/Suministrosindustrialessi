@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inventario — Centro de Servicio</title>
+<style>
+:root{
+  --navy:#0c1e35;--azul:#12325a;--azul-claro:#1d5496;--azul-medio:#2563a8;--azul-bg:#e8f0fb;
+  --gris:#dde3ec;--gris-texto:#485568;--gris-oscuro:#3d4a5c;
+  --verde:#0e7a3c;--verde-bg:#e3f5ec;--verde-borde:#a3d9b8;--ambar:#976010;--ambar-bg:#fdf3db;--ambar-borde:#f0c96a;
+  --rojo:#991b1b;--rojo-bg:#fde8e8;--rojo-borde:#f5a5a5;
+  --sombra:0 1px 4px rgba(12,30,53,.07),0 4px 12px rgba(12,30,53,.05);
+  --sombra-hover:0 2px 8px rgba(12,30,53,.1),0 8px 24px rgba(12,30,53,.08);
+  --radio:10px;--radio-sm:6px;
+  --grad-marca:linear-gradient(90deg,#f2741a 0%,#a0228e 52%,#1d5496 100%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.45 "Segoe UI",-apple-system,Roboto,Helvetica,Arial,sans-serif;background:linear-gradient(180deg,#eef2f8,#e6ebf3) fixed;color:var(--gris-oscuro);min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+header{position:relative;background:var(--navy);color:#fff;padding:10px 32px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;min-height:64px}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--grad-marca)}
+.marca{display:flex;align-items:center;gap:16px}
+.logo{background:#fff;border-radius:9px;padding:6px 11px;display:flex;box-shadow:0 2px 10px rgba(0,0,0,.22)}
+.logo img{height:34px}
+header h1{font-size:.88rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+header p{font-size:.72rem;color:rgba(255,255,255,.55)}
+.buscar{width:320px;max-width:100%;height:38px;border:1px solid rgba(255,255,255,.2);border-radius:var(--radio-sm);background:rgba(255,255,255,.08);color:#fff;padding:0 12px}
+.buscar::placeholder{color:rgba(255,255,255,.6)}
+.buscar:focus{background:#fff;color:var(--navy);outline:2px solid var(--azul-medio)}
+.buscar:focus::placeholder{color:#8a95a5}
+nav{position:sticky;top:0;z-index:5;background:var(--azul);padding:0 16px;display:flex;overflow-x:auto}
+nav button,nav a{position:relative;flex:none;height:46px;padding:0 18px;border:0;background:none;color:rgba(255,255,255,.6);font-weight:600}
+nav a{display:flex;align-items:center;text-decoration:none}
+nav button:hover,nav a:hover{color:#fff}
+nav button.activa{color:#fff}
+nav button.activa::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--grad-marca)}
+.badge{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:10px;background:#c2410c;color:#fff;font-size:11px;line-height:18px}
+main{max-width:1280px;margin:0 auto;padding:22px 24px 40px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.kpi{background:#fff;border-radius:var(--radio);border-top:3px solid var(--c);box-shadow:var(--sombra);padding:14px 16px}
+.kpi b{display:block;font-size:30px;line-height:1.1;color:var(--navy);font-variant-numeric:tabular-nums}
+.kpi span{display:block;font-weight:600;font-size:13px}
+.kpi small{color:#8a95a5;font-size:12px}
+.seccion{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:26px 0 10px}
+h2{font-size:.74rem;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--gris-texto)}
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tarjeta{background:#fff;border:1px solid var(--gris);border-radius:var(--radio);box-shadow:var(--sombra);padding:16px;text-align:left;transition:box-shadow .15s,border-color .15s}
+a.tarjeta{display:block;color:inherit;text-decoration:none}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.tarjeta:hover,.tarjeta:focus-visible{box-shadow:var(--sombra-hover);border-color:var(--azul-medio)}
+.tarjeta .cab{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.tarjeta b{display:block;font-size:16px;color:var(--navy)}
+.tarjeta small{display:block;font-size:12px;color:#7b8698}
+.cifra{font-size:26px;font-weight:700;color:var(--navy);margin-top:12px;font-variant-numeric:tabular-nums}
+.cifra span{font-size:12px;font-weight:400;color:#7b8698;margin-left:6px}
+.avance{height:5px;border-radius:3px;background:var(--gris);overflow:hidden;margin:8px 0 4px}
+.avance i{display:block;height:100%;background:var(--verde)}
+.chip{display:inline-block;padding:3px 10px;border-radius:20px;border:1px solid;font-size:12px;font-weight:600;white-space:nowrap}
+.c-ok,.c-Completo{background:var(--verde-bg);color:var(--verde);border-color:var(--verde-borde)}
+.c-Falta{background:var(--rojo-bg);color:var(--rojo);border-color:var(--rojo-borde)}
+.c-Incompleto,.c-Dañado{background:var(--ambar-bg);color:var(--ambar);border-color:var(--ambar-borde)}
+.c-Sin{background:#f1f3f7;color:#5b6778;border-color:var(--gris)}
+.panel{background:#fff;border:1px solid var(--gris);border-radius:var(--radio);box-shadow:var(--sombra);overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{background:#f6f8fb;text-align:left;padding:10px 14px;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--gris-texto);border-bottom:1px solid var(--gris)}
+td{padding:9px 14px;border-bottom:1px solid #edf0f5;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--azul-bg)}
+.cod{font-size:12px;color:#7b8698;white-space:nowrap}
+.det{display:block;font-size:12px;color:#7b8698}
+.acciones{white-space:nowrap;text-align:right}
+.btn{min-height:32px;padding:4px 12px;border:1px solid var(--gris);border-radius:var(--radio-sm);background:#fff;color:var(--azul);font-size:12.5px;font-weight:600;margin-left:6px}
+.btn:hover{background:var(--azul-bg)}
+.btn-primario{background:var(--azul);border-color:var(--azul);color:#fff;margin-left:0}
+.btn-primario:hover{background:var(--navy)}
+.vacio{padding:22px;text-align:center;color:#7b8698}
+dialog{margin:auto;border:0;border-top:3px solid var(--azul);border-radius:var(--radio);padding:20px;width:min(92vw,440px);box-shadow:0 20px 50px rgba(12,30,53,.3)}
+dialog::backdrop{background:rgba(12,30,53,.6)}
+dialog b{color:var(--navy);font-size:16px}
+dialog select,dialog input,dialog textarea{width:100%;margin-top:10px;padding:10px;border:1px solid var(--gris);border-radius:var(--radio-sm)}
+.fila{display:flex;gap:8px;margin-top:16px}
+.fila button{flex:1;height:42px;border-radius:var(--radio-sm);border:1px solid var(--gris);background:#fff;font-weight:600}
+.fila .ok{background:var(--azul);border-color:var(--azul);color:#fff}
+.error{color:var(--rojo);font-size:13px}
+footer{text-align:center;color:#8a95a5;font-size:12px;padding:0 16px 28px}
+.carro{position:relative;max-width:760px;margin:12px auto 0;padding:14px;border-radius:14px;background:linear-gradient(180deg,#b81f27,#8f1118);box-shadow:var(--sombra-hover)}
+.carro::before{content:"";position:absolute;left:28px;right:28px;top:-10px;height:10px;border-radius:6px 6px 0 0;background:var(--navy)}
+.cajon{display:block;width:100%;margin-top:8px;padding:8px 14px 12px;border:1px solid rgba(255,255,255,.18);border-radius:var(--radio-sm);background:#a81a22;color:#fff;text-align:left;transition:background .15s}
+.cajon:first-child{margin-top:0}
+.cajon:hover,.cajon:focus-visible{background:#c1242d}
+.jaladera{display:block;height:6px;margin-bottom:10px;border-radius:3px;background:linear-gradient(#f4f6f9,#a9b2bf)}
+.frente{display:flex;align-items:center;gap:14px}
+.placa{background:#fff;color:var(--navy);border-radius:var(--radio-sm);padding:4px 10px;font-weight:700;letter-spacing:.5px;white-space:nowrap}
+.desc{flex:1;min-width:0;font-weight:600}
+.desc small{display:block;font-weight:400;font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ruedas{display:flex;justify-content:space-between;max-width:760px;margin:0 auto;padding:0 36px}
+.ruedas i{width:32px;height:32px;border-radius:50%;background:var(--navy);border:8px solid #475569}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.kpi:first-child{grid-column:1/-1}}
+@media (max-width:700px){
+  header{padding:10px 16px}.buscar{width:100%}
+  main{padding:16px 12px 32px}
+  thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tr{padding:10px 14px;border-bottom:1px solid var(--gris)}
+  tr:last-child{border-bottom:0}
+  td{padding:2px 0;border:0}
+  .acciones{text-align:right;padding-top:6px}
+}
+.revisado{margin:-4px 0 10px;font-size:12.5px;color:#7b8698}
+dialog p{margin-top:8px;font-size:13px}
+dialog label{display:block;margin-top:12px;font-size:12px;font-weight:600;color:var(--gris-texto)}
+dialog label input{margin-top:4px;font-weight:400}
+.area-admin{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 16px}
+.mueble{background:linear-gradient(180deg,#1d4a80,#12325a)}
+.mueble::before{display:none}
+.mueble .cajon{background:#1b426f}
+.mueble .cajon:hover,.mueble .cajon:focus-visible{background:#2a5a92}
+.usuario{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}
+.usuario a.btn{text-decoration:none}
+input[readonly]{background:#eef1f6;color:#475569}
+.campos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;padding:16px}
+.campos label,.mini{display:block;font-size:12px;font-weight:600;color:var(--gris-texto)}
+.campos input,.filtros input,.extras input,.pie input,.renglon .nota,.renglon input[type=number]{height:36px;padding:0 10px;border:1px solid var(--gris);border-radius:var(--radio-sm);background:#fff}
+.campos input{display:block;width:100%;margin-top:4px}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.filtros input{flex:1;min-width:200px}
+.area{height:36px;padding:0 14px;border:1px solid var(--gris);border-radius:20px;background:#fff;color:var(--azul);font-weight:600}
+.area.activa{background:var(--azul);border-color:var(--azul);color:#fff}
+.inicio-salida{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.inicio-salida .btn{min-height:48px;padding:10px 22px;font-size:15px}
+.inicio-salida span{font-size:13px;color:var(--ambar);font-weight:600}
+.seleccion{max-height:420px;overflow-y:auto}
+.renglon{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid #edf0f5}
+.renglon:last-child{border-bottom:0}
+.renglon.no{opacity:.55}
+.renglon input[type=checkbox]{width:20px;height:20px;flex:none}
+.renglon .nom{flex:1;min-width:180px;font-weight:600}
+.renglon .nom small{display:block;font-weight:400;font-size:12px;color:#7b8698}
+.renglon .cant{width:78px;text-align:right}
+.renglon .nota{width:200px}
+.mini input{display:block;margin-top:2px}
+.extras>div{display:flex;gap:8px;flex-wrap:wrap;padding:8px 14px}
+.extras input:first-child{flex:2;min-width:200px}
+.extras input:nth-child(2){flex:1;min-width:140px}
+.extras input[type=number]{width:80px}
+.pie{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin-top:16px}
+.pie .btn{min-height:42px;padding:8px 18px}
+.aviso{margin-bottom:10px}
+.hoja{padding:24px}
+.pase{color:#111;font-size:12.5px;background:#fff;min-width:640px}
+.p-cab{display:flex;align-items:center;gap:16px;border-bottom:3px solid var(--azul);padding-bottom:10px}
+.p-cab img{height:44px}
+.p-cab>div:nth-child(2){flex:1}
+.p-cab h3{font-size:16px;color:var(--navy);text-transform:uppercase}
+.p-folio{text-align:right;font-size:20px;font-weight:700;color:var(--navy)}
+.p-folio small,.p-datos small{display:block;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#667}
+.p-folio em{display:block;color:var(--rojo);font-style:normal}
+.p-datos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 16px;margin:12px 0}
+.pase table{border:1px solid #99a}
+.pase th,.pase td{border:1px solid #bbc;padding:4px 8px}
+.pase .ck{width:74px;text-align:center}
+.pase u{display:inline-block;width:14px;height:14px;border:1.5px solid #333}
+.p-nota{margin-top:10px;font-size:11.5px}
+.firmas{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:8px;break-inside:avoid;text-align:center}
+.firma i{display:block;height:56px;border-bottom:1px solid #222;margin-bottom:4px}
+.firma b,.firma span{display:block;font-size:11px}
+.firma span{color:#667}
+#impresion{display:none}
+@page{size:letter;margin:12mm}
+@media print{
+  body{background:#fff;min-height:0}
+  body>*:not(#impresion){display:none!important}
+  #impresion{display:block}
+  .pase{min-width:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pase table{display:table;width:100%}
+  .pase thead{display:table-header-group}
+  .pase tbody{display:table-row-group}
+  .pase tr{display:table-row;break-inside:avoid;padding:0}
+  .pase td,.pase th{display:table-cell;width:auto}
+  .pase .ck{width:74px}
+}
+@media (max-width:700px){
+  .hoja{padding:12px}
+  .pase thead{display:table-header-group}
+  .pase table{display:table}
+  .pase tbody{display:table-row-group}
+  .pase tr{display:table-row;padding:0}
+  .pase td,.pase th{display:table-cell;width:auto;border:1px solid #bbc;padding:4px 8px}
+}
+
+</style>
+</head>
+<body>
+<header>
+<div class="marca"><div class="logo"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAB0ASQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD9U6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACkrmvid4sk8B/DnxR4khhW5m0jTLm+SFzhXaONnAPsSK/HjUP2p/i9rupT39z8RdfimuHLtFZ3bQQpnnakaYCqOwFe9lmT1czUpQkko9zjxGJjh7XV7n7W0V+Ldl+0X8VHcbviL4mb66nJ/jXpfw6+Inxq+Ieqf2f4f8S+Ldcu1UO6W15IwjX1dicKPckV24jh6rho80qit8zGljo1nZRZ+rNFfBs3h79oXw3ZG81S58Ttbou52h1H7QVHclUcn9Ku+B/HHjzxRqVtYWWv6xfXkxwkQu2ycDJJJOAAAck18ZjKywf970PZp0nUV9j7lor5uuLjx14XeBNav9RtzKDsZrreGx15BIz7Vr2HinV5AN2qXbfWU1+ZZt4gYbKJuFfDzuumif4npU8snVXNGSse85pa8ftfEuqRuri/nYjkBnyPyNeraZdG+062uGG1pY1cgepFdvCnHGC4rq1aFCnKE6aTtK2qemjXmc2KwU8Kk5O6Zaooor9IPPCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigDzr9o04+AHxH/AOxev/8A0Q9fiVDpl8oINjdKUt1umBhb5YSBiU8cIcj5unI55r9vP2gNKudc+BfxB0+yQyXd1oF9FEg6sxgcAV8k6x4X0qbWfE01tDug1LwKPh3bHjm+ge5jI/8AJROPcV9tkOOWDozTV7v/AC/4P3Hn4mh7Zo+EdN0u/eQKtjdM32c3YAgbPkAZMvT7mAfn6cda/V79hHQ9J0z9nHw/e6ckZu9SknuL+ZcbnmErptY/7KqoA9PrXj2jeG9LGv6RM0ISG18Dj4cynPS9d4ov5THil/ZG+EXxt8A+BtL13w9rnh8aDrUC3zeHta884LDhgUX927ADlSQeMg4rbOMZHHYflvy2a+e+n6l4XC+zd7n0G/x01Pwbe6zF8QfCV9oNnb3LCx1TTY3vrS4gydrO6D922MEhgOvtXmfwr8Q6H4o/aVl1Pw7A9tpV1HNIiumws3lfO4XsGbJx7+9e0/CX4k6v8RbbWLXxD4M1DwpqOmTfZp47sb7a4JyCYZCBvXj06EcnNeXaN4Z0vwd+1zBY6TElta3NhJdm2i4WJ2jbcAOwO3djtmvzHH3UqTW3NH8z6bC0otVYNe8ot+Wx6B8eX2Wmie88n/oIrgrDzFCgxuMp5n3T93+99Peu/wDjvpz6hp2m+TcRRz2/n3CwPu3TKqAsFwMZA55oiS3W6U4+RdN/sfP/AE1ztr8F4zyCrnGb1nz8sUoed7x1+634nuYCrGjg4O127/mctDI/HyNyu4cHkev0969p8NNu8P6cfWBD+lcLYpDHJp7OMLBY/wBnSf8AXV/LH/tU13PhaJ4PDemRyDbItugYe+0V1+HPDsskx9apKfNzwtta1nF/m5L/ALdODNayrU42VrP/AD/4H3l2+vYNNsri7uZFhtreNpZZG6IijLE/QA1+UF9/wUV/aN/aR+Jus6Z+z94Tg/sPTVaaOH7DHcXL24bass7zMEQv2RcHtliM1+rWsaVb67pF9pt2pe0vIHt5lBwSjqVYZ+hNfjj4k/Yf/aY/Yr8W6x4u+Duqz61okSP/AKfokkbXMlqDuCXFnIMSEYyQocdxiv6BPmT9BP2JPjJ8Xfi78NfEWofFvwnb+Fta0jUH06DbbSWstyY0DSO8Lk7QCygMpw3zYAxz86/sE/8ABQH4oftJ/tDXfgrxdBoEejRaXd3itptlJFLvjkjVfmaRhjDntXZ/8E6P27PEf7U8Hifwj42s7P8A4SnR7Fb6HUdPi8pL2At5bb48kK6sycrgEN0GOfjb/gkewg/bQvo5DsdtD1FAp6kiaIkfkD+VAH2v/wAFKf2yPH37Jr+AB4Ih0eUa4L77V/a1q82PJ8nZt2uuP9Y2evavWrX9oTWbT9hiP4x6iln/AMJD/wAId/bhjSIrbm7a33IoTdnYZCoxuzjvXxd/wXDnT7V8IItw8wJqrle+P9GGa7n9oHxS/hL/AII9+EbcHy59X0HRNNTdwfnMUjD/AL4jagCP/gn7/wAFGvHf7RXxwl8DeP4NDgivNMmuNNk0u1eBzcRFWZG3SNkGPzD/AMApP+CgP/BRzx3+zt8cY/Avw/g0OeKy0yG41KTVLV53FxKWZUXbIuAI/LP/AAOvh74V6RP+zjJ+zh8dlaRNP1XWrxL5uyxW90IZR7boJHH/AAE1H8UtJuP2iz+0Z8dpGkksNL1yzSyfsY7i6MUQ99kEcY/4EKAP2QsPjxqutfsUH4uWSWg18+C5NdCNGTbi7S1MjLs3Z2CRSMbs44zXgv8AwTa/bY+If7WHibxvYeNodFig0aztbi2/sq0eFi0juG3FpGyMKPSsb9lvxYfFH/BJLxTC7h5dH8O+INMfHbas7qP++JErxv8A4Ig/8jz8U/8AsGWH/o2WgCbx5/wVi+J3ww/aT8S+G9U0nQdT8E6F4kudOmt7e0kjvZLSOdkyshlK+YFGclcEjsDX6E/FL44QWf7Lfif4reBL2z1WKDw7PrWlXMqmSCQrEXTeoIPUYZcgggg4Ir8eNP8AhTp3xy/4KM+PfAOqOYLXXvEHiG1W5VdzW8wS5eKUDuVkRDjuAR3rofhZ8ZPFv7Nng/44fsyfEdGtLe90bU4tN81iUtL/AOzuyiNj1huFwVPTcVIHztQB94f8E1v2v/Hf7WWneP5/G8WkRPoctklr/ZNq8IIlWYvv3O2f9WuOnevLv2Tv+ChHxS+NX7XyfDPxDB4fTw4Z9TjL2VjJHcYt0lMfzmUjqi5455rC/wCCHn/IF+L/AP18aX/6Bc14H/wTy/5SQxf9fWu/+i56APrf9uj/AIKEeM/hb8X7H4PfCDRrfUvGUht0ury4tzcv584BhtoIQQC5DISzZHzgAcE1pfsm/Hn9rDVvjtZeA/jH4Et7XRrmxmv59YmsfsxgjQADy5YWaGQl2jUpww3E5GK439u7/gnl8RPiF8bZfjD8ItTgk12f7NPPprXf2O7guoEVI57eUkL0jQ4JUhgSCc4HBfs3f8FB/jd8Nfj/AKH8JfjraNfLe38GlTvqNolvqNjJMQIZN8YCyoS6EkgkqchuxAD9oL/go5+0n8JPiV4zsIfCWmWfhPTdbutP0/U9S8PXSxyxLK6xHzjIqMWVc5HXqKm/Zz/4KL/tI/GD4peCdOuvCWm3XhDVNbtrDUNU07w9dGOKJpVWU+cJGRSqnqenU17/AP8ABYX/AJNEX/sYrH/0GWp/+CQRz+x9B/2Hr/8AmlAHiX7Uf/BRL44/Db9q3xN8LPAWkaDq8VteWtnplpJpktxdzvLbxPs+WUbmLSEAAelZfw//AOCsHxU+H/xVs/C3x18B2Wj2Uk8cN6YLGewvrBHOBMY5HYOgznGBkA4PY+Gfta+M734c/wDBT/XvFWnaQ+v32ia5puoQ6XGxVrporS3fywQGIzjqAfpVn7L43/4KzftNQalFpukeE9M0mwtra+VLwO9rYCZ2LgNh55C0jgbVCglAdoOSAfqb+1x+114W/ZL+HMPiDVom1jV9Scw6Po1vIFe9kABLFudkaggs+DjKgAkgV+dlp/wUJ/bC+JVle+MPB/gkP4StnYs2leGZbu0RVPIMzbmbHcqRj2rD/wCCyDX9t+0Z4R0yfzItBs/C9utio5ABnmEpH+18qg/7q1+v3wu0jQtB+G3hbT/C8UEXh230y3TT1tgPLMHlrsIx1yMHPfOe9AHyL+wp/wAFJrH9prWR4I8Zaba+G/HvlNLaNZs32PU1QZcRhiWjkUAtsJOQCQeMVS/4KC/8FAfEH7PHi3SPhx8ONKttS8bajbx3M93eQtOtssjlIYo4gRvlcqTzwAV4Ytx8SfHG0svCf/BVOOPwAqQsnjPSnWKzACLdSGA3KADsZGkDD3YV9f8A/BQ//gnz4x+PXxDsfib8NNRtj4jhtIba70m6uPszu0TExTQTdFcZAIYqPlBBzxQBH+zh+0F+2H/wvXwp4N+K3gGD+wNd8ySXUrnTxbfZYY0LuyzQMY94GB5bjJLAcda/Q+vx++FP7f8A+0D+zb8Y9I+H3x1tZdVsHuILe7j1e3jW/t4ZGCi4inj4mA5OW3btpG4HkfsDQAUUUUAYPj3xXb+BPBGv+I7u3ku7XSbGa+lgixvkSNCxVc8ZIHevyb0H9qKSy0vw7BPYXUsun/EOXxpO4dcSwSEsbcf7eXl9vmr9Pv2i/wDkgXxG/wCxfvv/AEQ9fiVbr8i/QV9fklOnKlUc1fVfk/8AM6aNH2r1Pohv2nWuNJ1a2WyuUuLz4hp4zjYsuFt1O7yD/t5CdOODXpXgP9vLW/B3j7xJdrpA1PwZqd6Z7TRppRFNp8YVURYmAKgbUXKYxnJBGTn49txiu28A/D7xR8Rr42fhbQL/AF2dDh/scJZI/wDfc4VfxIrPMVSjF2R9tgMsw843rpcvW7t+J916h/wUb0q409hpHg29+3svyfb7mNYlPqdmSR7cfWvKfhz8er+w+LyeO9dVtXupWkFxHGdnysmwBM8AKMYHoOves3w7+wT8W9QiR7qDRtHB52XV/vcfURqw/Wuhb9iX4p6CpeJNI1ULzttL4qx+gkVR+tfkubLGzalRi3yu6suqPtsvwvDNCnOl7eCc1Z3l0fS+y+R694o/aUsfGXiPwze2ek3FtZ6ZO0s6XDqXnV12sgA4xtJ6nvSWnxbD2XleTIJDrx1bORjy+vl/XP4V4Ff+GfEPgW7S28QaPeaTKeF+0xkI/wDuuPlb8DWvYaiSBzX49mmOzCVabqStJ76W6JfkkeyuH8vhSj9XV4rZp36t79dWz3qf4pC6h1NY4pEN1qyajHkj5EX+A+/C/lX0hoeqR63o1lqESNFFcxLKqNjKgjODivhCDUiF619sfDR/M+H3h1vWwhP/AI4K+o4ExWKrYzERryuuVf8ApTf/ALcz854qy+lg6NKVNW1a/Bf5Is+ObDW9V8Ga5ZeGtRg0fxDcWU0Wn6hcxGWO2nZCI5GQEbgrEHHtX5L6H4H/AG+f2f8AR9U8AeH7XUda0S5MqQ3tvJa36R+YSXkgmlO+LcWLYYDBJOAea/U740/FbTPgd8LfEXjvWbW7vdM0S3+0z29iqmZ13KuFDMozlh1Irzr9lD9sbwn+17p3iO98K6RrGlRaHNDDOurxxIXMquylfLd+BsOc47V+0H5ueKf8E0f2HvEH7MWn6/4s8ctBD4v16CO0TTbaUSixtlbeweQfK0jttJCkgBBySTj5g+Mv7APx6/Z7+Pl98QPgVFPqunveT3um3Olzwi7sVlLFreWGUgSKAxXgMGXGQDxX1t4R/wCCqvwm8TfGGH4fXema/wCH7uXUpNKGq6nFAtks6uUXcyyllVmAAYrgbhnAyR9L/G34taZ8CvhX4i8eazaXd9pmiQLPPb2IUzOC6phQzKM5YdSKAPyQ1D9jn9rX9sn4kabqHxXt7nSbWBRbNq2ttbwRWcG7LCG2hOWY8nhRk4ywHI+wP+Chn7Mvjv4ifs7fDj4Y/Cfw++tWGhXcHnRteQwGOC3tWhh3GRlDE7z09K9x/Ze/a98LftW+DPEPiTw1pGr6XZ6LdfZZ4tVSJZHbyxJlQjsMYOOSOa+bh/wWp+EIfD+D/GirnBb7Pan/ANr0AM+LH7EXi3xb/wAE4PAXw4sNEjk+IvhhrfUY9ONzEpM7ySfaYvNLbPuzuc7sEoOab8K/2IfFvhT/AIJvePPhvfaJFH8RvEzz6jJpwuYmInSWP7PF5u7Z9yBDndgFzzXuXwB/4KJfBn9ofxDB4e0TWLvRPEdydttpev24tpLlsfdicMyO3+zu3HsK6/8Aaq/as8Nfsk+DNJ8S+J9L1XVrPUtQGnRRaSkbSK5jeTLb3UYxGRwc5IoA+Xf2Qv2bPi58Mv2L/jf8N/FfhdrDWtYgv30SzF9by/aHnsfK2Bkcqvzoo+Yj71U/+CVX7LXxR/Z58WfEC7+IXhWTw7banYWkNo73cE3mskkhYYikbGAw64619pfs9/HHR/2jvhPo/j/QLG+07S9TaZYrfUVRZl8qV4m3BGYclCRg9MV4v8Nf+CjXgL4n/tEP8HtO8O+IrbxAt/e6eb26igFrvthIXOVlLYPlNj5e4zigD5r+D37Gfxf8Lf8ABRu7+KGp+FBbeB38Savfrqf2+3bME6XAibyxIX5LpxtyM89K9u/4KQfsOS/tNeE7TxT4MsoD8SdFURRxs6xDU7QtkwM7EAMhJZGJxyyn7wI739rH9vr4efsmXlno+sxXviHxTdwi4TRtL2b4oSSBJM7EKgJBwOWOOmOa5P8AZc/4KZ+BP2nPH9t4JtPDWveH/EV1HJLbrOiXNu6ohd8yRnKYCnllA6DOSAQDkf8Agld+zN8R/wBnHTfiRF8QvD40GTV5rB7IC8huPNEazh/9U7YxvXrjrXjX7GP7G3xj+F37byeOvFHgyXSvCguNWc6i19bSDEySiI7EkLfMWXt35xXtfj3/AIK9/C34feOfEXha+8JeLri90TUbjTZ5beC2MbyQyNGzLmYHaSpxkA4q18MP+Ctfwx+KvxG8M+DdM8KeLLXUNe1CHTree7hthFG8jhVZysxOATzgE0AeZ/tMfC79sP4e/tM+IPij8L9Rk8S6RqqJbwWemtE0dvaJkR281pMcMVyx8xMkl2bK7iK5X9nb9if45fG39p3TvjP8fLcaPHp17DqJguWiFxeSwAfZ4khiJWKJSqk7sEhcAEsSPoj44f8ABU74b/Ab4q+IfAWt+GPFN9qeiSpFPcWMNuYHLRpICpaZT0cDkDnNXPgl/wAFT/gx8afGWn+F0OteFNV1GZbeyOu20aQTyscLGJI5HCsx4G7AJwM5IFAG3/wUk+CvjH49/s5r4X8DaR/bWuDWrW7+zfaI4P3SLIGbdIyrxuHGc81L/wAE4fgx4w+A/wCzfF4W8caT/YuuLq93cm1+0Rzfu32bW3Rsy84PGau/tWft6eCf2RvEuiaL4p0PXtVudWs3vYZNIihdFVX2EN5kiHOfQGvf/Bvie28beEND8RWcUsNpq9jBqEMc4AkRJY1kUNgkZAYZwTzQB+b3xF/Y5+Levf8ABSu1+Kln4VE/gNfEmmXz6mb+3H7iKGBZW8svv4KOMbcnHvXO+Mv2HvjZ+zn+2C3xG+AfhuLWfC32n+0ILMahBbRrFKT9o0+RZHUlPvBSAcKUIO5a+gPi7/wVl+Ffwg+JfiPwXeeH/E+sXuh3bWVxd6bFbtA8qAb1UtMp+Vsqcgcqa+t/hv4+0r4p+AfD3jDQ5Gk0nW7GK/tjIAHVJFDbWAJwwzgjPBBoA+fv2zv2OrP9s/4XaLKf+KS8d6ZF9o06e8AkEJkVTLaXBQnKEgfMpO1lyMgkN8H+H/hv+338ENBPw78Mw65/YEYMFq9hPZXUMSE/8sbiQl4V54GV29gK+5rj/goz4Dtv2lx8E28O+Ij4jOtLon28RQfZPNYgB8+bv28/3c+1fV9AH51/sFf8E2da+E3jqL4p/Fu7hvfF8RebT9Ijn+0/Zp3zvubibkSS/M2ApIBYtuJxhv7ZPwl/aw0X9pD/AIWx8ItUfWdLWxj0+103TZI1e1tx8zwzW0x2ThpMvuGTkjhdorU1D/gs/wDCXTb65tZfB3jIvBK8TMsFrglSQcfv/ave/wBk39trwf8Atft4nHhbR9a0gaALc3B1dIlD+d5m3Z5cj9PKbOcdRQB8L/Dv9jD9oX9rD9ojR/iJ8frQ6DpGmyW7T/avJilnggfelrBBETsVmJ3M2PvMfmPFfrfXwT8XP+Cwvwt+HnjK80HQdB1fxrFZStBPqlnLFBas6khvJLkmQAj72AD2JHNfSH7Ln7VHhT9rLwPd+JfCllqlhFZXP2O7t9UtwjRzbQ21XUsjjDA5U8ZGQM0AezUUUUAed/tFf8kD+Iv/AGL99/6IevxNt+FX6V+2f7RX/JA/iL/2L99/6Ievy+/Y0+BKfHj4t2tnqURk8M6PGt/qg6CVQcRwZ/22HP8Asq9fUZXVVLDVJy2TPTwklCMpPoep/sl/sUN8StPg8bePhNp/hAjzrTTlJjm1BBz5jsOUh9MfM3bAwT7H8Rf2ubD4ZQP4Q+F/hW20m1sf3QuL20a3iT3jt8KxzjO58Z64PWvWvD37Tfha6+MeseCjeWel6RpsK2tpdyMI4prpGIljDfdUKMKvYlW9qs/Gf4EeHvjtqPh3W7rVIbPStOjma6vbNl8y6hO0qgl+6qghiW5xk46k15dabqzbxCautPI9ihWjTxUJZlTbp2ulrba606vp+Z5T+xz8U/EvxX+IHiOfxf4tur67s7aN7HSVZYLchmYSSCNAA23CjnON2fStT9rT4heIvhr458N3PhPxXd2F3dwSG90ncs0G1SvlyeW4IUnLDjGdvsapR/G34B/A6/EPhHw3/bGo22UOo6fbLI2ejf6RKwLZ/wBnINPX9oj4E/F7UvK8W6A2i38+EGo6jbKvPRc3ETEr9WwBXzOMwOJ+qyp0XaT1Tbff7/I+rpQlUzRZmsDJ4dRtyKEe1vh7fa73NL4c/tLL44t4/D/j7QINQhuhsNxZ25lRvd4eT+K9PSsj4z/s9/8ACIWkniPwoJLnQcebPZElntVPO9SeWT1B5X3HT2b4W/CTQfhVeatrFlqMV3pd7FG1td3DqTBFySPM6Mpyp3cdOfWl1r46aFZ/EbS/Dkd1b32n3aNBdXEbB44ZmIEaluhB5B9Ny+9fHVsCquCUM7qJTbtF6cyu7LX7Se70238uaGZexzGU8gpP2SV5R15XZXej+FrbR77efxpBe/L1r71+FLb/AIaeF29dOgP/AI4K+QPj98OV+GnjmSOzjKaPqKm5swOkfPzx/wDASePZhX158ITu+FvhQ/8AUNg/9AFeXwng54HMcRQqr3oqz+/9T0OMK9LGZbhsVQfuzd1923qtmeS/8FCv+TMPit/2Ch/6Ojr5P/4Ihf8AIp/Fr/r/ANP/APRc1fWH/BQo4/Yv+K3/AGCh/wCjo6+Tv+CIDBvCXxawc/6fp3/ouev1c/Ij4Gsfg7q3xx+O3xL8PaCjT65A+sapZ2iLlrt4JmdoVH95kD7fVto719ceD/2ypfjn/wAE9viv8N/Ft00njzwzokZhuJiTJqVilzCokbPJkjyFfPJG1uSWxyH/AATyRh/wUj1YlGA8/XuSpx96Suq/4Kj/ALH138J/FN58Y/AVtJa+GtfL2/iGzs1IFpcTDa0m0f8ALKbJ3dhIf9sAAHq3/BGn/k3/AOKf/YZ/9tEr5V/4JV/DXwp8VP2lNZ0Xxj4e07xNpK+HbudbPVLdZ41kFxAA4VhgMAzDPua+q/8AgjUrL+z/APFLcpXOsdxj/l0Svz8/ZF/aY1D9k34p3/jKw8Mp4muLnTZtMFnPM8CqHljffuVGJI8sDGO9AHu3/BUf9mnwn+zN8TvBeu/Dq3bw3aa9DNP9gtZm22l1bvGRLCSdyA+YpwDgFTjGcD2L/gpD48vPif8AsB/AbxZqP/IQ1i8sLu6OMbpm0+Yu34tk/jXg+v6b8d/+Covxn0i+ufDT6LoFoos0vEtZItM0m2LbpHMj8yynrgHcxCgAAcfef/BQv9l7UPF37GGjeE/Aemz6nc+BpLK4s9PhXfPcW0ELQOqKPvPsffgcnaQMkgUAdN/wSx/5Mg8Bf9ddQ/8AS2evz2/ZE5/4KsT/APYz+Iv/AEG7p37Kf/BTfVv2V/g7L8Ob3wJH4gk0+4uJNOuJL82jQNI5do5ozGxIDljwVODj3ro/+CV/wn8X/E/9qW6+MWpabNDoNh9vvJ9TkhKQXN7ch08qIn7xHmuxxnaFAJ+YZAIP+Ci/w08d/CX9syb4xXHhT/hK/B81zYalaTXto1zp7GCKNGtbkL90bozw2MqwIzzj6N/ZA/bz+Cvxn+M2mR3vw1svhz8T9UtW0q01W1SOSC8UkOYPOVUZWYou0Op6bQ2Tg5nx4/4KX+Ov2df2n/E/hzxd8OJ5/hyEW2062uALe5nVQQ13FMQUlSQk/IegC8qwYH5d+CmiX37Z37ful+OvA3gf/hDfCdlrVnrF+tmg+z2UVtsYs7qoQSzNH91Ryzk8gM1AH09/wVe/Z7+G/gT4BT+NPD/g3StJ8Vaj4mgN3q1tDtnmMomeXc2f4mGT71qf8Eq/2fvhx4q/Z70Dx3q/g7Sr/wAY2Ou3UltrU0ObiJopAYiGz1U9K67/AILFKW/ZItQqlj/wktlwBn/lnPWn/wAEjFK/sc6cCCp/tq/4Ix/GKAPgn9pHXPDHhn/gqdrGreNFt38JWfiTT5tUW7tjcRG3FtBv3RANvGP4cHPpXJ/tH23gj9o39rLSrD9m3w3JBZX8drAE02wa0hkvBIxkuUiwPKjVSm5iFHyM3ufQPjb4U03xv/wVpvNA1uxXUNG1XxNYWV3byqSkkUlrCrD8j17daZ8KvF2vf8Ewv20dY8Na+Li78D30i217MItxudOdi1vepgffjydwHpKvXBAB2X/BayN4fin8NUlfzZF8PTKz/wB4ic5Nfohp/wATbT4M/sUaN43vSvk6H4Is7tUbpJILOMRx/wDAnKL/AMCr86/+C0upWmrfE34Y31lcR3VndeHJJoJ4WDJKjTEqykdQQQQa7f8A4KNfGI+Hv2Kfgh8OrKU/a/EukabfXqICT9ktrWIgN7NK0ZH/AFyNAHz3+zJ+zZqH7Qf7Of7R3xBv4Wv9chtkfTblly8t5HJ9tuip/vMqon/bU19sf8EcvjL/AMJp8AtX8C3c++/8IX5NujNk/Y7ktIn5SCcew214D8Dv+CcH7QWo/CXQNT8O/GT/AIQnR9es49UOhQ3t7AI/PjVv3iR4UuU2g/l2riv2H73WP2Ov+CgU/wAOfEdwhiv5pPDF9PCGEErvtktZl3AHDOIwM8gSmgCvqv8Ayl8T/soMP81r9ua/Az9ov4iXXwg/4KK+MPG9ppy6ncaD4t/tCO0lLIkxTaQpYAkA+tfoB+xP/wAFH/EP7Vfxlm8Fan4HsPD1smlT6h9struSVy0bxqFwygYPmH8qAPzE+AvxV8E/Bz45az4g8f8Aga3+Ieglby2Gj3SROgmaUFZcSqVyoVh0z81fqz+xn8UPh1+0p8MPipD8KvhpYfCe7a2GmTS2kUEZnklglEUjGFV4Qk9c9Tivyk+Bfxxh/Z3+N+s+LLvwVY+OYWW8sv7L1QbYQXlB8zJjcZGzHT+I81+of7HH7a1z8bPAHxa1Xw18GrHQtU8LWUF3a6L4edTJq07pNsjI8uPkGIDucMcDOAQD89Pgh8RPEn/BPn4r67a/EP4RW2uS3kIsZ7TXIPLdUViS9rOyOjK4PJAIYBeeK/V/9hb4/wDwi+NfgLV4fhboCeDHsbw3Wq+GzAkLQTTknzVCEqyOUIBXGNuNq8CvhGT/AIKv3us/CTxD4F+MXwstPFPihoJ7TzZgttAXYMF8+3dCY2QkcpyccbTzXpX/AARk+B3ijwxB4y+Ius2Fxpmi6xawadpYuUKNeBXLyTKp5KD5VDdCS2OhoA/T2iiigDzz9ohGf4C/ERUUsx8P32ABkn9w9fJf7ItwPgv+xH45+I0MZOrag9zLbsgyzGMC3tlA7/vSxA77q+8rm2ivLeWCeNJoJUKSRyLuV1IwQQeoIrmvAnwy8OfDjwhZeGNC09bfQ7KZ57a0lPmCFmlaX5S2T8rtlfTA9K7qWIUKLpNXu0/kuhrGfLHlPy3+Dnw08ReKfip4V8J+IdI1TSDrE/mytqNrJA8tuoMkzrvAzlQefVhX0v8AtpfFOTT7uz+GOgMNP0axtonv4rf5Q+R+6g4/gVQGI75X0r7RudMtLu6tLme2ilubRme3ldQWiZlKsVPbKkg47GvDPH37HHhb4h+MdV8SajrWtRXmoyiSSOCSIImFCgLlCcYUd69FY+nXrRqVlZJbb6/8MfQUMzjUrQnidoLRb69z88JB+VZl22Aa/QJv2A/BDD/kO6//AN/Yf/jdV5f+CevgWXrr3iAfSWH/AON1x4zEQrfwz9WyrjDKcLb20pf+As8w/YV+Mc51u4+GGtyfbdF1C3lk02Kf5hC4BMkAz/A67mx2KnH3qp+Pvh/qfh74ga74e0jT72/Sxk82IWkLyskLDdGTtBxgHGfUV7p4B/Yg8IfDrxro/ibTtc12a90yfz4o55YjG52lSGxGDjDHoa+hYbG3t7ieeOFEmnIMsirhnIGBk98Divhc1yWObwhGq+Vxe+7s1t99jxMy4rwGFzWpjcpi5QqxXNFrlXOn8Xzjv3bPmn4zzN8Qv2avDvimZD/aFk0LzM3DBiTDMD6fNg49q9t+DwI+FXhLcCD/AGZb8H/rmK1fE3g7SvFugXei6jaiTTrtw88MZ2eYQ4c5I9SOfXmte3t47WCOCGNYoY1CJGgwqqBgAD0Arsw2XyoYt4mUr3hGL82t391j4HF5pDEYGODjG1qkpLsou1l99/6ZynxX8f6N8MfA17r+vWl1qGmxzW9sbSythcTTSTzpBEixkgMTJIg6964Twp+0x8NbvU/7LtFuNB1D7HqN9fWl5pxtZLFbAxi5W5H8DKJo2HUMrBgSDmu7+K/w1svi34JuvDV/fXumQzXFrdJeacyLPDLb3Ec8TLvVl4eJeCpBGRXkmqfsQeD9Zubi4vdf8R3NzqFlqFlq9291GLjVFvZbZ7hpXEY25S1jhAjChYyQADgj2z502dP/AGofAeoeFvC/iDQdG1rWr7xIbr7DoumaTnU8WzbbppY2KiIRsVDF2HLoBksAbGvftYfDvR9S8Q6Nqst/BqWj6Lba7c6dcWDLLJazbSNiN9503pvQ4K7hkdcYtx+xV4Otvt7aFrXiDw9JdXV1OrQ3SXYjju4Yory3K3SSiSGbyIpGWTcRIoZSvSmar+wx8NdW8Kz6C41WG18vTI7SeK7AnsjZRtEjROVJzIjusgbcHDHgcYANSD9prwpZfEKXRUsru08MfaptHXxEumSCxuNWi3eZaJKBglRG6Z24aRSituXBpWv7UXgu58NeDPEFr4L8SXGm+Lr4WOjzW+kRP50jJvjJ2yHaHUOwzyPLcMFK4rYj/Zb0CPxTHqC6/r40GDWZfEdr4X+0Rf2fbanIXdrlP3fmcSSPKsZcxiRiwXoA3wr+yt4c8MxWjSaxq2o30PilPF0l1L9nhE16tu1uMxQxJGqlGy2xVLvlmJJNADdL/ay8H+I3sbfwzpfiHxTezm6aSy0fTfMltIbe6ktHmmDMoVDLFIqjJZ9jFVODjQ0z9pzwfqvjS30CKHWEtLvU5dEs/EUtgy6Vd6hFu8y1inzy4McigkBWaNlViRiuf8J/sh6R4Ba0uPC/jDxJ4e1NHu0u76ye2L31vcXst4YZVkhdPkknlCOoV1DsNxzWtpf7Lvh7SvFljqK63rk/h/TtYm8Q6f4TlnjOm2moyl2edAIxKQHlkkWNpCiu5YKOMAGj4o1v4SXs3jTUNRtPDfiDVvBtqb3XIUtILu9skETTDeuCwZkRiAeuK4zR/wBtv4YSJoFraQaxax6hKbXyhpu1bBhcQW4EwU/KDJdQAbN3EmeADj1bXfhL4X1vS/GlrHpVtpdz4vsnstY1LT4Eiu7pWhaEM8m3LMqMQpbOK8/1T9j3wDe6l4Gv7OK50W78FW0cGiPpqwxLbOs8UrTbfL2l38so/GGWWTIyQQAZXij9qX4XazYX39u+H9U1bw9FHfS2OpXmh+fYas1mrvcpaM2fMdVilYZC7xE5QuBV28/ae+Gnw91O38M6Rpt2yyagmnW6aJYRR2jztaR3ZCMWRPlhmiZvdwOTxWj4W/ZX8NeGNe0y4/tfWtT8PaLPd3OieFr6aN9O0yS5WRJTGBGJHASaVEWR3CLIwUDjGJZ/sUeCtI8N+DdI0zU9XtB4X1C71K1up/s15LcSXA2uJhPC6OFQKikKCqouDkZoAuXv7W/ge4g18DR9d1RdI11PDphgsI5Xur5rh7cJCnmbj+8jYbmCjGCCa0tL/ai+H8ulalc2g1C3j0zQr/xBe2zac0MttFZzGC6hkjOCs6SKymMjtkEgg1kP+x74eRNdFn4l1zT31PxEniiOe2jshNZ3q3L3AKSG3LSJvkPyzGQAAAYqDWP2LvC2oaSllZ+JvFGky3Flf6brN9b3cL3GtW99P592tyzxMAzyZO+MIVDELgYAAM7xn+2h8OfD0/iOJba7h1jSgBHdXmmM0Es260UgMmXOz7dbE5C5DHBODj1HQfiz4O8b/FDxN4Dtz9q8SeHIYpLwTWv7plcAkRSHhyhdA4H3TIoPJrzXxZ+wv4D8TX/iq+hv9X0m68TPEdTa0kiImjimtZoYyGjPyxtaLtOcgSygk5GOp8G/sr+EfAnxDtPHGmXutf8ACSpcalPeXU9+0iah9uk8yZJYiNgVXWIr5apjykzuxyAX/Fvxq+GOk+AtW8YTX2neINC0LUI9Gu5dLiS9a2uWnjg8gqucEPKmR2Bz0rFt/wBqH4X6rrdlo6vJJey69qHhiGKSx+7c2UZebr0iIACMOGLKB7dD4+/Z58I+NvhvrXgu1sYvC+mavqUOrXj6JbxQPLcx3MVwZGG0hmdoVDMQSR36Vytn+xp4EsL+HUYZ9WXVI/sxN99oTzGaG7mudx+TG52nKOccoiDjGSAXvhR+1r4B+L+o6LpmgHU4r7VBMYba8sjEY1jt4LnLnJADRXMLLgnqQcEEVneHf2tvhp4s0vw9rgtb61tdf12LQdOub2yQNLcOjMjttZikfyY3PtIJXjnNaOj/ALKfhfwnZ/DiDwvqOpeFm8DwywWkulpbK18kqQpN9qDQkO0ggTc4Ctkk5HbndP8A2GPA1p4Mj8K3OqazfaNBFfQ28bfZYZIRcxeUz+ZFAjPIg5SSQswJ6kcUAaOi/tW/DTxfq3hK10qxvdUuPFM93FZyCwjUAW10ttLJIZGXC73QjGWZWBAo8OftbfDPxBoNhrHhy11HVJbxtQiSx0/Tf9MR7NFkmjdCRtYoyuoJ+ZSCKns/2QvCWkeO9G8U6XqOpafPpV1PcwWXl2s9sFla2Z4wssLlBm0jIZCrjc+GGaXw1+x34E8J694a1nT31OPUtD0e50RZjcL/AKZBMGUNOAuHkjDuEcYIDYOQAAAO8MftKfDnxRqHw+shpl9pt546t5LzSItR0wREwhd0ckpBIjEwB8rccvtIHIpLb9qfwPZ+Hb3xNDomvWvhJZ4La28RLpWyz1F5btLSPyCG3upllXDMqgrllLDms9v2JvAkh0id9R8QtqWiWejWOk341Eo1jHphDW4VFAjcs29n8xGyZHxtzxYvf2RdJu/BFz4LXxh4kj8HC6tbnTdEL27Q6Z5F7HdpHE5h8xk3xBAJHbahKjsQAY138efhj4i8bXl3rPhRLnR44rpNI8TXugCSLVLqzWZ7uK2uGHzFUhbZ08zy5CpIUV6P8MP2hPBXxbn0a38LXc14NT0U63ATAUWOFZhA8b5+5Kknysh5GDXKD9kDwy7PaTeIPENx4atzqEmk+HHuYvsekzXkc0c0sOI97FVuJhGJGdY/MbaOmOi+Hv7NvhH4YfEK68ZaEL2DVLvRoNGuonmBgmEWwC4KbRiZhHGGYYDbASM80Aeq0UUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQB/9k=" alt="Suministros Industriales"></div><div><h1>Inventario</h1><p>Centro de Servicio</p></div></div>
+<input id="buscar" class="buscar" type="search" placeholder="Buscar herramienta, pieza o número" aria-label="Buscar herramienta, pieza o número" autocomplete="off">
+<div class="usuario"><a class="btn" id="volver">← Volver al sistema</a><span id="quienSoy"></span><button type="button" class="btn" id="salir">Salir</button></div>
+</header>
+<nav id="menu"></nav>
+<main><div id="vista"></div></main>
+<footer>Conectando…</footer>
+<dialog id="dlg">
+<form method="dialog" id="form">
+<b id="dNombre"></b>
+<select id="dTipo" aria-label="Qué pasa"><option value="Falta">No está en su lugar</option><option value="Incompleto">Está incompleto</option><option value="Dañado">Está dañado</option></select>
+<input id="dCant" type="number" min="1" step="1" aria-label="Cuántas piezas">
+<textarea id="dNota" rows="2" placeholder="Detalle (qué pieza, medida…)"></textarea>
+<input id="dQuien" placeholder="Tu nombre">
+<div class="error" id="dError"></div>
+<div class="fila"><button type="button" id="dCancelar">Cancelar</button><button class="ok">Guardar reporte</button></div>
+</form>
+</dialog>
+<dialog id="dlgRev">
+<form method="dialog" id="formRev">
+<b id="rTitulo"></b>
+<p id="rTexto"></p>
+<input id="rQuien" placeholder="Tu nombre">
+<div class="error" id="rError"></div>
+<div class="fila"><button type="button" id="rCancelar">Cancelar</button><button class="ok">Confirmar</button></div>
+</form>
+</dialog>
+<dialog id="dlgMov">
+<form method="dialog" id="formMov">
+<b id="mTitulo"></b>
+<select id="mMotivo" aria-label="Motivo"></select>
+<div id="mNueva">
+<select id="mCajon" aria-label="Cajón"></select>
+<input id="mNombre" placeholder="Nombre, medida y marca">
+<input id="mCant" type="number" min="1" step="1" aria-label="Cantidad">
+<select id="mUnidad" aria-label="Unidad"><option value="pza">Pieza(s)</option><option value="juego">Juego(s)</option></select>
+</div>
+<textarea id="mNota" rows="2" placeholder="Nota (opcional)"></textarea>
+<input id="mQuien" placeholder="Tu nombre">
+<div class="error" id="mError"></div>
+<div class="fila"><button type="button" id="mCancelar">Cancelar</button><button class="ok">Guardar</button></div>
+</form>
+</dialog>
+<dialog id="dlgArea">
+<form method="dialog" id="formArea">
+<b id="aTitulo"></b>
+<label>Nombre<input id="aNombre" placeholder="Mesa de trabajo 2" maxlength="40"></label>
+<label>Cuántos cajones tiene (0 si no tiene)<input id="aCaj" type="number" min="0" max="30" step="1"></label>
+<label>Código<input id="aCod" maxlength="10" autocomplete="off"></label>
+<p id="aVista"></p>
+<div class="error" id="aError"></div>
+<div class="fila"><button type="button" id="aCancelar">Cancelar</button><button class="ok">Guardar área</button></div>
+</form>
+</dialog>
+<div id="impresion"></div>
+<script>
+// Sesión del sitio: sin ella no se entra, y su nombre queda en cada movimiento
+const SESION=(()=>{try{return JSON.parse(localStorage.getItem("si_session"))}catch(e){return null}})();
+const PERMITIDO=!!SESION&&["Admin","Direccion","Tecnico"].includes(SESION.rol);
+const ADMIN=PERMITIDO; // el Técnico lleva el inventario: mismos permisos que Admin y Dirección
+const YO=PERMITIDO?SESION.nombre:"";
+function irALogin(){
+  const enCarpeta=location.pathname.includes("/INVENTARIO_CS/");
+  location.replace((enCarpeta?"../":"")+"login.html?herr="+encodeURIComponent(location.search)+(enCarpeta?"&d=cs":""));
+}
+// abierta como archivo no puede guardar, así que ahí no se pide sesión
+if(!PERMITIDO&&location.protocol!=="file:")irALogin();
+const DATOS=[{"id":"CdHSI01-01","caj":"CdHSI01","n":"Llaves allen mm","q":"2","u":"juego","e":"Incompleto","nota":"1 de 2 no está en el cajón"},{"id":"CdHSI01-02","caj":"CdHSI01","n":"Llaves allen std","q":"1","u":"juego","e":"Incompleto","nota":""},{"id":"CdHSI01-03","caj":"CdHSI01","n":"Llaves torx","q":"1","u":"juego","e":"Sin revisar","nota":""},{"id":"CdHSI01-04","caj":"CdHSI01","n":"Llaves chiche","q":"1","u":"juego","e":"Sin revisar","nota":""},{"id":"CdHSI01-05","caj":"CdHSI01","n":"Gauge de cuerdas","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI01-06","caj":"CdHSI01","n":"Llave allen 17","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI01-07","caj":"CdHSI01","n":"Llave allen 14","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI01-08","caj":"CdHSI01","n":"Gauge de lainas","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI01-09","caj":"CdHSI01","n":"Vernier digital","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI01-10","caj":"CdHSI01","n":"Flex 5m","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI01-11","caj":"CdHSI01","n":"Cutter","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI01-12","caj":"CdHSI01","n":"Bisturí","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI01-13","caj":"CdHSI01","n":"Linterna","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI01-14","caj":"CdHSI01","n":"Válvula de aire","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI01-15","caj":"CdHSI01","n":"Maneras chico","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI02-01","caj":"CdHSI02","n":"Pinzas de electricista","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI02-02","caj":"CdHSI02","n":"Pinzas de punta grande","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI02-03","caj":"CdHSI02","n":"Pinza ajustable","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI02-04","caj":"CdHSI02","n":"Pinzas de corte","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI02-05","caj":"CdHSI02","n":"Pinzas de punta chica","q":"1","u":"pza","e":"Falta","nota":"No está en el cajón"},{"id":"CdHSI02-06","caj":"CdHSI02","n":"Desarmadores variados","q":"11","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI02-07","caj":"CdHSI02","n":"Desarmador trompo plano","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI02-08","caj":"CdHSI02","n":"Desarmador trompo cruz","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI02-09","caj":"CdHSI02","n":"Tijeras para lámina","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI02-10","caj":"CdHSI02","n":"Pinzas de presión","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI02-11","caj":"CdHSI02","n":"Desarmador caja 8mm","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI02-12","caj":"CdHSI02","n":"Juego desarmadores clemeros","q":"1","u":"juego","e":"Incompleto","nota":"Faltan: 1pz cruz 2pzs planos"},{"id":"CdHSI03-01","caj":"CdHSI03","n":"Juego dados 1/2\"  mm","q":"1","u":"juego","e":"Incompleto","nota":"Falta: 13mm urrea"},{"id":"CdHSI03-02","caj":"CdHSI03","n":"Juego dados 1/2\" std","q":"1","u":"juego","e":"Incompleto","nota":"Falta: 1/2 urrea 3/4 urrea"},{"id":"CdHSI03-03","caj":"CdHSI03","n":"Desarmador de puntas","q":"1","u":"pza","e":"Incompleto","nota":"Faltan dados y puntas"},{"id":"CdHSI03-04","caj":"CdHSI03","n":"Dado 1 1/8","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI03-05","caj":"CdHSI03","n":"Dado 28","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI03-06","caj":"CdHSI03","n":"Dado 24","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI03-07","caj":"CdHSI03","n":"Dado 30","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI03-08","caj":"CdHSI03","n":"Adaptadores para dados","q":"1","u":"juego","e":"Sin revisar","nota":""},{"id":"CdHSI03-09","caj":"CdHSI03","n":"Dado 21","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI03-10","caj":"CdHSI03","n":"Dado 22","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI03-11","caj":"CdHSI03","n":"Adaptador 3/4","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI03-12","caj":"CdHSI03","n":"Sacabocados","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI03-13","caj":"CdHSI03","n":"Puntas para taladro","q":"1","u":"juego","e":"Sin revisar","nota":""},{"id":"CdHSI03-14","caj":"CdHSI03","n":"Puntas allen variadas","q":"1","u":"juego","e":"Sin revisar","nota":""},{"id":"CdHSI03-15","caj":"CdHSI03","n":"Machuelos variados","q":"1","u":"juego","e":"Sin revisar","nota":""},{"id":"CdHSI03-16","caj":"CdHSI03","n":"Dado 20mm largo","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI03-17","caj":"CdHSI03","n":"Matraca 1/4","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI03-18","caj":"CdHSI03","n":"Extensión 1/4","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI03-19","caj":"CdHSI03","n":"Extensión 3/8","q":"2","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI03-20","caj":"CdHSI03","n":"Matraca 3/8","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI03-21","caj":"CdHSI03","n":"Extensión 1/2","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI03-22","caj":"CdHSI03","n":"Matraca 1/2","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI03-23","caj":"CdHSI03","n":"Extensión 3/8 x 10\"","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI03-24","caj":"CdHSI03","n":"Extensión torx","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI04-01","caj":"CdHSI04","n":"Juego llaves mixtas mm","q":"1","u":"juego","e":"Incompleto","nota":""},{"id":"CdHSI04-02","caj":"CdHSI04","n":"Juego llaves mixtas std","q":"1","u":"juego","e":"Incompleto","nota":""},{"id":"CdHSI04-03","caj":"CdHSI04","n":"Juego llaves mixtas con matraca","q":"1","u":"juego","e":"Sin revisar","nota":""},{"id":"CdHSI04-04","caj":"CdHSI04","n":"Llave mixta 10mm","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI04-05","caj":"CdHSI04","n":"Llave mixta 7/16","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI04-06","caj":"CdHSI04","n":"Llave mixta 16mm","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI04-07","caj":"CdHSI04","n":"Llave mixta 11/16","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI04-08","caj":"CdHSI04","n":"Llave mixta 24mm","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI04-09","caj":"CdHSI04","n":"Llave mixta 22mm","q":"2","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI04-10","caj":"CdHSI04","n":"Llave mixta 20mm","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI05-01","caj":"CdHSI05","n":"Llave nariz","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI05-02","caj":"CdHSI05","n":"Maneral grande","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI05-03","caj":"CdHSI05","n":"Copa 8","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI05-04","caj":"CdHSI05","n":"Copa 19","q":"2","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI05-05","caj":"CdHSI05","n":"Navajas cutter","q":"1","u":"juego","e":"Sin revisar","nota":""},{"id":"CdHSI05-06","caj":"CdHSI05","n":"Dado allen 12","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI05-07","caj":"CdHSI05","n":"Dado allen 19","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI05-08","caj":"CdHSI05","n":"Dado allen 17","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI05-09","caj":"CdHSI05","n":"Dado allen 14","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI05-10","caj":"CdHSI05","n":"Llave allen 19","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI05-11","caj":"CdHSI05","n":"Llave allen 3/4","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI05-12","caj":"CdHSI05","n":"Llave allen 22","q":"2","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI05-13","caj":"CdHSI05","n":"Llave allen 17","q":"2","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI05-14","caj":"CdHSI05","n":"Llave allen 1/2\"","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI05-15","caj":"CdHSI05","n":"Llave allen 14","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI05-16","caj":"CdHSI05","n":"Broca 1/2\"","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI05-17","caj":"CdHSI05","n":"Caja de brocas","q":"1","u":"juego","e":"Sin revisar","nota":""},{"id":"CdHSI05-18","caj":"CdHSI05","n":"Juego machuelos 5/8","q":"1","u":"juego","e":"Sin revisar","nota":""},{"id":"CdHSI05-19","caj":"CdHSI05","n":"Juego machuelos 1/2","q":"1","u":"juego","e":"Sin revisar","nota":""},{"id":"CdHSI05-20","caj":"CdHSI05","n":"Juego machuelos 3/4","q":"1","u":"juego","e":"Sin revisar","nota":""},{"id":"CdHSI05-21","caj":"CdHSI05","n":"Juego machuelosM24","q":"1","u":"juego","e":"Sin revisar","nota":""},{"id":"CdHSI05-22","caj":"CdHSI05","n":"Machuelo 5/8","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI05-23","caj":"CdHSI05","n":"Extractores","q":"1","u":"juego","e":"Sin revisar","nota":""},{"id":"CdHSI05-24","caj":"CdHSI05","n":"V-coil","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI06-01","caj":"CdHSI06","n":"Prensa","q":"2","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI06-02","caj":"CdHSI06","n":"Calafateadora","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI06-03","caj":"CdHSI06","n":"Pelacables","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI06-04","caj":"CdHSI06","n":"Pinzas de corte grande","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI06-05","caj":"CdHSI06","n":"Cincel","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI06-06","caj":"CdHSI06","n":"Maneral 1/2","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI06-07","caj":"CdHSI06","n":"Escuadra magnética","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI06-08","caj":"CdHSI06","n":"Pinza de presión punta fina","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI06-09","caj":"CdHSI06","n":"Navajas","q":"1","u":"juego","e":"Sin revisar","nota":""},{"id":"CdHSI06-10","caj":"CdHSI06","n":"Base plana para lija","q":"2","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI06-11","caj":"CdHSI06","n":"Espátula 1\"","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"CdHSI06-12","caj":"CdHSI06","n":"Cutter retráctil","q":"2","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-01","caj":"MdTSI01","n":"Mazo de goma","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-02","caj":"MdTSI01","n":"Mazo de nylon","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-03","caj":"MdTSI01","n":"Martillo bola grande","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-04","caj":"MdTSI01","n":"Martillo bola chico","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-05","caj":"MdTSI01","n":"Martillo carpintero","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-06","caj":"MdTSI01","n":"Llave mixta 32mm","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-07","caj":"MdTSI01","n":"Llave mixta 30mm","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-08","caj":"MdTSI01","n":"Llave mixta 28mm","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-09","caj":"MdTSI01","n":"Llave mixta 27mm","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-10","caj":"MdTSI01","n":"Llave mixta 46mm","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-11","caj":"MdTSI01","n":"Llave mixta 38mm","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-12","caj":"MdTSI01","n":"Llave acodada 32mm","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-13","caj":"MdTSI01","n":"Llave acodada 30mm","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-14","caj":"MdTSI01","n":"Llave acodada 1\"","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-15","caj":"MdTSI01","n":"Perica 1 1/2\"","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-16","caj":"MdTSI01","n":"Perica","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-17","caj":"MdTSI01","n":"Cepillo","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-18","caj":"MdTSI01","n":"Pinza de presión hojalatera","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-19","caj":"MdTSI01","n":"Pinza de presión C","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-20","caj":"MdTSI01","n":"Espejo luz redondo","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-21","caj":"MdTSI01","n":"Espejo luz rectangular","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-22","caj":"MdTSI01","n":"Espejo redondo","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-23","caj":"MdTSI01","n":"Espejo rectangular","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-24","caj":"MdTSI01","n":"Espejo con imán","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-25","caj":"MdTSI01","n":"Stillson G","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-26","caj":"MdTSI01","n":"Stillson M","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-27","caj":"MdTSI01","n":"Stillson CH","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-28","caj":"MdTSI01","n":"Escoba de mesa","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-29","caj":"MdTSI01","n":"Escofina","q":"2","u":"pza","e":"Sin revisar","nota":""},{"id":"MdTSI01-30","caj":"MdTSI01","n":"Lima","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"PnSI01-01","caj":"PnSI01","n":"Regla 120cm","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"PnSI01-02","caj":"PnSI01","n":"Segueta","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"PnSI01-03","caj":"PnSI01","n":"Serrucho","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"PnSI01-04","caj":"PnSI01","n":"Nivel G","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"PnSI01-05","caj":"PnSI01","n":"Nivel CH","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"PnSI01-06","caj":"PnSI01","n":"Cinta 30m","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"PnSI01-07","caj":"PnSI01","n":"Juego mini discos sierra","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"PnSI01-08","caj":"PnSI01","n":"Brocha 4\"","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"PnSI01-09","caj":"PnSI01","n":"Brocha 2\"","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"PnSI01-10","caj":"PnSI01","n":"Brocha 1\"","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"PnSI01-11","caj":"PnSI01","n":"Brocha 3/4\"","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"PnSI01-12","caj":"PnSI01","n":"Regla para tornillos MM","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"PnSI01-13","caj":"PnSI01","n":"Regla para tornillos std","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"PnSI01-14","caj":"PnSI01","n":"Compás int.","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"PnSI01-15","caj":"PnSI01","n":"Candado de cable","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"PnSI01-16","caj":"PnSI01","n":"Recogedor de mesa","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"PnSI01-17","caj":"PnSI01","n":"Estetoscopio","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"PnSI01-18","caj":"PnSI01","n":"Pinza para seguro elástico int","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"PnSI01-19","caj":"PnSI01","n":"Pinza para seguro elástico ext.","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"PnSI01-20","caj":"PnSI01","n":"Juego allen mm truper","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"PnSI01-21","caj":"PnSI01","n":"Escuadra costilla ajustable","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"PnSI01-22","caj":"PnSI01","n":"Escuadra costilla 45","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"IzSI01-01","caj":"IzSI01","n":"Eslinga CH","q":"3","u":"pza","e":"Sin revisar","nota":""},{"id":"IzSI01-02","caj":"IzSI01","n":"Eslinga M","q":"2","u":"pza","e":"Sin revisar","nota":""},{"id":"IzSI01-03","caj":"IzSI01","n":"Eslinga G","q":"2","u":"pza","e":"Sin revisar","nota":""},{"id":"IzSI01-04","caj":"IzSI01","n":"Cadena amarilla G","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"IzSI01-05","caj":"IzSI01","n":"Cadena amarilla CH","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"IzSI01-06","caj":"IzSI01","n":"Grillete 3/4","q":"2","u":"pza","e":"Sin revisar","nota":""},{"id":"IzSI01-07","caj":"IzSI01","n":"Grillete 1/2","q":"2","u":"pza","e":"Sin revisar","nota":""},{"id":"IzSI01-08","caj":"IzSI01","n":"Grillete 5/16","q":"2","u":"pza","e":"Sin revisar","nota":""},{"id":"IzSI01-09","caj":"IzSI01","n":"Ojo buey M20","q":"4","u":"pza","e":"Sin revisar","nota":""},{"id":"IzSI01-10","caj":"IzSI01","n":"Ojo buey M16","q":"4","u":"pza","e":"Sin revisar","nota":""},{"id":"IzSI01-11","caj":"IzSI01","n":"Ojo buey 5/8","q":"4","u":"pza","e":"Sin revisar","nota":""},{"id":"IzSI01-12","caj":"IzSI01","n":"Ojo buey 1/2","q":"2","u":"pza","e":"Sin revisar","nota":""},{"id":"IzSI01-13","caj":"IzSI01","n":"Ojo buey 3/8","q":"4","u":"pza","e":"Sin revisar","nota":""},{"id":"IzSI01-14","caj":"IzSI01","n":"Ojo buey M12","q":"4","u":"pza","e":"Sin revisar","nota":""},{"id":"IzSI01-15","caj":"IzSI01","n":"Ojo buey M10","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"IzSI01-16","caj":"IzSI01","n":"Cinta matraca G","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"IzSI01-17","caj":"IzSI01","n":"Arnés para línea de vida","q":"1","u":"pza","e":"Sin revisar","nota":""},{"id":"IzSI01-18","caj":"IzSI01","n":"Eslinga de cadena doble","q":"1","u":"pza","e":"Sin revisar","nota":""}];
+const CLAVE="carro_rojo_reportes";
+const CLAVE_MOV="carro_rojo_movimientos";
+let reportes={},movs=[];
+try{movs=JSON.parse(localStorage.getItem(CLAVE_MOV))||[]}catch(e){}
+try{reportes=JSON.parse(localStorage.getItem(CLAVE))||{}}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const estado=d=>reportes[d.id]?reportes[d.id].tipo:d.e;
+const conProblema=d=>["Falta","Incompleto","Dañado"].includes(estado(d));
+// piezas que no se pueden sacar; un reporte sin cantidad (los anteriores) cuenta por todas
+function afectadas(d){
+  if(!["Falta","Dañado"].includes(estado(d)))return 0;
+  const r=reportes[d.id],q=+d.q||1;
+  return r&&r.cant?Math.min(r.cant,q):q;
+}
+const cuantas=d=>{const n=afectadas(d);return n&&n<(+d.q||1)?n+" de "+d.q:""};
+// El inventario vigente es el del Excel más los movimientos, en orden
+function vigente(hasta=movs){
+  let l=DATOS.slice();
+  for(const m of hasta){
+    if(m.tipo!=="alta")l=l.filter(d=>d.id!==m.id);
+    if(m.nueva)l.push(m.nueva);
+  }
+  return l.sort((a,b)=>a.id.localeCompare(b.id,"es",{numeric:true}));
+}
+// Un código dado de baja no se vuelve a usar
+function codigoNuevo(c){
+  const usados=DATOS.concat(movs.map(m=>m.nueva).filter(Boolean)).filter(d=>d.caj===c).map(d=>+d.id.slice(c.length+1)||0);
+  return c+"-"+String(Math.max(0,...usados)+1).padStart(2,"0");
+}
+// Áreas del Centro de Servicio: las cuatro del Excel más las que se dan de alta en la página. Se incrusta al generar.
+const CLAVE_AREAS="herr_areas";
+let areas=[]; // {cod,n,caj:cantidad de cajones,quien,fecha}
+try{areas=JSON.parse(localStorage.getItem(CLAVE_AREAS))||[]}catch(e){}
+const CAJ_BASE=[...new Set(DATOS.map(d=>d.caj))].sort();
+const LUGARES_BASE=[
+  {k:"carro",n:"Carro rojo",c:CAJ_BASE.filter(x=>x.startsWith("CdHSI")),d:"Caja de herramientas",caj:true},
+  {k:"mesa",n:"Mesa de trabajo",c:["MdTSI01"],d:"Herramienta colgada"},
+  {k:"panel",n:"Panel",c:["PnSI01"],d:"Panel de herramientas"},
+  {k:"izaje",n:"Izaje",c:["IzSI01"],d:"Herramientas de izaje"}];
+// Con cajones: MdTSI02-C1, MdTSI02-C2… Sin cajones la herramienta va directo en el código del área
+const cajonesDe=(cod,n)=>n?Array.from({length:n},(x,i)=>cod+"-C"+(i+1)):[cod];
+let LUGARES=[],cajones=[];
+function armarLugares(){
+  LUGARES=LUGARES_BASE.concat(areas.map(a=>({k:a.cod,n:a.n,c:cajonesDe(a.cod,a.caj),d:a.caj?a.caj+(a.caj===1?" cajón":" cajones"):"Sin cajones",caj:!!a.caj,propia:a})));
+  cajones=[].concat(...LUGARES.map(l=>l.c));
+}
+armarLugares();
+const lugarPorClave=k=>LUGARES.find(l=>l.k===k);
+const lugarDe=c=>(LUGARES.find(l=>l.c.includes(c))||{}).k||null;
+// Un área con cajones abre primero su mueble; las demás, directo la lista
+const cajonInicial=k=>{const l=lugarPorClave(k);return l&&!l.caj?l.c[0]:null};
+function nombreLugar(c){
+  const l=lugarPorClave(lugarDe(c));
+  return l?l.n+(l.caj?" · "+c:""):c;
+}
+// Si otro equipo quitó o cambió el área que se está viendo, no dejar la pantalla en un lugar que ya no existe
+function reubicar(){
+  if(lugar&&!lugarPorClave(lugar))lugar=cajon=null;
+  else if(lugar&&!(cajon&&lugarPorClave(lugar).c.includes(cajon)))cajon=cajonInicial(lugar);
+}
+
+// ---------- Códigos ----------
+const PREFIJOS=[["mesa","MdTSI"],["panel","PnSI"],["izaje","IzSI"],["rack","RkSI"],["estante","EsSI"],["anaquel","EsSI"],["gabinete","GbSI"],["carro","CrSI"],["caja","CrSI"]];
+const igual=(a,b)=>a.toLowerCase()===b.toLowerCase();
+const codigosUsados=()=>CAJ_BASE.concat(areas.map(a=>a.cod),movs.map(m=>m.nueva&&m.nueva.caj.split("-")[0]).filter(Boolean));
+function codigoArea(nombre){
+  const n=norm(nombre),p=(PREFIJOS.find(x=>n.includes(x[0]))||[0,"ArSI"])[1];
+  const nums=codigosUsados().filter(c=>c.startsWith(p)).map(c=>parseInt(c.slice(p.length),10)||0);
+  return p+String(Math.max(0,...nums)+1).padStart(2,"0");
+}
+// Qué impide dejar el área así (vacío si se puede)
+function fallaArea(cod,nombre,caj,antes){
+  if(!nombre)return "Escribe el nombre del área.";
+  if(LUGARES.some(l=>igual(norm(l.n),norm(nombre))&&l.k!==(antes&&antes.cod)))return "Ya hay un área con ese nombre.";
+  if(!Number.isInteger(caj)||caj<0||caj>30)return "Los cajones van de 0 a 30.";
+  if(!antes){
+    if(!/^[A-Za-z]{2,8}\d{2}$/.test(cod))return "El código lleva letras y dos números, por ejemplo MdTSI02.";
+    if(codigosUsados().some(c=>igual(c,cod)))return "Ese código ya se usó. Escribe otro.";
+    return "";
+  }
+  const quedan=cajonesDe(cod,caj),estorba=vigente().find(d=>cajonesDe(cod,antes.caj).includes(d.caj)&&!quedan.includes(d.caj));
+  return estorba?"Primero mueve o da de baja lo que hay en "+estorba.caj+" ("+estorba.n+").":"";
+}
+
+// ---------- Alta y edición ----------
+let editando=null,codTocado=false;
+function verCodigos(){
+  const cod=$("aCod").value.trim(),n=+$("aCaj").value||0;
+  const c=cajonesDe(cod,Math.min(Math.max(0,Math.floor(n)),30));
+  $("aVista").textContent=n?"Cajones: "+c[0]+(c.length>1?" a "+c[c.length-1]:"")+". Herramientas: "+c[0]+"-01, "+c[0]+"-02…":"Herramientas: "+cod+"-01, "+cod+"-02…";
+}
+function abrirArea(cod){
+  editando=cod?areas.find(a=>a.cod===cod):null;codTocado=false;
+  $("formArea").reset();$("aError").textContent="";
+  $("aTitulo").textContent=editando?"Editar "+editando.n:"Agregar área";
+  $("aNombre").value=editando?editando.n:"";
+  $("aCaj").value=editando?editando.caj:0;
+  $("aCod").value=editando?editando.cod:codigoArea("");
+  $("aCod").readOnly=!!editando; // las etiquetas y las herramientas ya llevan ese código
+  verCodigos();$("dlgArea").showModal();
+}
+$("aNombre").addEventListener("input",()=>{if(!editando&&!codTocado)$("aCod").value=codigoArea($("aNombre").value);verCodigos()});
+$("aCod").addEventListener("input",()=>{codTocado=true;verCodigos()});
+$("aCaj").addEventListener("input",verCodigos);
+$("aCancelar").onclick=()=>$("dlgArea").close();
+$("formArea").addEventListener("submit",ev=>{
+  if(!ADMIN)return;
+  const antes=editando,cod=$("aCod").value.trim(),n=$("aNombre").value.trim(),caj=$("aCaj").value===""?NaN:+$("aCaj").value;
+  const falla=fallaArea(cod,n,caj,antes)||(antes&&antes.n===n&&antes.caj===caj?"No cambiaste nada.":"");
+  if(falla){ev.preventDefault();$("aError").textContent=falla;return}
+  escribir(async()=>{
+    const hay=antes&&areas.find(a=>a.cod===cod);
+    if(antes&&!hay)return alert("Esa área se quitó desde otro equipo.");
+    const falla=fallaArea(cod,n,caj,hay);if(falla)return alert(falla); // se revisa otra vez con lo más reciente
+    const a=Object.assign({},hay,{cod,n,caj,quien:YO,fecha:new Date().toLocaleDateString("es-MX")});
+    await subirArea(a);
+    if(!hay){lugar=cod;cajon=cajonInicial(cod);sal=null;pendientes=historial=false;$("buscar").value="";scrollTo(0,0)}
+    reubicar();
+  });
+});
+function quitarArea(cod){
+  const impide=()=>{
+    const l=lugarPorClave(cod);if(!l||!l.propia)return "Esa área ya no existe.";
+    const n=vigente().filter(d=>l.c.includes(d.caj)).length;
+    return n?"No se puede quitar: tiene "+n+(n===1?" registro":" registros")+". Primero muévelos o dalos de baja.":"";
+  };
+  const no=impide();if(no)return alert(no);
+  if(!confirm("¿Quitar el área "+lugarPorClave(cod).n+"? Su etiqueta QR dejará de servir."))return;
+  return escribir(async()=>{
+    const no=impide();if(no)return alert(no);
+    await borrarArea(cod);reubicar();
+  });
+}
+function accionesArea(k){
+  if(!ADMIN)return "";
+  const l=lugarPorClave(k),b=(a,t)=>'<button type="button" class="btn" data-area="'+a+'" data-k="'+esc(k)+'">'+t+"</button>";
+  return '<div class="area-admin">'+b("etiqueta","Etiqueta QR")+(l.propia?b("editar","Editar área")+b("quitar","Quitar área"):"")+"</div>";
+}
+function accionArea(a,k){
+  if(!ADMIN||ocupado)return;
+  if(a==="nueva")abrirArea();
+  else if(a==="editar")abrirArea(k);
+  else if(a==="quitar")quitarArea(k);
+  else if(a==="etiqueta")etiquetaArea(k);
+}
+
+// ---------- Etiqueta QR (10.4 x 7.9 cm, igual a las de las otras áreas) ----------
+function etiquetaArea(k){
+  const l=lugarPorClave(k),w=open("","_blank");
+  if(!w)return alert("El navegador bloqueó la ventana de la etiqueta. Permite ventanas emergentes para esta página.");
+  const dir="https://suministrosindustrialessi.com.mx/herramientas.html?u="+encodeURIComponent(k);
+  const rango=l.c.length>1?l.c[0]+" – "+l.c[l.c.length-1]:l.c[0];
+  w.document.write('<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Etiqueta '+esc(l.n)+'</title><script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"><\/script><style>'
+    +'*{box-sizing:border-box;margin:0;padding:0}body{font-family:"Segoe UI",Arial,sans-serif;background:#e6ebf3;color:#000;text-align:center}.barra{padding:14px}.barra button{font:inherit;font-weight:700;padding:10px 22px;cursor:pointer}'
+    +'.et{width:104mm;height:79mm;margin:0 auto;background:#fff;padding:3mm;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}.et .logo{height:8mm}.et h1{font-size:'+(l.n.length>22?13:19)+'pt;line-height:1.15;text-transform:uppercase;overflow-wrap:anywhere}.et p{font-size:9pt}.qr{width:46mm;height:46mm;margin:1.5mm 0}.qr img,.qr canvas{width:46mm;height:46mm}'
+    +'@page{size:104mm 79mm;margin:0}@media print{body{background:#fff}.barra{display:none}.et{height:78mm}}</style></head><body><div class="barra"><button onclick="print()">Imprimir etiqueta</button></div>'
+    +'<section class="et"><img class="logo" src="'+document.querySelector(".logo img").src+'" alt=""><h1>'+esc(l.n)+'</h1><div class="qr" id="qr"></div><p><b>'+esc(rango)+'</b> · Escanea para ver el inventario o registrar una salida</p></section>'
+    +'<script>if(window.QRCode)new QRCode(document.getElementById("qr"),{text:'+JSON.stringify(dir)+',width:600,height:600,correctLevel:QRCode.CorrectLevel.M});else document.getElementById("qr").textContent="No se pudo generar el QR. Revisa la conexión y vuelve a abrir la etiqueta.";<\/script></body></html>');
+  w.document.close();
+}
+
+const url=new URLSearchParams(location.search);
+let cajon=url.get("cajon");
+if(!cajones.includes(cajon))cajon=null;
+let lugar=cajon?lugarDe(cajon):lugarPorClave(url.get("u"))?url.get("u"):null;
+if(lugar&&!cajon)cajon=cajonInicial(lugar);
+// Un área dada de alta en otro equipo se conoce hasta que responde Airtable; ahí se abre lo que pedía el QR
+let porAbrir=!lugar&&(url.get("cajon")||url.get("u"));
+function abrirPedido(){
+  const p=porAbrir;porAbrir=null;
+  if(!p||sal||lugar||pendientes||historial)return;
+  if(cajones.includes(p)){cajon=p;lugar=lugarDe(p)}else if(lugarPorClave(p)){lugar=p;cajon=cajonInicial(p)}
+}
+let pendientes=false,historial=false,actual=null,mov=null;
+
+const ubicacion=d=>nombreLugar(d.caj);
+function chipEstado(e){
+  return '<span class="chip c-'+esc(e.split(" ")[0])+'">'+(e==="Falta"?"No está":esc(e))+"</span>";
+}
+function tabla(l,conLugar,extra=""){
+  if(!l.length&&!extra)return '<div class="panel"><p class="vacio">Sin registros.</p></div>';
+  return '<div class="panel"><table><thead><tr><th>Código</th><th>'+(extra?"Descripción":"Herramienta")+'</th>'+(conLugar?"<th>Ubicación</th>":"")+"<th>Cantidad</th><th>Estado</th><th></th></tr></thead><tbody>"+l.map(d=>{
+    const r=reportes[d.id],trae=fuera(d.id)?quienTrae(d.id):"",detalle=r?[cuantas(d),r.nota,(r.tipo==="Completo"?"Revisó ":"Reportó ")+r.quien+" el "+r.fecha].filter(Boolean).join(" · "):d.nota;
+    return '<tr><td class="cod">'+esc(d.id)+"</td><td><strong>"+esc(d.n)+"</strong>"+(conProblema(d)||r?'<span class="det">'+esc(detalle||"Falta anotar qué le falta")+"</span>":"")+(trae?'<span class="det">'+esc(trae)+"</span>":"")+"</td>"
+      +(conLugar?"<td>"+esc(ubicacion(d))+"</td>":"")+"<td>"+esc(d.q)+" "+esc(d.u)+"</td><td>"+chipEstado(estado(d))+(fuera(d.id)?' <span class="chip c-Incompleto">'+fuera(d.id)+" fuera</span>":"")+"</td>"
+      +'<td class="acciones">'+(conProblema(d)?'<button class="btn" data-listo="'+esc(d.id)+'">Ya está completo</button>':(estado(d)==="Sin revisar"?'<button class="btn" data-ok="'+esc(d.id)+'">Completo</button>':"")+'<button class="btn" data-rep="'+esc(d.id)+'">Reportar</button>')+(ADMIN?'<button class="btn" data-mov="ajuste" data-id="'+esc(d.id)+'">Editar</button><button class="btn" data-mov="mover" data-id="'+esc(d.id)+'">Mover</button><button class="btn" data-mov="baja" data-id="'+esc(d.id)+'">Baja</button>':"")+'<button class="btn" data-mov="reemplazo" data-id="'+esc(d.id)+'">Reemplazar</button></td></tr>';
+  }).join("")+extra+"</tbody></table></div>";
+}
+const titulo=(t,extra)=>'<div class="seccion"><h2>'+esc(t)+"</h2>"+(extra||"")+"</div>";
+function tarjeta(attr,nombre,sub,l){
+  const p=l.filter(conProblema).length,f=l.filter(d=>estado(d)==="Falta").length;
+  const rev=l.filter(d=>estado(d)!=="Sin revisar").length,pct=l.length?Math.round(rev*100/l.length):0;
+  const chip=p?'<span class="chip '+(f?"c-Falta":"c-Incompleto")+'">'+p+" pendiente"+(p>1?"s":"")+"</span>":'<span class="chip c-Sin">Sin reportes</span>';
+  return '<button class="tarjeta" '+attr+'><span class="cab"><span><b>'+esc(nombre)+"</b><small>"+esc(sub)+"</small></span>"+chip+'</span><div class="cifra">'+l.length+"<span>registros</span></div>"
+    +'<div class="avance"><i style="width:'+pct+'%"></i></div><small>'+rev+" de "+l.length+" con estado anotado</small></button>";
+}
+const textoRevision=c=>revisiones[c]?"Última revisión: "+revisiones[c].fecha+" · "+revisiones[c].quien:"Sin revisión registrada";
+function cajonHTML(c,todo){
+  const l=todo.filter(d=>d.caj===c),p=l.filter(conProblema).length,f=l.filter(d=>estado(d)==="Falta").length;
+  const chip=p?'<span class="chip '+(f?"c-Falta":"c-Incompleto")+'">'+p+" pendiente"+(p>1?"s":"")+"</span>":revisiones[c]?'<span class="chip c-ok">Revisado '+esc(revisiones[c].fecha)+"</span>":'<span class="chip c-Sin">Sin revisar</span>';
+  return '<button class="cajon" data-caj="'+esc(c)+'"><span class="jaladera"></span><span class="frente"><span class="placa">'+esc(c)+'</span><span class="desc">'+l.length+" registros<small>"+esc(l.slice(0,3).map(d=>d.n).join(", "))+"</small></span>"+chip+"</span></button>";
+}
+function indicadores(l){
+  const n=e=>l.filter(d=>estado(d)===e).length;
+  const piezas=l.reduce((s,d)=>s+(+d.q||0),0);
+  return '<div class="kpis">'+[
+    ["#12325a",l.length,"Registros",piezas+" piezas o juegos"],
+    ["#991b1b",n("Falta"),"No están","deben estar en su lugar"],
+    ["#d48a0f",n("Incompleto"),"Incompletos","les faltan piezas"],
+    ["#c2410c",n("Dañado"),"Dañados","por reparar o reponer"],
+    ["#64748b",n("Sin revisar"),"Sin revisar","sin estado anotado"]
+  ].map(k=>'<div class="kpi" style="--c:'+k[0]+'"><b>'+k[1]+"</b><span>"+k[2]+"</span><small>"+k[3]+"</small></div>").join("")+"</div>";
+}
+function menu(todo){
+  const activa=sal?"sal":historial?"hist":pendientes?"pend":lugar||"inicio",n=todo.filter(conProblema).length;
+  const b=(k,attr,texto)=>'<button '+attr+(k===activa?' class="activa" aria-current="page"':"")+">"+texto+"</button>";
+  $("menu").innerHTML=b("inicio","data-inicio","Todo")+LUGARES.map(l=>b(l.k,'data-lugar="'+l.k+'"',esc(l.n))).join("")+'<a href="'+URL_MISC+'">Misceláneos</a>'
+    +b("sal","data-sal","Salidas"+(salidas.some(s=>s.estado==="Fuera")?'<span class="badge">'+salidas.filter(s=>s.estado==="Fuera").length+"</span>":""))+b("pend","data-pend","Pendientes"+(n?'<span class="badge">'+n+"</span>":""))+b("hist","data-hist","Movimientos");
+}
+function pintar(){
+  const q=norm($("buscar").value.trim()),todo=vigente(),mal=todo.filter(conProblema);
+  menu(todo);
+  $("buscar").hidden=!!sal&&sal.v!=="lista";
+  let h;
+  if(q){
+    const res=tablaTodo($("buscar").value.trim());
+    h=filtros()+titulo(res.n+(res.n===1?" resultado":" resultados"))+res.html;
+  }else if(sal){
+    h={lista:vistaLista,form:vistaForm,pase:vistaPase,rev:vistaRev,editar:vistaEditar}[sal.v]();
+  }else if(historial){
+    h=titulo("Historial de movimientos",ADMIN&&movs.length&&movs[movs.length-1].motivo!=="Perdida"?'<button class="btn" data-deshacer>Deshacer el último</button>':"")+'<div class="panel">'+(movs.length?"<table><thead><tr><th>Fecha</th><th>Movimiento</th><th>Herramienta</th><th>Motivo</th><th>Registró</th></tr></thead><tbody>"+movs.map(m=>{
+      const que=m.tipo==="alta"?m.nueva.id+" "+m.nueva.n:m.id+" "+m.nombre+(m.nueva&&m.tipo!=="ajuste"?" → "+m.nueva.id+" "+m.nueva.n:"");
+      return "<tr><td>"+esc(m.fecha)+"</td><td><strong>"+{alta:"Alta",baja:"Baja",reemplazo:"Reemplazo",ajuste:"Ajuste",mover:"Movido"}[m.tipo]+"</strong></td><td>"+esc(que)+"</td><td>"+esc([m.motivo,m.nota].filter(Boolean).join(" · "))+"</td><td>"+esc(m.quien)+"</td></tr>";
+    }).reverse().join("")+"</tbody></table>":'<p class="vacio">Todavía no hay movimientos.</p>')+"</div>";
+  }else if(pendientes){
+    h=titulo("Pendientes por atender")+tabla(mal,true);
+  }else if(cajon){
+    const l=lugarPorClave(lugar),de=todo.filter(d=>d.caj===cajon);
+    h=botonArea(lugar)+accionesArea(lugar)+indicadores(de)+titulo(l.caj?l.n+" · Cajón "+cajon:l.n+" · "+cajon,
+      "<div>"+(l.caj?'<button class="btn" data-lugar="'+esc(l.k)+'">Ver cajones</button>':"")+' <button class="btn" data-mov="alta">Agregar herramienta</button> <button class="btn btn-primario" data-revisar="'+esc(cajon)+'">Todo lo demás está completo</button></div>')+'<p class="revisado">'+esc(textoRevision(cajon))+"</p>"+tabla(de,false);
+  }else if(lugar){
+    const l=lugarPorClave(lugar),carro=lugar==="carro";
+    h=botonArea(lugar)+accionesArea(lugar)+indicadores(todo.filter(d=>l.c.includes(d.caj)))+titulo(carro?"Cajones del carro rojo":"Cajones · "+l.n)
+      +'<div class="carro'+(carro?"":" mueble")+'">'+l.c.map(c=>cajonHTML(c,todo)).join("")+"</div>"+(carro?'<div class="ruedas"><i></i><i></i></div>':"");
+  }else{
+    h=vistaInicio(todo,mal);
+  }
+  $("vista").innerHTML=h;
+}
+for(const zona of [$("menu"),document.querySelector("main")])zona.addEventListener("click",ev=>{
+  const b=ev.target.closest("button");if(!b)return;
+  if(b.dataset.filtro){filtro=b.dataset.filtro;pintar();return}
+  if("lista" in b.dataset){verLista=!verLista;pintar();return}
+  if(b.dataset.s){accionSalida(b);return}
+  if(b.dataset.area){accionArea(b.dataset.area,b.dataset.k);return}
+  if(b.dataset.revisar){
+    const c=b.dataset.revisar;
+    abrirRev("Revisión de "+c,"Confirma que comparaste el cajón contra la lista y ya reportaste lo que falta o está dañado. Lo demás quedará como Completo.",quien=>guardarRevision(c,quien));return;
+  }
+  if(b.dataset.listo){
+    const id=b.dataset.listo,d=vigente().find(x=>x.id===id);
+    abrirRev(d.n,"Quedará como Completo.",quien=>subirReporte(id,{tipo:"Completo",nota:"",quien,fecha:new Date().toLocaleDateString("es-MX")}));return;
+  }
+  if(b.dataset.ok){ // un toque: marca solo ese renglón
+    const id=b.dataset.ok;b.disabled=true;
+    escribir(async()=>{if(!reportes[id])await subirReporte(id,{tipo:"Completo",nota:"",quien:YO,fecha:new Date().toLocaleDateString("es-MX")})});return;
+  }
+  if(b.dataset.rep){
+    const id=b.dataset.rep;
+    actual=id;$("form").reset();$("dError").textContent="";pedirCantidad();
+    $("dNombre").textContent=vigente().find(d=>d.id===id).n;$("dlg").showModal();return;
+  }
+  if(((b.dataset.mov&&!["alta","reemplazo"].includes(b.dataset.mov))||"deshacer" in b.dataset)&&!ADMIN)return;
+  if(b.dataset.mov&&b.dataset.id&&fuera(b.dataset.id)){alert("Esa herramienta está fuera del CS. Primero registra su regreso.");return}
+  if(b.dataset.mov){abrirMov(b.dataset.mov,b.dataset.id);return}
+  if("deshacer" in b.dataset){const ult=movs[movs.length-1];if(ult&&confirm("¿Deshacer el último movimiento?"))escribir(()=>deshacerMov(ult._rid));return}
+  if(b.dataset.caj){cajon=b.dataset.caj;lugar=lugarDe(cajon)}
+  else{lugar=b.dataset.lugar||null;cajon=lugar&&cajonInicial(lugar)}pendientes="pend" in b.dataset;historial="hist" in b.dataset;
+  sal="sal" in b.dataset?{v:"lista"}:null;
+  $("buscar").value="";pintar();scrollTo(0,0);
+  if(zona===$("menu"))refrescar();
+});
+$("buscar").addEventListener("input",pintar);
+let alConfirmar=null;
+function abrirRev(titulo,texto,accion){
+  alConfirmar=accion;$("formRev").reset();$("rError").textContent="";
+  $("rTitulo").textContent=titulo;$("rTexto").textContent=texto;$("dlgRev").showModal();
+}
+$("rCancelar").onclick=()=>$("dlgRev").close();
+$("formRev").addEventListener("submit",ev=>{
+  const quien=$("rQuien").value.trim(),accion=alConfirmar;
+  if(!quien){ev.preventDefault();$("rError").textContent="Escribe tu nombre.";return}
+  escribir(()=>accion(quien));
+});
+// solo se pregunta cuando hay más de una pieza y es falta o daño
+function pedirCantidad(){
+  const d=vigente().find(x=>x.id===actual),q=d?+d.q||1:1;
+  $("dCant").hidden=q<2||$("dTipo").value==="Incompleto";
+  $("dCant").max=q;$("dCant").placeholder="¿Cuántas piezas? (de "+q+")";
+}
+$("dTipo").addEventListener("change",pedirCantidad);
+$("dCancelar").onclick=()=>$("dlg").close();
+$("form").addEventListener("submit",ev=>{
+  const quien=$("dQuien").value.trim();
+  if(!quien){ev.preventDefault();$("dError").textContent="Escribe tu nombre.";return}
+  const id=actual,rep={tipo:$("dTipo").value,nota:$("dNota").value.trim(),quien,fecha:new Date().toLocaleDateString("es-MX")};
+  if(!$("dCant").hidden){
+    const n=+$("dCant").value,max=+$("dCant").max;
+    if(!Number.isInteger(n)||n<1||n>max){ev.preventDefault();$("dError").textContent="Anota cuántas piezas (1 a "+max+").";return}
+    rep.cant=n;
+  }
+  escribir(()=>subirReporte(id,rep));
+});
+function abrirMov(tipo,id){
+  const d=vigente().find(x=>x.id===id);
+  mov={tipo,d};$("formMov").reset();$("mError").textContent="";
+  $("mTitulo").textContent=tipo==="alta"?"Agregar al inventario":({baja:"Dar de baja: ",reemplazo:"Reemplazar: ",mover:"Mover: ",ajuste:"Editar: "})[tipo]+d.n;
+  const motivos={alta:["Compra nueva","Ya estaba y no se había anotado"],baja:["Desechada","Perdida","Ya no estará aquí"],reemplazo:["Se dañó","Se perdió","Desgaste","Se cambió por una mejor"],mover:[],ajuste:[]};
+  $("mMotivo").innerHTML=motivos[tipo].map(t=>"<option>"+esc(t)+"</option>").join("");
+  $("mCajon").innerHTML=cajones.filter(c=>tipo!=="mover"||c!==d.caj).map(c=>'<option value="'+esc(c)+'">'+esc(tipo==="mover"?"A: "+ubicacion({caj:c}):c)+"</option>").join("");
+  $("mMotivo").hidden=tipo==="mover"||tipo==="ajuste";
+  $("mCajon").hidden=tipo==="ajuste"; // para cambiar de lugar está Mover
+  for(const k of ["mNombre","mCant","mUnidad"])$(k).hidden=tipo==="mover";
+  $("mNueva").hidden=tipo==="baja";
+  $("mCajon").disabled=tipo==="reemplazo"&&!ADMIN;
+  if(tipo!=="mover")$("mCajon").value=d?d.caj:cajon||cajones[0];
+  $("mNombre").value=d?d.n:"";
+  $("mCant").value=d?d.q:1;
+  $("mUnidad").value=d?d.u:"pza";
+  $("dlgMov").showModal();
+}
+$("mCancelar").onclick=()=>$("dlgMov").close();
+$("formMov").addEventListener("submit",ev=>{
+  const {tipo,d}=mov,quien=$("mQuien").value.trim(),n=$("mNombre").value.trim(),q=+$("mCant").value,c=$("mCajon").value;
+  if(tipo==="mover"){
+    if(!quien){ev.preventDefault();$("mError").textContent="Escribe tu nombre.";return}
+    const nota=$("mNota").value.trim();
+    escribir(()=>moverHerramienta(d.id,c,quien,nota));return;
+  }
+  if(tipo==="ajuste"){ // corrige nombre o cantidad; el código y el estado no cambian
+    const u=$("mUnidad").value,nota=$("mNota").value.trim();
+    const cambios=[n!==d.n&&"Nombre: "+d.n+" → "+n,(q!==+d.q||u!==d.u)&&"Cantidad: "+(d.q||"sin anotar")+" "+d.u+" → "+q+" "+u].filter(Boolean);
+    const falla=!n?"Escribe el nombre de la herramienta.":!(Number.isInteger(q)&&q>0)?"La cantidad debe ser 1 o más.":!cambios.length?"No cambiaste nada.":"";
+    if(falla){ev.preventDefault();$("mError").textContent=falla;return}
+    escribir(async()=>{
+      const hoy=vigente().find(x=>x.id===d.id);
+      if(!hoy||fuera(d.id))return alert("Esa herramienta cambió o salió desde otro equipo.");
+      await subirMov({tipo:"ajuste",id:d.id,nombre:d.n,motivo:cambios.join(" · "),nota,quien,fecha:new Date().toLocaleDateString("es-MX"),nueva:Object.assign({},hoy,{n,q,u})});
+    });return;
+  }
+  const falla=tipo!=="baja"&&!n?"Escribe el nombre de la herramienta.":tipo!=="baja"&&!(Number.isInteger(q)&&q>0)?"La cantidad debe ser 1 o más.":!quien?"Escribe tu nombre.":"";
+  if(falla){ev.preventDefault();$("mError").textContent=falla;return}
+  const m={tipo,motivo:$("mMotivo").value,nota:$("mNota").value.trim(),quien,fecha:new Date().toLocaleDateString("es-MX")};
+  if(d){m.id=d.id;m.nombre=d.n}
+  const nueva=tipo!=="baja"&&{caj:c,n,q,u:$("mUnidad").value,e:"Completo",nota:""};
+  escribir(async()=>{
+    if(d&&(!vigente().some(x=>x.id===d.id)||fuera(d.id)))return alert("Esa herramienta cambió o salió desde otro equipo.");
+    if(nueva)m.nueva=Object.assign({id:codigoNuevo(c)},nueva); // el código se asigna con lo más reciente
+    await subirMov(m);
+  });
+});
+// Cambia de lugar: recibe el código del nuevo lugar y conserva cantidad y estado
+async function moverHerramienta(id,caj,quien,nota){
+  const d=vigente().find(x=>x.id===id);
+  if(!d||fuera(id))return alert("Esa herramienta cambió o salió desde otro equipo.");
+  const rep=reportes[id],nueva=Object.assign({},d,{id:codigoNuevo(caj),caj});
+  await subirMov({tipo:"mover",id,nombre:d.n,motivo:"",nota,quien,fecha:new Date().toLocaleDateString("es-MX"),nueva});
+  if(rep){const {_rid,...copia}=rep;await subirReporte(nueva.id,copia)}
+  alert(d.n+" se movió a "+ubicacion(nueva)+". Código nuevo: "+nueva.id);
+}
+async function deshacerMov(rid){
+  const m=movs[movs.length-1];
+  if(!m||m._rid!==rid)return alert("Hubo otro movimiento desde otro equipo. Revisa la lista y vuelve a intentar.");
+  const fueraDeCS=[m.id,m.nueva&&m.nueva.id].some(id=>id&&fuera(id));
+  if(fueraDeCS)return alert("No se puede: esa herramienta está fuera del CS o sin recuperar. Primero registra su regreso.");
+  const vuelve=m.id&&vigente(movs.slice(0,-1)).find(d=>d.id===m.id);
+  if(vuelve&&!lugarDe(vuelve.caj))return alert("No se puede: "+vuelve.n+" regresaría a "+vuelve.caj+", y esa área o cajón ya no existe.");
+  await borrarMov(rid);
+  // si el movimiento creó un código, su reporte se va con él para que no lo herede otra herramienta
+  if(m.nueva&&m.nueva.id!==m.id)await borrarReporte(m.nueva.id);
+}
+// Salidas de herramienta a servicio en sitio. Se incrusta en herramientas.html al generar.
+const CLAVE_SAL="herr_salidas",CLAVE_BORR="herr_salida_borrador";
+let salidas=[],borr=null;
+try{salidas=JSON.parse(localStorage.getItem(CLAVE_SAL))||[]}catch(e){}
+function leerBorr(){
+  try{const b=JSON.parse(localStorage.getItem(CLAVE_BORR));return b&&Object.assign(borrVacio(),b)}catch(e){return null}
+}
+let sal=null; // vista activa: {v:"lista"|"form"|"pase"|"rev", id, modo, datos}
+
+const hoy=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const ahora=()=>hoy()+" "+new Date().toTimeString().slice(0,5);
+const fFecha=t=>t?t.slice(0,10).split("-").reverse().join("/")+t.slice(10):"";
+const buscarSalida=id=>salidas.find(s=>s.folio===id);
+const pendiente=i=>i.falt||0;
+const vencida=s=>s.estado==="Fuera"&&s.regresa<hoy();
+const piezas=s=>s.items.reduce((n,i)=>n+i.cant,0);
+
+// Cuántas piezas de un código están fuera del CS o sin recuperar
+function fuera(id){
+  return salidas.reduce((n,s)=>n+s.items.filter(i=>i.id===id).reduce((m,i)=>m+(s.estado==="Fuera"?i.cant:s.estado==="Con faltantes"?pendiente(i):0),0),0);
+}
+const disponible=d=>Math.max(0,(+d.q||1)-afectadas(d)-fuera(d.id));
+
+function guardarBorr(){
+  if(sal&&sal.id)return; // al agregar a una salida ya creada no se toca la salida nueva a medias
+  try{borr?localStorage.setItem(CLAVE_BORR,JSON.stringify(borr)):localStorage.removeItem(CLAVE_BORR)}catch(e){}
+}
+function folioNuevo(){
+  const a=hoy().slice(2,4),n=Math.max(0,...salidas.filter(s=>s.folio.startsWith("SAL-"+a+"-")).map(s=>+s.folio.split("-")[2]));
+  return "SAL-"+a+"-"+String(n+1).padStart(3,"0");
+}
+const borrVacio=()=>({empresa:"",sitio:"",contacto:"",servicio:"",ot:"",responsable:"",tecnicos:"",autoriza:"",vehiculo:"",regresa:hoy(),sel:{},extras:[],filtro:"",areas:[]}); // areas vacío = todas
+const conDatos=b=>!!b&&!!(b.empresa||b.servicio||b.responsable||b.extras.length||Object.keys(b.sel).length);
+const areasVisibles=()=>{const v=borr.areas.filter(lugarPorClave);return v.length?v:LUGARES.map(l=>l.k)};
+const nombreArea=k=>lugarPorClave(k).n;
+// Botón que aparece en la pantalla de cada área (la que abre su código QR)
+function botonArea(k){
+  const b=leerBorr(),sigue=conDatos(b);
+  return '<div class="inicio-salida"><button type="button" class="btn btn-primario" data-s="salida-area" data-f="'+k+'">'+(sigue?"Continuar salida y agregar de ":"Nueva salida con ")+esc(nombreArea(k))+"</button>"
+    +(sigue?"<span>Hay una salida sin terminar"+(b.empresa?" para "+esc(b.empresa):"")+".</span>":"")+"</div>";
+}
+
+function chipSalida(s){
+  if(vencida(s))return '<span class="chip c-Falta">Vencida</span>';
+  const c={Fuera:"c-Incompleto",Cerrada:"c-ok","Con faltantes":"c-Falta",Cancelada:"c-Sin"}[s.estado];
+  return '<span class="chip '+c+'">'+(s.estado==="Fuera"?"En servicio":esc(s.estado))+"</span>";
+}
+const btn=(accion,texto,folio,cls)=>'<button type="button" class="btn'+(cls?" "+cls:"")+'" data-s="'+accion+'"'+(folio?' data-f="'+esc(folio)+'"':"")+">"+texto+"</button>";
+
+function tablaSalidas(l,vacio){
+  if(!l.length)return '<div class="panel"><p class="vacio">'+vacio+"</p></div>";
+  return '<div class="panel"><table><thead><tr><th>Folio</th><th>Empresa</th><th>Responsable</th><th>Salió</th><th>Regresa</th><th>Piezas</th><th>Estado</th><th></th></tr></thead><tbody>'+l.map(s=>
+    '<tr><td class="cod">'+esc(s.folio)+"</td><td><strong>"+esc(s.empresa)+'</strong><span class="det">'+esc(s.servicio)+"</span></td><td>"+esc(s.responsable)+"</td><td>"+esc(fFecha(s.salio))+"</td><td>"+esc(fFecha(s.regreso?s.regreso.fecha:s.regresa))+"</td><td>"+piezas(s)+"</td><td>"+chipSalida(s)+'</td><td class="acciones">'
+    +btn("pase","Pase",s.folio)+(s.estado==="Fuera"?btn("empresa","Antes de irse",s.folio)+btn("regreso","Regreso",s.folio,"btn-primario"):btn("repetir","Repetir",s.folio))+"</td></tr>").join("")+"</tbody></table></div>";
+}
+
+function vistaLista(){
+  const abiertas=salidas.filter(s=>s.estado==="Fuera"),resto=salidas.filter(s=>s.estado!=="Fuera").reverse();
+  const falt=[];salidas.filter(s=>s.estado==="Con faltantes").forEach(s=>s.items.forEach((i,k)=>{if(pendiente(i))falt.push({s,i,k})}));
+  const kpis=[["#12325a",abiertas.length,"Salidas abiertas","fuera del CS"],
+    ["#d48a0f",abiertas.reduce((n,s)=>n+piezas(s),0),"Piezas fuera","en servicio"],
+    ["#991b1b",abiertas.filter(vencida).length,"Vencidas","pasó la fecha de regreso"],
+    ["#c2410c",falt.reduce((n,f)=>n+pendiente(f.i),0),"Sin recuperar","se quedaron o no entraron"],
+    ["#64748b",salidas.filter(s=>s.estado!=="Cancelada"&&s.salio.slice(0,7)===hoy().slice(0,7)).length,"Salidas del mes","registradas"]];
+  return '<div class="kpis">'+kpis.map(k=>'<div class="kpi" style="--c:'+k[0]+'"><b>'+k[1]+"</b><span>"+k[2]+"</span><small>"+k[3]+"</small></div>").join("")+"</div>"
+    +titulo("Fuera del Centro de Servicio","<div>"+btn("csv-sal","Descargar Excel (CSV)")+" "+btn("nueva",conDatos(leerBorr())?"Continuar salida sin guardar":"Nueva salida","","btn-primario")+"</div>")
+    +tablaSalidas(abiertas,"No hay herramienta fuera.")
+    +(falt.length?titulo("Faltantes por recuperar")+'<div class="panel"><table><thead><tr><th>Folio</th><th>Herramienta</th><th>Empresa</th><th>Responsable</th><th>Falta</th><th></th></tr></thead><tbody>'+falt.map(f=>
+      '<tr><td class="cod">'+esc(f.s.folio)+"</td><td><strong>"+esc(f.i.n)+'</strong><span class="det">'+esc([f.i.id,f.i.nota].filter(Boolean).join(" · "))+"</span></td><td>"+esc(f.s.empresa)+"</td><td>"+esc(f.s.responsable)+"</td><td>"+pendiente(f.i)+" "+esc(f.i.u)+'</td><td class="acciones">'
+      +'<button class="btn" data-s="recuperada" data-f="'+esc(f.s.folio)+'" data-k="'+f.k+'">Recuperada</button>'+(ADMIN?'<button class="btn" data-s="perdida" data-f="'+esc(f.s.folio)+'" data-k="'+f.k+'">Perdida</button>':"")+"</td></tr>").join("")+"</tbody></table></div>":"")
+    +titulo("Salidas anteriores")+tablaSalidas(resto,"Todavía no hay salidas cerradas.");
+}
+
+// ---------- Nueva salida ----------
+function listaSeleccion(){
+  const q=norm(borr.filtro),todo=vigente();
+  const l=todo.filter(d=>areasVisibles().includes(lugarDe(d.caj))&&(!q||norm(d.n+" "+d.id).includes(q)));
+  if(!l.length)return '<p class="vacio">Sin resultados.</p>';
+  return l.map(d=>{
+    const max=disponible(d),n=borr.sel[d.id]||0,e=estado(d);
+    const aviso=!max?(e==="Falta"?"No está":e==="Dañado"?"Dañada":"Ya salió"):e==="Incompleto"?"Incompleto":fuera(d.id)||afectadas(d)?"Quedan "+max:"";
+    return '<label class="renglon'+(max?"":" no")+'"><input type="checkbox" data-sel="'+esc(d.id)+'"'+(n?" checked":"")+(max?"":" disabled")+'><span class="nom">'+esc(d.n)+'<small>'+esc(d.id+" · "+ubicacion(d))+"</small></span>"
+      +(aviso?'<span class="chip '+(max?"c-Incompleto":"c-Falta")+'">'+esc(aviso)+"</span>":"")
+      +(n&&max>1?'<input type="number" class="cant" data-cant="'+esc(d.id)+'" min="1" max="'+max+'" value="'+n+'" aria-label="Cantidad">':'<span class="cant">'+(max?esc(n||max)+" "+esc(d.u):"")+"</span>")+"</label>";
+  }).join("");
+}
+function resumenSel(){
+  const ids=Object.keys(borr.sel),todo=vigente(),otros=borr.extras.filter(x=>x.n.trim()).length,n=ids.length+otros;
+  const partes=LUGARES.map(l=>[l.n,ids.filter(id=>{const d=todo.find(x=>x.id===id);return d&&l.c.includes(d.caj)}).length]).concat([["Fuera del inventario",otros]]).filter(p=>p[1]);
+  return n+(n===1?" renglón seleccionado":" renglones seleccionados")+partes.map(p=>" · "+p[0]+": "+p[1]).join("");
+}
+function vistaForm(){
+  const s=sal.id&&buscarSalida(sal.id);
+  const campo=(k,texto,extra)=>"<label>"+texto+'<input data-b="'+k+'" value="'+esc(borr[k])+'" '+(extra||"")+"></label>";
+  const empresas=[...new Set(salidas.map(x=>x.empresa))];
+  return titulo(s?"Agregar herramienta a "+s.folio+" · "+s.empresa:"Nueva salida a servicio",btn("cancelar-form",s?"Volver":"Descartar"))
+    +(s?"":'<div class="panel campos">'+campo("empresa","Empresa *",'list="empresas"')+campo("sitio","Planta o área")+campo("contacto","Contacto en la empresa")+campo("servicio","Trabajo a realizar *")+campo("ot","OT o folio de equipo")+campo("responsable","Responsable de la herramienta *")+campo("tecnicos","Técnicos que van")+campo("autoriza","Autoriza salida")+campo("vehiculo","Vehículo y placas")+campo("regresa","Fecha estimada de regreso *",'type="date" min="'+hoy()+'"')
+      +'<datalist id="empresas">'+empresas.map(x=>'<option value="'+esc(x)+'">').join("")+"</datalist></div>")
+    +titulo("Herramienta del inventario")
+    +'<div class="filtros">'+LUGARES.map(l=>{const on=areasVisibles().includes(l.k);return '<button type="button" class="area'+(on?" activa":"")+'" data-s="area" data-f="'+l.k+'" aria-pressed="'+on+'">'+(on?"✓ ":"+ ")+esc(l.n)+"</button>"}).join("")+'<input data-b="filtro" type="search" placeholder="Buscar herramienta o código" value="'+esc(borr.filtro)+'" aria-label="Buscar para agregar"></div>'
+    +'<div class="panel seleccion" id="seleccion">'+listaSeleccion()+"</div>"
+    +titulo("Equipo que no está en el inventario",btn("extra","Agregar renglón"))
+    +(borr.extras.length?'<div class="panel extras">'+borr.extras.map((x,k)=>'<div><input data-x="'+k+'" data-c="n" value="'+esc(x.n)+'" placeholder="Descripción, marca y modelo" aria-label="Descripción"><input data-x="'+k+'" data-c="serie" value="'+esc(x.serie)+'" placeholder="Número de serie" aria-label="Número de serie"><input data-x="'+k+'" data-c="cant" type="number" min="1" value="'+esc(x.cant)+'" aria-label="Cantidad"><button type="button" class="btn" data-s="quitar-extra" data-k="'+k+'">Quitar</button></div>').join("")+"</div>":'<div class="panel"><p class="vacio">Instrumentos de medición, equipo de alineación, consumibles que la empresa pida declarar.</p></div>')
+    +'<div class="pie"><span id="resumen">'+resumenSel()+'</span><span class="error" id="sError"></span>'+btn("guardar-salida",s?"Agregar a la salida":"Registrar salida y generar pase","","btn-primario")+"</div>";
+}
+function itemsBorrador(){
+  const todo=vigente(),items=[];
+  for(const [id,n] of Object.entries(borr.sel)){
+    const d=todo.find(x=>x.id===id);if(!d)continue;
+    const max=disponible(d);
+    if(!Number.isInteger(n)||n<1||n>max)return {error:"Revisa la cantidad de "+d.n+" (disponibles: "+max+")."};
+    items.push({id,n:d.n,u:d.u||"pza",cant:n,nota:estado(d)==="Incompleto"?"Sale incompleto"+(reportes[id]&&reportes[id].nota||d.nota?": "+(reportes[id]&&reportes[id].nota||d.nota):""):""});
+  }
+  for(const x of borr.extras){
+    if(!x.n.trim())continue;
+    const c=+x.cant;
+    if(!Number.isInteger(c)||c<1)return {error:"Revisa la cantidad de "+x.n+"."};
+    items.push({id:"",n:x.n.trim(),serie:x.serie.trim(),u:"pza",cant:c,nota:""});
+  }
+  return items.length?{items}:{error:"Marca al menos una herramienta."};
+}
+async function guardarSalida(){
+  if(!sal||sal.v!=="form")return;
+  const falla=t=>{$("sError").textContent=t};
+  let s=sal.id&&buscarSalida(sal.id);
+  if(sal.id&&(!s||s.estado!=="Fuera"))return alert("Esa salida ya se cerró o se canceló desde otro equipo.");
+  if(!s){
+    const faltan=[["empresa","la empresa"],["servicio","el trabajo a realizar"],["responsable","el responsable"],["regresa","la fecha de regreso"]].filter(c=>!borr[c[0]].trim());
+    if(faltan.length)return falla("Falta "+faltan.map(c=>c[1]).join(", ")+".");
+  }
+  const r=itemsBorrador();if(r.error)return falla(r.error);
+  if(s){
+    for(const i of r.items){
+      const ya=i.id&&s.items.find(x=>x.id===i.id);
+      if(ya){ya.cant+=i.cant;delete ya.guardado}else s.items.push(i);
+    }
+    anotar(s,YO,"Agregó: "+r.items.map(i=>i.cant+" "+i.u+" "+i.n).join(", "));
+  }else{
+    s={folio:folioNuevo(),estado:"Fuera",salio:ahora(),registro:YO,items:r.items};
+    for(const k of ["empresa","sitio","contacto","servicio","ot","responsable","tecnicos","autoriza","vehiculo","regresa"])s[k]=borr[k].trim();
+    salidas.push(s);
+  }
+  await subirSalida(s);
+  if(!sal.id){borr=null;guardarBorr()}
+  sal={v:"pase",id:s.folio};scrollTo(0,0);
+}
+
+// ---------- Pase de salida (documento para vigilancia) ----------
+function paseHTML(s){
+  const dato=(t,v)=>v?"<div><small>"+t+"</small>"+esc(v)+"</div>":"";
+  const firma=(t,n)=>'<div class="firma"><i></i><b>'+t+"</b><span>"+esc(n||"Nombre y firma")+"</span></div>";
+  return '<article class="pase"><div class="p-cab"><img src="'+document.querySelector(".logo img").src+'" alt="Suministros Industriales"><div><h3>Pase de salida de herramienta y equipo</h3><p>Suministros Industriales · Centro de Servicio</p></div><div class="p-folio"><small>Folio</small>'+esc(s.folio)+(s.estado==="Cancelada"?"<em>CANCELADO</em>":"")+"</div></div>"
+    +'<div class="p-datos">'+dato("Empresa",s.empresa)+dato("Planta o área",s.sitio)+dato("Contacto",s.contacto)+dato("Trabajo a realizar",s.servicio)+dato("OT o equipo",s.ot)+dato("Responsable",s.responsable)+dato("Técnicos",s.tecnicos)+dato("Vehículo y placas",s.vehiculo)+dato("Fecha y hora de salida",fFecha(s.salio))+dato("Regreso estimado",fFecha(s.regresa))+"</div>"
+    +'<table><thead><tr><th>#</th><th>Cant.</th><th>Descripción</th><th>Código / serie</th><th class="ck">Entra a planta</th><th class="ck">Sale de planta</th></tr></thead><tbody>'
+    +s.items.map((i,k)=>"<tr><td>"+(k+1)+"</td><td>"+i.cant+" "+esc(i.u)+"</td><td>"+esc(i.n)+(i.nota&&i.nota.startsWith("Sale incompleto")?'<span class="det">'+esc(i.nota)+"</span>":"")+"</td><td>"+esc(i.id||i.serie||"—")+'</td><td class="ck"><u></u></td><td class="ck"><u></u></td></tr>').join("")
+    +"</tbody></table><p class='p-nota'>Total: "+piezas(s)+" piezas o juegos en "+s.items.length+" renglones. La herramienta y el equipo listados son propiedad de Suministros Industriales, ingresan únicamente para el trabajo indicado y deben salir con este mismo pase.</p>"
+    +'<div class="firmas">'+firma("Entrega / autoriza",s.autoriza)+firma("Responsable",s.responsable)+firma("Vigilancia · entrada",'Nombre, firma, sello y hora')+firma("Vigilancia · salida",'Nombre, firma, sello y hora')+"</div></article>";
+}
+function vistaPase(){
+  const s=buscarSalida(sal.id);
+  return titulo("Pase "+s.folio,"<div>"+btn("lista","Volver a salidas")+(s.regreso?btn("deshacer-regreso","Deshacer regreso",s.folio):"")+(s.estado==="Fuera"?btn("editar","Editar datos",s.folio)+btn("agregar","Agregar herramienta",s.folio)+btn("anular","Cancelar salida",s.folio):"")+" "+btn("imprimir","Imprimir o guardar PDF",s.folio,"btn-primario")+"</div>")
+    +'<div class="panel hoja">'+paseHTML(s)+"</div>"+panelQuitar(s)+panelCambios(s);
+}
+
+// ---------- Quitar de una salida abierta (lo que al final no se llevó) ----------
+const claveItem=i=>JSON.stringify([i.id||"",i.n,i.serie||""]);
+function panelQuitar(s){
+  const abierta=s.estado==="Fuera";
+  const filas=abierta?s.items.map((i,k)=>'<div class="renglon"><span class="nom">'+esc(i.n)+"<small>"+esc([i.id||i.serie,i.cant+" "+i.u].filter(Boolean).join(" · "))+'</small></span><button type="button" class="btn" data-s="quitar-item" data-f="'+esc(s.folio)+'" data-k="'+k+'">Quitar</button></div>').join(""):"";
+  const hechos=(s.quitados||[]).map(q=>'<div class="renglon"><span class="nom">'+esc(q.n)+"<small>"+esc([q.id||q.serie,"se quitaron "+q.cant+" "+q.u,fFecha(q.fecha),q.quien].filter(Boolean).join(" · "))+"</small></span></div>").join("");
+  return (filas?titulo("Quitar herramienta que no se va a llevar")+'<div class="panel">'+filas+"</div>":"")+(hechos?titulo("Quitado de esta salida")+'<div class="panel">'+hechos+"</div>":"");
+}
+function quitarItem(folio,k){
+  const s=buscarSalida(folio),i=s&&s.items[k];if(!i)return;
+  const solo="Es lo único que queda en la salida. Usa \"Cancelar salida\".";
+  if(s.items.length===1&&i.cant===1)return alert(solo);
+  let n=i.cant;
+  if(n>1){
+    const r=prompt("¿Cuántas quitar de "+i.n+"? (1 a "+i.cant+")",i.cant);
+    if(r===null)return;
+    n=+r;
+    if(!Number.isInteger(n)||n<1||n>i.cant)return alert("Escribe un número del 1 al "+i.cant+".");
+  }
+  if(s.items.length===1&&n===i.cant)return alert(solo);
+  if(!confirm("¿Quitar "+n+" "+i.u+" de "+i.n+" de la salida "+folio+"? Si ya imprimiste el pase, vuelve a imprimirlo."))return;
+  const clave=claveItem(i),habia=i.cant;
+  return escribir(async()=>{
+    const s=buscarSalida(folio),pos=s?s.items.findIndex(x=>claveItem(x)===clave&&x.cant===habia):-1;
+    if(!s||s.estado!=="Fuera"||pos<0||(s.items.length===1&&n===habia))return alert("Esta salida cambió desde otro equipo. Revísala de nuevo.");
+    const x=s.items[pos];
+    (s.quitados=s.quitados||[]).push({id:x.id,n:x.n,serie:x.serie||"",u:x.u,cant:n,fecha:ahora(),quien:YO});
+    if(n===x.cant)s.items.splice(pos,1);else{x.cant-=n;delete x.guardado}
+    await subirSalida(s);
+  });
+}
+
+// ---------- Corregir una salida abierta y deshacer un regreso ----------
+const DATOS_SALIDA=[["empresa","Empresa *"],["sitio","Planta o área"],["contacto","Contacto en la empresa"],["servicio","Trabajo a realizar *"],["ot","OT o folio de equipo"],["responsable","Responsable de la herramienta *"],["tecnicos","Técnicos que van"],["autoriza","Autoriza salida"],["vehiculo","Vehículo y placas"],["regresa","Fecha estimada de regreso *"]];
+const anotar=(s,quien,que)=>(s.cambios=s.cambios||[]).push({fecha:ahora(),quien,que});
+function panelCambios(s){
+  const hechos=[s.registro&&{que:"Registró la salida",quien:s.registro,fecha:s.salio}].concat(s.cambios||[],s.regreso?[{que:"Registró el regreso",quien:s.regreso.recibe,fecha:s.regreso.fecha}]:[],s.cancelo?[{que:"Canceló la salida",quien:s.cancelo.quien,fecha:s.cancelo.fecha}]:[]).filter(Boolean);
+  if(!hechos.length)return "";
+  return titulo("Quién hizo qué")+'<div class="panel">'+hechos.sort((a,b)=>a.fecha.localeCompare(b.fecha)).reverse().map(c=>'<div class="renglon"><span class="nom">'+esc(c.que)+"<small>"+esc(c.quien+" · "+fFecha(c.fecha))+"</small></span></div>").join("")+"</div>";
+}
+function vistaEditar(){
+  const s=buscarSalida(sal.id),d=sal.datos;
+  return titulo("Editar "+s.folio,btn("pase","Volver sin guardar",s.folio))
+    +'<div class="panel campos">'+DATOS_SALIDA.map(([k,t])=>"<label>"+t+'<input data-b="'+k+'" value="'+esc(d[k])+'"'+(k==="regresa"?' type="date"':"")+"></label>").join("")+"</div>"
+    +'<div class="pie"><input data-b="quien" value="'+esc(d.quien)+'" placeholder="Quién corrige *" aria-label="Quién corrige" readonly><span class="error" id="sError"></span>'+btn("guardar-edicion","Guardar cambios",s.folio,"btn-primario")+"</div>";
+}
+function guardarEdicion(){
+  if(!sal||sal.v!=="editar")return;
+  const d=sal.datos,id=sal.id,falla=t=>{$("sError").textContent=t};
+  const faltan=DATOS_SALIDA.filter(([k,t])=>t.endsWith("*")&&!d[k].trim()).map(([k,t])=>t.slice(0,-2).toLowerCase());
+  if(faltan.length)return falla("Falta: "+faltan.join(", ")+".");
+  if(!d.quien.trim())return falla("Escribe quién corrige.");
+  // solo se guarda lo que se tocó, para no pisar lo que otro equipo haya corregido
+  const tocados=DATOS_SALIDA.filter(([k])=>d[k].trim()!==sal.antes[k]);
+  if(!tocados.length)return falla("No cambiaste nada.");
+  return escribir(async()=>{
+    const s=buscarSalida(id);
+    if(!s||s.estado!=="Fuera")return alert("Esa salida ya se cerró o se canceló desde otro equipo.");
+    const ver=(k,v)=>k==="regresa"?fFecha(v):v||"(vacío)";
+    anotar(s,d.quien.trim(),tocados.map(([k,t])=>t.replace(" *","")+": "+ver(k,s[k])+" → "+ver(k,d[k].trim())).join(" · "));
+    for(const [k] of tocados)s[k]=d[k].trim();
+    await subirSalida(s);
+    sal={v:"pase",id};
+  });
+}
+// Por qué no se puede reabrir (vacío si sí se puede)
+function impideReabrir(s){
+  if(!s||!s.regreso)return "Esa salida ya no tiene un regreso que deshacer.";
+  if(s.items.some(i=>i.perdidas))return "Ya se dio herramienta por perdida y se descontó del inventario; este regreso no se puede deshacer.";
+  const todo=vigente();
+  const ocupada=s.items.find(i=>{if(!i.id)return false;const d=todo.find(x=>x.id===i.id);return !d||(+d.q||1)-fuera(i.id)<i.cant-pendiente(i)});
+  return ocupada?"No se puede: "+ocupada.n+" ya salió en otra salida, se movió o se dio de baja.":"";
+}
+function deshacerRegreso(folio){
+  const no=impideReabrir(buscarSalida(folio));if(no)return alert(no);
+  if(!confirm("Se borran las cantidades anotadas en el regreso de "+folio+" y la salida vuelve a quedar abierta. ¿Continuar?"))return;
+  const quien=YO;
+  return escribir(async()=>{
+    const s=buscarSalida(folio),no=impideReabrir(s);if(no)return alert(no);
+    const r=s.regreso;
+    anotar(s,quien,"Se deshizo el regreso del "+fFecha(r.fecha)+" (recibió "+r.recibe+")");
+    for(const i of s.items){
+      if("notaAntes" in i)i.nota=i.notaAntes;
+      for(const c of ["vol","falt","dan","notaAntes","recuperadas","perdidas"])delete i[c];
+    }
+    s.estado="Fuera";delete s.regreso;
+    await subirSalida(s);
+    // los reportes de "Dañado" que creó ese regreso vuelven a como estaban
+    for(const x of r.danadas||[]){
+      const hoyHay=reportes[x.id];
+      if(!hoyHay||hoyHay.tipo!=="Dañado"||hoyHay.quien!==r.recibe||hoyHay.nota!==x.nota)continue;
+      if(x.antes)await subirReporte(x.id,Object.assign({},x.antes));else await borrarReporte(x.id);
+    }
+    sal={v:"pase",id:folio};
+  });
+}
+
+// ---------- Revisión en la empresa y regreso ----------
+function vistaRev(){
+  const s=buscarSalida(sal.id),emp=sal.modo==="empresa",d=sal.datos;
+  const filas=s.items.map((i,k)=>{
+    const nom='<span class="nom">'+esc(i.n)+"<small>"+esc([i.id||i.serie,"salieron "+i.cant+" "+i.u].filter(Boolean).join(" · "))+"</small></span>";
+    if(emp)return '<label class="renglon">'+'<input type="checkbox" data-g="'+k+'"'+(i.guardado?" checked":"")+">"+nom+(i.guardado?'<span class="chip c-ok">Guardado</span>':'<span class="chip c-Sin">Pendiente</span>')+"</label>";
+    const r=d.items[k];
+    return '<div class="renglon">'+nom+'<label class="mini">Regresaron<input type="number" class="cant" data-r="'+k+'" data-c="vol" min="0" max="'+i.cant+'" value="'+esc(r.vol)+'"></label>'+(i.cant>1?'<label class="mini">Dañadas<input type="number" class="cant" data-r="'+k+'" data-c="dan" min="0" max="'+i.cant+'" value="'+esc(r.dan||"")+'"></label>':'<label class="mini">Dañada<input type="checkbox" data-r="'+k+'" data-c="dan"'+(r.dan?" checked":"")+'></label>')+'<input class="nota" data-r="'+k+'" data-c="nota" value="'+esc(r.nota)+'" placeholder="Nota" aria-label="Nota"></div>';
+  }).join("");
+  const n=s.items.filter(i=>i.guardado).length;
+  return titulo((emp?"Antes de irse de ":"Regreso de ")+s.empresa+" · "+s.folio,"<div>"+btn("lista","Volver a salidas")+(emp?"":" "+btn("todo","Todo regresó completo"))+"</div>")
+    +(emp?'<p class="aviso">Palomea lo que ya está guardado en el vehículo. '+n+" de "+s.items.length+" renglones."+(n<s.items.length?" <strong>No se retiren hasta revisar lo pendiente.</strong>":" <strong>Todo guardado.</strong>")+"</p>":"")
+    +'<div class="panel">'+filas+"</div>"
+    +(emp?"":'<div class="pie"><input data-r="quien" value="'+esc(d.quien)+'" placeholder="Quién recibe *" aria-label="Quién recibe" readonly><span class="error" id="sError"></span>'+btn("cerrar","Registrar regreso","","btn-primario")+"</div>");
+}
+async function cerrarSalida(){
+  if(!sal||sal.v!=="rev")return;
+  const s=buscarSalida(sal.id),d=sal.datos,falla=t=>{$("sError").textContent=t};
+  if(!s||s.estado!=="Fuera"||s.items.length!==d.items.length){sal={v:"lista"};return alert("Esta salida cambió desde otro equipo. Ábrela de nuevo.")}
+  const vols=d.items.map(r=>r.vol===""?NaN:+r.vol);
+  if(vols.some((v,k)=>!Number.isInteger(v)||v<0||v>s.items[k].cant))return falla("Anota cuántas regresaron en cada renglón (0 si no regresó).");
+  if(!d.quien.trim())return falla("Escribe quién recibe.");
+  const rotas=d.items.map((r,k)=>s.items[k].cant>1?+r.dan||0:r.dan?1:0);
+  if(rotas.some((n,k)=>!Number.isInteger(n)||n<0||n>vols[k]))return falla("Las dañadas no pueden ser más que las que regresaron.");
+  const faltan=s.items.reduce((n,i,k)=>n+i.cant-vols[k],0);
+  if(faltan&&!confirm("Faltan "+faltan+" pieza(s). Quedarán como sin recuperar. ¿Continuar?"))return;
+  const danadas=[];
+  s.items.forEach((i,k)=>{
+    const r=d.items[k];i.vol=vols[k];i.falt=i.cant-vols[k];i.notaAntes=i.nota;i.nota=r.nota.trim()||i.nota;i.dan=rotas[k]>0;
+    const inv=i.id&&vigente().find(x=>x.id===i.id),antes=reportes[i.id];
+    const yaRotas=inv&&antes&&antes.tipo==="Dañado"?afectadas(inv):0; // se suman a las que ya estaban
+    if(rotas[k]&&i.id)danadas.push([i.id,{tipo:"Dañado",cant:rotas[k]+yaRotas,nota:r.nota.trim()||"Dañada en "+s.empresa+" ("+s.folio+")",quien:d.quien.trim(),fecha:new Date().toLocaleDateString("es-MX")}]);
+  });
+  s.estado=faltan?"Con faltantes":"Cerrada";s.regreso={fecha:ahora(),recibe:d.quien.trim()};
+  s.regreso.danadas=danadas.map(([id,rep])=>{const a=reportes[id];return {id,nota:rep.nota,antes:a?{tipo:a.tipo,cant:a.cant,nota:a.nota,quien:a.quien,fecha:a.fecha}:null}});
+  await subirSalida(s);
+  for(const [id,rep] of danadas)await subirReporte(id,rep);
+  sal={v:"lista"};scrollTo(0,0);
+}
+async function resolverFaltante(folio,k,perdida){
+  if(perdida&&!ADMIN)return;
+  const s=buscarSalida(folio),i=s&&s.items[k],n=i?pendiente(i):0;
+  if(!n)return alert("Ese faltante ya se resolvió desde otro equipo.");
+  if(!confirm(perdida?"¿Dar por perdidas "+n+" de "+i.n+"? Se descuentan del inventario.":"¿Confirmar que ya se recuperaron "+n+" de "+i.n+"?"))return;
+  const d=perdida&&i.id&&vigente().find(x=>x.id===i.id);
+  let mov=null;
+  if(d){
+    const quedan=(+d.q||1)-n,m={tipo:quedan>0?"ajuste":"baja",id:d.id,nombre:d.n,motivo:"Perdida",nota:s.folio+" · "+s.empresa,quien:YO,fecha:new Date().toLocaleDateString("es-MX")};
+    if(quedan>0)m.nueva=Object.assign({},d,{q:quedan});
+    mov=m;
+  }
+  i.falt=0;i[perdida?"perdidas":"recuperadas"]=n;
+  anotar(s,YO,(perdida?"Dio por perdidas ":"Recuperó ")+n+" de "+i.n);
+  if(!s.items.some(pendiente))s.estado="Cerrada";
+  await subirSalida(s);
+  if(mov)await subirMov(mov);
+}
+
+// ---------- Descargas ----------
+function descargarCSV(nombre,filas){
+  const celda=v=>{let t=String(v==null?"":v);if(/^[=+\-@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\ufeff"+filas.map(f=>f.map(celda).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));
+  a.download=nombre+"_"+hoy()+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+const csvInventario=()=>descargarCSV({todo:"inventario",herr:"inventario_herramientas",misc:"inventario_miscelaneos"}[filtro],[["Código","Descripción","Ubicación","Cantidad","Unidad","Fuera","Disponible","Estado","Nota"]]
+  .concat(filtro==="misc"?[]:vigente().map(d=>[d.id,d.n,ubicacion(d),d.q,d.u,fuera(d.id),disponible(d),estado(d),reportes[d.id]?reportes[d.id].nota:d.nota]),
+    filtro==="herr"?[]:misc.filas.map(r=>[r.x.p,r.x.n,"Misceláneos · "+MISC.lugar(r.l),r.c,r.x.u,"",r.c,r.c>0?"Disponible":"Agotado",""])));
+const csvSalidas=()=>descargarCSV("salidas_herramienta",[["Folio","Estado","Empresa","Trabajo","Responsable","Salió","Regreso estimado","Regreso real","Recibe","Código o serie","Herramienta","Salieron","Regresaron","Sin recuperar","Perdidas","Dañada","Nota","Registró salida"]]
+  .concat(...salidas.map(s=>s.items.map(i=>[s.folio,s.estado,s.empresa,s.servicio,s.responsable,s.salio,s.regresa,s.regreso?s.regreso.fecha:"",s.regreso?s.regreso.recibe:"",i.id||i.serie,i.n,i.cant,i.vol,i.falt,i.perdidas,i.dan?"Sí":"",i.nota,s.registro]))));
+
+// ---------- Eventos ----------
+function abrirForm(folio,area){
+  if(folio)borr=borrVacio();
+  else{
+    borr=leerBorr();
+    if(!conDatos(borr)){borr=borrVacio();if(area)borr.areas=[area]}
+    else if(area&&borr.areas.length&&!borr.areas.includes(area))borr.areas.push(area);
+    if(area)borr.filtro="";
+  }
+  sal={v:"form",id:folio||null};
+  guardarBorr();
+}
+function accionSalida(b){
+  const a=b.dataset.s,f=b.dataset.f,k=+b.dataset.k;
+  if(ocupado)return;
+  if(a==="lista")sal={v:"lista"};
+  else if(a==="nueva")abrirForm();
+  else if(a==="agregar")abrirForm(f);
+  else if(a==="editar"){
+    const s=buscarSalida(f),antes={};for(const [c] of DATOS_SALIDA)antes[c]=s[c]||"";
+    sal={v:"editar",id:f,antes,datos:Object.assign({quien:YO},antes)};
+  }
+  else if(a==="guardar-edicion")return guardarEdicion();
+  else if(a==="deshacer-regreso")return deshacerRegreso(f);
+  else if(a==="salida-area")abrirForm(null,f);
+  else if(a==="area"){
+    const v=areasVisibles(),n=v.includes(f)?v.filter(x=>x!==f):v.concat(f);
+    if(n.length){borr.areas=n;guardarBorr()}
+  }
+  else if(a==="pase")sal={v:"pase",id:f};
+  else if(a==="empresa")sal={v:"rev",id:f,modo:"empresa"};
+  else if(a==="regreso"){const s=buscarSalida(f);sal={v:"rev",id:f,modo:"regreso",datos:{quien:YO,items:s.items.map(()=>({vol:"",dan:false,nota:""}))}}}
+  else if(a==="todo"){const s=buscarSalida(sal.id);sal.datos.items.forEach((r,n)=>r.vol=s.items[n].cant)}
+  else if(a==="repetir"){
+    const s=buscarSalida(f),todo=vigente();
+    if(conDatos(leerBorr())&&!confirm("Hay una salida sin guardar. ¿Reemplazarla?"))return;
+    borr=borrVacio();
+    for(const c of ["empresa","sitio","contacto","servicio","responsable","tecnicos","autoriza","vehiculo"])borr[c]=s[c];
+    for(const i of s.items){
+      if(!i.id){borr.extras.push({n:i.n,serie:i.serie||"",cant:i.cant});continue}
+      const id=movs.reduce((c,m)=>m.tipo==="mover"&&m.id===c?m.nueva.id:c,i.id); // si se movió, va con su código actual
+      const d=todo.find(x=>x.id===id),n=d?Math.min(i.cant,disponible(d)):0;
+      if(n)borr.sel[id]=n;
+    }
+    guardarBorr();sal={v:"form",id:null};
+  }
+  else if(a==="extra"){borr.extras.push({n:"",serie:"",cant:1});guardarBorr()}
+  else if(a==="quitar-extra"){borr.extras.splice(k,1);guardarBorr()}
+  else if(a==="cancelar-form"){
+    if(sal.id)sal={v:"pase",id:sal.id};
+    else{if(!confirm("¿Descartar esta salida sin guardar?"))return;borr=null;guardarBorr();sal={v:"lista"}}
+  }
+  else if(a==="guardar-salida")return escribir(guardarSalida);
+  else if(a==="quitar-item")return quitarItem(f,k);
+  else if(a==="cerrar")return escribir(cerrarSalida);
+  else if(a==="imprimir"){$("impresion").innerHTML=paseHTML(buscarSalida(f));return print()}
+  else if(a==="anular"){
+    if(!confirm("¿Cancelar la salida "+f+"? La herramienta vuelve a quedar disponible y el folio se conserva como cancelado."))return;
+    return escribir(async()=>{
+      const s=buscarSalida(f);
+      if(!s||s.estado!=="Fuera")return alert("Esa salida ya se cerró desde otro equipo.");
+      s.estado="Cancelada";s.cancelo={quien:YO,fecha:ahora()};await subirSalida(s);sal={v:"lista"};
+    });
+  }
+  else if(a==="recuperada"||a==="perdida")return escribir(()=>resolverFaltante(f,k,a==="perdida"));
+  else if(a==="csv-sal")return csvSalidas();
+  else if(a==="csv-inv")return csvInventario();
+  const misma=["extra","quitar-extra","todo","area"].includes(a);
+  pintar();if(!misma)scrollTo(0,0);
+}
+function capturar(ev){
+  const t=ev.target,x=t.dataset;
+  if(!sal)return;
+  if(sal.v==="form"){
+    if(x.b){borr[x.b]=t.value;if(x.b==="filtro")$("seleccion").innerHTML=listaSeleccion()}
+    else if(x.sel){
+      if(ev.type!=="change")return;
+      if(t.checked)borr.sel[x.sel]=disponible(vigente().find(d=>d.id===x.sel));else delete borr.sel[x.sel];
+      const caja=$("seleccion"),y=caja.scrollTop;caja.innerHTML=listaSeleccion();caja.scrollTop=y;
+    }
+    else if(x.cant)borr.sel[x.cant]=+t.value;
+    else if(x.x)borr.extras[+x.x][x.c]=t.value;
+    else return;
+    $("resumen").textContent=resumenSel();guardarBorr();
+  }else if(sal.v==="editar"){
+    if(x.b)sal.datos[x.b]=t.value;
+  }else if(sal.v==="rev"){
+    if(x.g){
+      if(ev.type!=="change")return;
+      const folio=sal.id,n=+x.g,v=t.checked;
+      escribir(async()=>{const s=buscarSalida(folio);if(!s||!s.items[n])return;s.items[n].guardado=v;await subirSalida(s)});
+    }
+    else if(x.r==="quien")sal.datos.quien=t.value;
+    else if(x.r)sal.datos.items[+x.r][x.c]=t.type==="checkbox"?t.checked:t.value;
+  }
+}
+document.querySelector("main").addEventListener("input",capturar);
+document.querySelector("main").addEventListener("change",capturar);
+
+// Misceláneos dentro de "Todo el inventario": aquí solo se consulta; sacar, agregar y mover se hace en miscelaneos.html.
+const MISC=(()=>{
+const TABLA="tblMBCFnAeRZBoxhT",CACHE="miscelaneos_movs";
+const F={pieza:"fldyGjfw9UWHpApJ7",tipo:"fldO3fTvNtt9LfgjY",cant:"fld3yHIfG7slMboRA",de:"fldmMFCQUVOqmXOPv",a:"fldQ7dGculVAE9r1c",para:"fld1FG8oqYLNWWRjJ",quien:"fld2F537X94e47Nad",datos:"fldIoYav6mxFojpp8"};
+const norm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const pegado=t=>norm(t).replace(/[^a-z0-9]/g,""); // "6305-2Z" y "6305 2z" son lo mismo
+const llave=l=>l.piso+"|"+norm(l.caja);
+const lugar=l=>"Piso "+l.piso+", "+(l.caja?"caja "+l.caja:"suelto");
+const uni=(n,u)=>u==="juego"?(n===1?"juego":"juegos"):(n===1?"pieza":"piezas");
+// Airtable da la hora sin fracciones: en el mismo segundo desempata "o", cuántos movimientos había al registrarlo
+const movsDe=regs=>regs.map(r=>{try{return {...JSON.parse(r.fields[F.datos]),id:r.id,f:r.createdTime,quien:r.fields[F.quien]||""}}catch(e){return null}}).filter(Boolean).sort((a,b)=>a.f.localeCompare(b.f)||(a.o||0)-(b.o||0));
+// Una caja existe desde que se crea o se guarda algo en ella. Moverla, renombrarla o quitarla es un solo
+// movimiento {t:"caja",de,a} que se lleva todo lo que trae (sin "a" se quita y lo que tenga queda suelto en ese piso).
+function existencias(movs){
+  const piezas=new Map(),cajas=piezas.cajas=new Map();
+  const ver=l=>{if(l&&l.caja&&!cajas.has(llave(l)))cajas.set(llave(l),l)};
+  for(const m of movs)if(m.t==="alta")piezas.set(m.id,{id:m.id,n:m.n,p:m.p,u:m.u,st:new Map(),ult:null,movs:[]});
+  for(const m of movs){
+    if(m.t==="caja"){
+      if(!m.de){ver(m.a);continue}
+      const k=llave(m.de),a=m.a||{piso:m.de.piso,caja:""},ka=llave(a);
+      cajas.delete(k);if(m.a)cajas.set(ka,m.a);
+      for(const x of piezas.values()){
+        const s=x.st.get(k);if(!s)continue;
+        x.st.delete(k);const y=x.st.get(ka);
+        x.st.set(ka,{l:a,c:s.c+(y?y.c:0)});
+        if(x.ult===k)x.ult=ka;
+        x.movs.push(m);
+      }
+      continue;
+    }
+    const x=piezas.get(m.t==="alta"?m.id:m.item);if(!x)continue;
+    x.movs.push(m);
+    if(m.t==="borrar"){x.baja=true;x.st.clear()}
+    if(x.baja)continue; // borrada: sale de la lista, pero su historial se conserva
+    const suma=(l,c)=>{ver(l);const k=llave(l),r=x.st.get(k)||{l:cajas.get(k)||l,c:0};r.c+=c;x.st.set(k,r);x.ult=k};
+    if(m.t==="corregir"){x.n=m.n;x.p=m.p;x.u=m.u;suma(m.a,m.cant)}
+    else{if(m.de)suma(m.de,-m.cant);if(m.a)suma(m.a,m.cant)}
+  }
+  return piezas;
+}
+// Renglones visibles: un lugar en cero solo se muestra si ya no queda en ningún otro (Agotado)
+function renglonesDe(piezas){
+  const r=[];
+  for(const x of piezas.values()){
+    if(x.baja)continue;
+    const hay=[...x.st.values()].filter(s=>s.c!==0);
+    for(const s of hay.length?hay:[x.st.get(x.ult)])r.push({x,l:s.l,c:s.c});
+  }
+  return r.sort((a,b)=>(a.x.p||a.x.n).localeCompare(b.x.p||b.x.n,"es",{numeric:true}));
+}
+function coincide(r,texto){
+  const q=norm(texto),qp=pegado(texto);
+  return !q||norm([r.x.n,r.x.p,r.l.caja].join(" ")).includes(q)||(!!qp&&pegado(r.x.p).includes(qp));
+}
+return {TABLA,CACHE,movsDe,existencias,renglonesDe,coincide,llave,lugar,uni};
+})();
+const URL_MISC=(location.pathname.includes("/INVENTARIO_CS/")?"../":"")+"miscelaneos.html";
+let filtro="todo",verLista=false; // filtro: "todo" | "herr" | "misc"
+let misc={filas:[],aviso:"Cargando Misceláneos…"};
+const filasMisc=m=>MISC.renglonesDe(MISC.existencias(m));
+try{const c=JSON.parse(localStorage.getItem(MISC.CACHE));if(c&&c.length)misc={filas:filasMisc(c),aviso:""}}catch(e){}
+async function cargarMisc(){
+  try{
+    const m=MISC.movsDe(await listar(MISC.TABLA));
+    misc={filas:filasMisc(m),aviso:""};
+    try{localStorage.setItem(MISC.CACHE,JSON.stringify(m))}catch(e){}
+  }catch(e){misc.aviso=misc.filas.length?"No se pudo actualizar Misceláneos: se muestra lo último cargado en este dispositivo.":"No se pudo cargar Misceláneos. Revisa la conexión."}
+  if(!sal||$("buscar").value.trim())pintar();
+}
+const filaMisc=r=>'<tr><td class="cod">'+esc(r.x.p||"—")+"</td><td><strong>"+esc(r.x.n)+"</strong></td><td>Misceláneos · "+esc(MISC.lugar(r.l))+"</td><td>"+r.c+" "+MISC.uni(r.c,r.x.u)+"</td><td>"
+  +(r.c>0?'<span class="chip c-ok">Disponible</span>':'<span class="chip c-Falta">'+(r.c?"Revisar cantidad":"Agotado")+"</span>")
+  +'</td><td class="acciones"><a class="btn" href="'+URL_MISC+"?"+esc(new URLSearchParams({p:r.x.id,l:MISC.llave(r.l)}).toString())+'">'+(r.c>0?"Sacar o mover":"Agregar")+"</a></td></tr>";
+// Las dos listas en una sola tabla, según el filtro
+function tablaTodo(texto){
+  const q=norm(texto||"");
+  const h=filtro==="misc"?[]:vigente().filter(d=>!q||norm(d.n+" "+d.id).includes(q));
+  const m=filtro==="herr"?[]:misc.filas.filter(r=>MISC.coincide(r,texto||""));
+  return {n:h.length+m.length,html:tabla(h,true,m.map(filaMisc).join(""))};
+}
+const filtros=()=>'<div class="filtros" role="group" aria-label="Qué mostrar">'+[["todo","Todo"],["herr","Herramientas"],["misc","Misceláneos"]].map(([k,t])=>'<button type="button" class="area'+(filtro===k?" activa":"")+'" data-filtro="'+k+'" aria-pressed="'+(filtro===k)+'">'+t+"</button>").join("")+"</div>"
+  +(misc.aviso&&filtro!=="herr"?'<p class="revisado" style="margin:0 0 10px">'+esc(misc.aviso)+"</p>":"");
+function tarjetaMisc(){
+  const n=misc.filas.length,z=misc.filas.filter(r=>r.c<=0).length,pz=misc.filas.reduce((s,r)=>s+r.c,0);
+  return '<a class="tarjeta" href="'+URL_MISC+'"><span class="cab"><span><b>Misceláneos</b><small>Rack de 3 pisos · material que se consume</small></span>'+(z?'<span class="chip c-Falta">'+z+(z===1?" agotado":" agotados")+"</span>":"")+'</span><div class="cifra">'+n+"<span>registros</span></div><small>"+pz+" piezas o juegos</small></a>";
+}
+function vistaInicio(todo,mal){
+  const herr=filtro!=="misc",mis=filtro!=="herr",lista=verLista||!herr;
+  return filtros()
+    +titulo("Ubicaciones","<div>"+(ADMIN&&herr?'<button class="btn" data-area="nueva">Agregar área</button> ':"")+'<button class="btn" data-s="csv-inv">Descargar inventario (CSV)</button></div>')+'<div class="tarjetas">'
+    +(herr?LUGARES.map(l=>tarjeta('data-lugar="'+l.k+'"',l.n,l.d,todo.filter(d=>l.c.includes(d.caj)))).join(""):"")+(mis?tarjetaMisc():"")+"</div>"
+    +(herr?'<div class="seccion"><button type="button" class="btn btn-primario" data-lista>'+(verLista?"Ocultar lista completa":"Ver lista completa")+"</button></div>":titulo("Lista completa"))
+    +(lista?tablaTodo().html:"")
+    +(herr?titulo("Estado de las herramientas")+indicadores(todo)+titulo("Herramientas pendientes por atender")+tabla(mal,true):"");
+}
+// Quién trae la herramienta que no está
+const quienTrae=id=>salidas.filter(s=>["Fuera","Con faltantes"].includes(s.estado)&&s.items.some(i=>i.id===id&&(s.estado==="Fuera"||pendiente(i))))
+  .map(s=>(s.estado==="Fuera"?"La trae ":"Sin recuperar, la llevó ")+s.responsable+" · "+s.empresa+" · "+s.folio).join(" / ");
+
+// Guardado en Airtable, por el mismo proxy que usan las demás páginas. Se incrusta al generar.
+const API="/.netlify/functions/airtable";
+const T_SAL="tbltHawQZqLp38yiF",T_CAM="tblIoJh1HXSjnknnH";
+const FS={folio:"fldKtMPiLymeZDegr",estado:"fldtZKZS5Btzu6PeX",empresa:"fldi0u30O9GSIQiBN",trabajo:"fldhMRF8ZmIgThneq",responsable:"fld4D0UI4GqG2AcF7",salio:"fld00rxZm2U8MddoR",regresa:"fldyF91qo7wntnYAu",herramienta:"fldqUlo2t6gtt9T6U",datos:"fldwegyK8RAXgh00R"};
+const FC={codigo:"fldYHcwwuyB2Vacrn",tipo:"fldjejRIseUSJzMwn",detalle:"fld73fbmCJ1zjs15M",quien:"fldk9C2kC6gOynEv3",datos:"fldJMB7ogmsmS3ZOl"};
+let revisiones={}; // última revisión de cada cajón
+let red={ok:false,texto:"Conectando…"},ocupado=0,cola=Promise.resolve();
+
+async function api(metodo,tabla,{id,fields,offset}={}){
+  const q=new URLSearchParams({table:tabla});
+  if(id)q.set("recordId",id);
+  if(metodo!=="DELETE")q.set("returnFieldsByFieldId","true");
+  if(offset)q.set("offset",offset);
+  const r=await fetch(API+"?"+q,{method:metodo,headers:{"Content-Type":"application/json"},body:fields?JSON.stringify({fields}):undefined});
+  if(!r.ok)throw new Error("Airtable respondió "+r.status);
+  return r.json();
+}
+async function listar(tabla){
+  let todo=[],offset;
+  do{const j=await api("GET",tabla,{offset});todo=todo.concat(j.records);offset=j.offset}while(offset);
+  return todo;
+}
+function leer(r,campo){
+  try{const d=JSON.parse(r.fields[campo]);d._rid=r.id;return d}catch(e){return null} // renglones capturados a mano se ignoran
+}
+function guardarCache(){
+  try{
+    localStorage.setItem(CLAVE_SAL,JSON.stringify(salidas));
+    localStorage.setItem(CLAVE_MOV,JSON.stringify(movs));
+    localStorage.setItem(CLAVE,JSON.stringify(reportes));
+    localStorage.setItem(CLAVE_AREAS,JSON.stringify(areas));
+  }catch(e){}
+}
+async function sincronizar(){
+  try{
+    const [rs,rc]=await Promise.all([listar(T_SAL),listar(T_CAM)]);
+    const porFecha=(a,b)=>a.createdTime.localeCompare(b.createdTime);
+    salidas=rs.sort(porFecha).map(r=>leer(r,FS.datos)).filter(Boolean);
+    movs=[];reportes={};revisiones={};areas=[];
+    for(const r of rc.sort(porFecha)){
+      const d=leer(r,FC.datos);if(!d)continue;
+      const tipo=r.fields[FC.tipo],cod=r.fields[FC.codigo];
+      if(tipo==="reporte")reportes[cod]=d;else if(tipo==="revision")revisiones[cod]=d;else if(tipo==="area")areas.push(d);else movs.push(d);
+    }
+    armarLugares();reubicar();
+    guardarCache();
+    red={ok:true,texto:"Conectado a Airtable · actualizado "+new Date().toTimeString().slice(0,5)};
+  }catch(e){
+    red={ok:false,texto:location.protocol==="file:"?AVISO_ARCHIVO:"Sin conexión con Airtable: se muestra lo último guardado en este dispositivo y no se puede registrar."};
+    throw e;
+  }finally{pintarRed()}
+}
+const AVISO_ARCHIVO="La página se abrió como archivo y así no puede guardar. Ciérrala y ábrela con \"Abrir herramientas.bat\", que está en la carpeta INVENTARIO_CS.";
+function pintarRed(){
+  const f=document.querySelector("footer");
+  f.textContent=ocupado?"Guardando…":red.texto;
+  f.classList.toggle("error",!red.ok&&!ocupado);
+}
+// Cada cambio parte de lo que hay en Airtable en ese momento, y van uno tras otro
+function escribir(cambio){
+  ocupado++;pintarRed();
+  cola=cola.then(async()=>{
+    try{await sincronizar();await cambio();guardarCache()}
+    catch(e){
+      alert(location.protocol==="file:"?"No se guardó. "+AVISO_ARCHIVO:"No se guardó. Revisa la conexión y vuelve a intentar.\n("+e.message+")");
+      try{await sincronizar()}catch(x){}
+    }
+    ocupado--;pintar();pintarRed();
+  });
+  return cola;
+}
+async function refrescar(){
+  if(ocupado)return;
+  cargarMisc();
+  try{await sincronizar()}catch(e){return}
+  abrirPedido();
+  if(!sal||sal.v==="lista"||sal.v==="pase")pintar();
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refrescar()});
+
+async function guardarRegistro(tabla,obj,fields,campoDatos){
+  const {_rid,...limpio}=obj;
+  fields[campoDatos]=JSON.stringify(limpio);
+  const r=await api(_rid?"PATCH":"POST",tabla,{id:_rid,fields});
+  obj._rid=r.id;
+}
+const subirSalida=s=>guardarRegistro(T_SAL,s,{
+  [FS.folio]:s.folio,[FS.estado]:s.estado,[FS.empresa]:s.empresa,[FS.trabajo]:s.servicio,[FS.responsable]:s.responsable,[FS.salio]:s.salio,[FS.regresa]:s.regresa,
+  [FS.herramienta]:s.items.map(i=>i.cant+" "+i.u+" · "+i.n+(i.id||i.serie?" ("+(i.id||i.serie)+")":"")).join("\n")
+},FS.datos);
+async function subirReporte(codigo,rep){
+  if(reportes[codigo])rep._rid=reportes[codigo]._rid;
+  await guardarRegistro(T_CAM,rep,{[FC.codigo]:codigo,[FC.tipo]:"reporte",[FC.detalle]:[rep.tipo,rep.cant&&rep.cant+" pza",rep.nota].filter(Boolean).join(" · "),[FC.quien]:rep.quien},FC.datos);
+  reportes[codigo]=rep;
+}
+// Airtable admite 10 registros por petición
+async function loteRegistros(metodo,registros){
+  for(let i=0;i<registros.length;i+=10){
+    const r=await fetch(API+"?table="+T_CAM,{method:metodo,headers:{"Content-Type":"application/json"},body:JSON.stringify({records:registros.slice(i,i+10)})});
+    if(!r.ok)throw new Error("Airtable respondió "+r.status);
+  }
+}
+// Cierra la revisión de un cajón: lo que no tiene problema queda Completo
+async function guardarRevision(caj,quien){
+  const fecha=new Date().toLocaleDateString("es-MX"),nuevos=[],cambios=[];
+  for(const d of vigente().filter(d=>d.caj===caj&&!conProblema(d))){
+    const rep={tipo:"Completo",nota:"",quien,fecha};
+    const fields={[FC.codigo]:d.id,[FC.tipo]:"reporte",[FC.detalle]:"Completo",[FC.quien]:quien,[FC.datos]:JSON.stringify(rep)};
+    reportes[d.id]?cambios.push({id:reportes[d.id]._rid,fields}):nuevos.push({fields});
+  }
+  await loteRegistros("POST",nuevos);
+  await loteRegistros("PATCH",cambios);
+  const rev=revisiones[caj]?{_rid:revisiones[caj]._rid,quien,fecha}:{quien,fecha};
+  await guardarRegistro(T_CAM,rev,{[FC.codigo]:caj,[FC.tipo]:"revision",[FC.detalle]:"Revisión de "+caj,[FC.quien]:quien},FC.datos);
+  await sincronizar();
+}
+async function borrarReporte(codigo){
+  if(!reportes[codigo])return;
+  await api("DELETE",T_CAM,{id:reportes[codigo]._rid});
+  delete reportes[codigo];
+}
+async function subirMov(m){
+  await guardarRegistro(T_CAM,m,{[FC.codigo]:m.id||m.nueva.id,[FC.tipo]:m.tipo,[FC.detalle]:[m.nombre||m.nueva.n,m.motivo,m.nota].filter(Boolean).join(" · "),[FC.quien]:m.quien},FC.datos);
+  movs.push(m);
+}
+async function subirArea(a){
+  await guardarRegistro(T_CAM,a,{[FC.codigo]:a.cod,[FC.tipo]:"area",[FC.detalle]:a.n+" · "+(a.caj?a.caj+" cajones":"sin cajones"),[FC.quien]:a.quien},FC.datos);
+  areas=areas.filter(x=>x.cod!==a.cod).concat(a);
+  armarLugares();
+}
+async function borrarArea(cod){
+  const a=areas.find(x=>x.cod===cod),suyos=cajonesDe(cod,a.caj);
+  await api("DELETE",T_CAM,{id:a._rid});
+  areas=areas.filter(x=>x!==a);
+  armarLugares();
+  // su revisión se va con ella para que no la herede otra área
+  for(const c of suyos)if(revisiones[c]){await api("DELETE",T_CAM,{id:revisiones[c]._rid});delete revisiones[c]}
+}
+async function borrarMov(rid){
+  await api("DELETE",T_CAM,{id:rid});
+  movs=movs.filter(m=>m._rid!==rid);
+}
+
+for(const k of ["dQuien","rQuien","mQuien"]){$(k).defaultValue=YO;$(k).readOnly=true}
+$("quienSoy").textContent=YO;
+// cada quien regresa a su pantalla de inicio; en la carpeta de desarrollo, a la del diseño nuevo
+{const enCarpeta=location.pathname.includes("/INVENTARIO_CS/"),base=PERMITIDO&&SESION.rol==="Tecnico"?"plan_diario":"dashboard";
+$("volver").href=enCarpeta?"../"+base+"_nuevo.html":base+".html";}
+if(url.get("v")==="salidas")sal={v:"lista"};
+$("salir").onclick=()=>{localStorage.removeItem("si_session");irALogin()};
+pintar();
+refrescar();
+</script>
+</body>
+</html>
